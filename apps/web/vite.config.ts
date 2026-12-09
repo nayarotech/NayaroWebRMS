@@ -9,6 +9,9 @@ import tailwindcss from '@tailwindcss/vite';
  * injected <script> cannot run and read the session token from localStorage.
  * Development skips it because Vite's hot reload relies on inline scripts.
  * Hosting should also send this policy as an HTTP header.
+ *
+ * Online ordering adds two outside services: OpenStreetMap map tiles (images)
+ * and address search (Photon, with OpenStreetMap Nominatim as fallback).
  */
 function contentSecurityPolicy(apiUrl: string): Plugin {
   const api = apiUrl.startsWith('/') ? null : new URL(apiUrl);
@@ -17,9 +20,9 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https://tile.openstreetmap.org",
     "font-src 'self' data:",
-    `connect-src 'self'${api ? ` ${api.origin} ${socket}` : ''}`,
+    `connect-src 'self' https://photon.komoot.io https://nominatim.openstreetmap.org${api ? ` ${api.origin} ${socket}` : ''}`,
     "object-src 'none'",
     "frame-src 'none'",
     "frame-ancestors 'none'",

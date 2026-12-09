@@ -11,10 +11,11 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { request as httpRequest } from 'node:http';
 import type { BillingResponse, InvoiceDto, OrderDto, PreBillDto } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { createLogger } from '../src/utils/logger';
 import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '../src/server';
 import { hashPassword } from '../src/modules/auth/password';
+import { createTestDatabase } from './testDatabase';
 
 const ROOT = resolve(tmpdir(), 'nayaro-4g-verify');
 const PORT = 4332;
@@ -83,11 +84,11 @@ const invoiceOf = (body: unknown): InvoiceDto => (body as { invoice: InvoiceDto 
 
 async function main(): Promise<void> {
   rmSync(ROOT, { recursive: true, force: true });
-  const layout = ensureDataLayout(resolveDataLayout(ROOT));
+  const layout = { databaseUrl: await createTestDatabase() };
   const handle: NayaroServerHandle = await startNayaroServer({
     allowDirectRegistration: true,
     port: PORT,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     logger: createLogger({ scope: 'verify-payments', silent: true }),
   });
   const { prisma } = handle;

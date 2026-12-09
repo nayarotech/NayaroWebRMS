@@ -1,12 +1,8 @@
 import { applyPendingMigrations } from '@nayaro/database';
-import { loadEnvironment, resolveDatabaseLocation } from './env';
+import { loadEnvironment, resolveDatabaseUrl } from './env';
 
 loadEnvironment();
-const authToken = process.env['DATABASE_AUTH_TOKEN'];
-const report = await applyPendingMigrations({
-  databaseFilePath: resolveDatabaseLocation(),
-  ...(authToken ? { authToken } : {}),
-});
+const report = await applyPendingMigrations({ databaseUrl: resolveDatabaseUrl() });
 console.log(
   report.applied.length === 0
     ? 'Database is up to date.'

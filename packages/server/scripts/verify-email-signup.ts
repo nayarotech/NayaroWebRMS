@@ -4,12 +4,13 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { LoginResponse } from '@nayaro/shared';
-import { createPrismaClient, ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+import { createPrismaClient } from '@nayaro/database';
 import { startNayaroServer, stopNayaroServer } from '../src/server';
 import type { Mailer, OutgoingEmail } from '../src/modules/email/mailer';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-email-signup-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 let checks = 0;
 
@@ -49,7 +50,7 @@ try {
   handle = await startNayaroServer({
     host: '127.0.0.1',
     port: 0,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     silent: true,
     registrationsPerHour: 50,
     mailer,
@@ -66,7 +67,7 @@ try {
   assert.equal(outbox[0]!.to, 'sita@example.com');
   assert.match(outbox[0]!.subject, /^\d{6} is your Nayaro RMS verification code$/);
   assert.match(outbox[0]!.html, /NAYARO/);
-  const prisma = createPrismaClient({ databaseFilePath: layout.databaseFilePath });
+  const prisma = createPrismaClient({ databaseUrl: layout.databaseUrl });
   assert.equal(await prisma.restaurant.count({ where: { slug: 'momo-house' } }), 0, 'no tenant before verifying');
   const stored = await prisma.pendingRegistration.findUniqueOrThrow({ where: { email: 'sita@example.com' } });
   assert.ok(!stored.payload.includes('verified-signup-password'), 'the plain password is never stored');

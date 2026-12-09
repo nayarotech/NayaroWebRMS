@@ -25,6 +25,7 @@ import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '..
 import { createLogger } from '../src/utils/logger';
 import { setTenantStatus } from '../src/modules/tenant/tenant.service';
 import { resolveBusinessDate } from '../src/utils/businessDate';
+import { createTestDatabase } from './testDatabase';
 
 const WEB_ORIGIN = 'https://app.example.test';
 const root = mkdtempSync(join(tmpdir(), 'nayaro-saas-'));
@@ -603,7 +604,7 @@ try {
     allowDirectRegistration: true,
     port: 0,
     host: '127.0.0.1',
-    databaseFilePath: join(root, 'saas.db'),
+    databaseUrl: await createTestDatabase(),
     webOrigins: [WEB_ORIGIN],
     registrationsPerHour: 50,
     logger: createLogger({ scope: 'verify-saas', silent: true }),

@@ -4,12 +4,13 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { PlatformLoginResponse, SiteAnalyticsReport } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { startNayaroServer, stopNayaroServer } from '../src/server';
 import { upsertPlatformAdmin } from '../src/modules/platform/platform.auth';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-site-analytics-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 let checks = 0;
 const CHROME_MAC =
@@ -39,7 +40,7 @@ const hit = (visitorId: string, sessionId: string, path: string, extra: Record<s
 });
 
 try {
-  handle = await startNayaroServer({ host: '127.0.0.1', port: 0, databaseFilePath: layout.databaseFilePath, silent: true });
+  handle = await startNayaroServer({ host: '127.0.0.1', port: 0, databaseUrl: layout.databaseUrl, silent: true });
   await upsertPlatformAdmin(handle.prisma, { email: 'ops@nayaro.tech', name: 'Ops', password: 'analytics-test-password' });
 
   // A visitor from Nepal: landing page from Facebook, then the app.

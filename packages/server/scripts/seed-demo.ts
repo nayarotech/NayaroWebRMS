@@ -24,7 +24,7 @@ import { createPrismaClient } from '@nayaro/database';
 import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '../src/server';
 import { resolveBusinessDate } from '../src/utils/businessDate';
 import { createLogger } from '../src/utils/logger';
-import { loadEnvironment, resolveDatabaseLocation } from './env';
+import { loadEnvironment, resolveDatabaseUrl } from './env';
 
 loadEnvironment();
 
@@ -34,18 +34,17 @@ const SECOND_WORKSPACE = 'everest-cafe';
 const HISTORY_DAYS = 13;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const databaseFilePath = resolveDatabaseLocation();
-const authToken = process.env['DATABASE_AUTH_TOKEN'];
+const databaseUrl = resolveDatabaseUrl();
 
 {
-  const probe = createPrismaClient({ databaseFilePath, ...(authToken ? { authToken } : {}) });
+  const probe = createPrismaClient({ databaseUrl });
   try {
     const existing = await probe.restaurant
       .findUnique({ where: { slug: DEMO_WORKSPACE }, select: { id: true } })
       .catch(() => null);
     if (existing) {
       console.log(`Demo workspace "${DEMO_WORKSPACE}" already exists; nothing to do.`);
-      console.log('Delete packages/server/.data/nayaro.db and run again to start over.');
+      console.log('Empty the database (drop and recreate it) and run again to start over.');
       process.exit(0);
     }
   } finally {
@@ -57,8 +56,7 @@ const handle: NayaroServerHandle = await startNayaroServer({
   allowDirectRegistration: true,
   host: '127.0.0.1',
   port: 0,
-  databaseFilePath,
-  ...(authToken ? { databaseAuthToken: authToken } : {}),
+  databaseUrl,
   apiRequestsPerMinute: 1_000_000,
   registrationsPerHour: 100,
   logger: createLogger({ scope: 'demo-seed', silent: true }),
@@ -228,27 +226,6 @@ async function seedHimalayanKitchen(): Promise<void> {
     'PATCH',
   );
 
-  const tables: { id: string; name: string }[] = [];
-  for (const [areaIndex, areaName] of ['Main Hall', 'Rooftop', 'Garden'].entries()) {
-    const floor = await api<{ areas: { id: string; name: string }[] }>(
-      '/floor/areas',
-      { name: areaName, sortOrder: areaIndex },
-      owner,
-    );
-    const areaId = floor.areas.find((area) => area.name === areaName)!.id;
-    const count = areaIndex === 0 ? 8 : areaIndex === 1 ? 6 : 4;
-    const prefix = areaIndex === 0 ? 'T' : areaIndex === 1 ? 'R' : 'G';
-    for (let number = 1; number <= count; number += 1) {
-      const name = `${prefix}${String(number)}`;
-      const updated = await api<{ areas: { tables: { id: string; name: string }[] }[] }>(
-        '/floor/tables',
-        { areaId, name, capacity: number % 4 === 0 ? 6 : number % 3 === 0 ? 2 : 4, sortOrder: number },
-        owner,
-      );
-      tables.push(updated.areas.flatMap((area) => area.tables).find((table) => table.name === name)!);
-    }
-  }
-
   const dishes: Record<string, string> = {};
   for (const category of HIMALAYAN_MENU) {
     const menu = await api<{ categories: { id: string; name: string }[] }>(
@@ -333,7 +310,7 @@ async function seedHimalayanKitchen(): Promise<void> {
     customers.push((await api<CustomerStatementResponse>('/customers', { name, phone, address }, owner)).customer);
   }
 
-  async function order(lines: readonly Line[], tableIndex: number | null, token = waiter): Promise<OrderDto> {
+  async function order(lines: readonly Line[], token = waiter): Promise<OrderDto> {
     let result: OrderDto | undefined;
     for (const [name, quantity, note] of lines) {
       result = (
@@ -342,9 +319,7 @@ async function seedHimalayanKitchen(): Promise<void> {
           {
             target: result
               ? { kind: 'ORDER', orderId: result.id, expectedVersion: result.version }
-              : tableIndex === null
-                ? { kind: 'TAKEAWAY' }
-                : { kind: 'TABLE', tableId: tables[tableIndex]!.id },
+              : { kind: 'TAKEAWAY' },
             menuItemId: dishes[name],
             quantity,
             ...(note ? { note } : {}),
@@ -438,8 +413,7 @@ async function seedHimalayanKitchen(): Promise<void> {
     const covers = 9 + ((daysAgo * 7) % 5) + (weekday === 5 || weekday === 6 ? 5 : 0);
     for (let index = 0; index < covers; index += 1) {
       const lines = SALE_PATTERNS[(sale * 5 + daysAgo) % SALE_PATTERNS.length]!;
-      const takeaway = sale % 6 === 0;
-      const open = await order(lines, takeaway ? null : sale % tables.length);
+      const open = await order(lines);
       const sent = await dispatch(open, 'SERVED');
       const invoice = await issue(sent.order);
       await pay(invoice, sale % 3 === 0 ? 'CARD' : 'QR');
@@ -453,7 +427,7 @@ async function seedHimalayanKitchen(): Promise<void> {
   await api('/shifts', { openingFloatPaisa: 500_000 }, cashier);
   const paidToday: InvoiceDto[] = [];
   for (let index = 0; index < 14; index += 1) {
-    const open = await order(SALE_PATTERNS[index % SALE_PATTERNS.length]!, index % 6 === 0 ? null : index % tables.length);
+    const open = await order(SALE_PATTERNS[index % SALE_PATTERNS.length]!);
     const sent = await dispatch(open, 'SERVED');
     const customer = index >= 10 ? customers[index - 10] : undefined;
     const invoice = await issue(sent.order, customer?.name);
@@ -500,20 +474,20 @@ async function seedHimalayanKitchen(): Promise<void> {
     owner,
   );
 
-  console.log('  tables in service…');
-  await order([['Chicken Momo', 2, 'Less spicy'], ['Veg Momo', 1], ['Fresh Lime Soda', 2]], 0);
-  for (const [tableIndex, status, lines] of [
-    [1, 'NEW', [['Chicken Momo', 2], ['Chicken Chowmein', 1, 'No onion']]],
-    [2, 'PREPARING', [['Chicken Thakali Set', 2], ['Mineral Water', 1]]],
-    [3, 'READY', [['Veg Momo', 2], ['French Fries', 1]]],
-    [8, 'NEW', [['Chicken Chilli', 1], ['Coke', 2]]],
-    [9, 'PREPARING', [['Paneer Chilli', 1], ['Veg Chowmein', 2]]],
-    [10, 'SERVED', [['Chicken Fried Rice', 2], ['Fresh Lime Soda', 2]]],
+  console.log('  orders in service…');
+  await order([['Chicken Momo', 2, 'Less spicy'], ['Veg Momo', 1], ['Fresh Lime Soda', 2]]);
+  for (const [status, lines] of [
+    ['NEW', [['Chicken Momo', 2], ['Chicken Chowmein', 1, 'No onion']]],
+    ['PREPARING', [['Chicken Thakali Set', 2], ['Mineral Water', 1]]],
+    ['READY', [['Veg Momo', 2], ['French Fries', 1]]],
+    ['NEW', [['Chicken Chilli', 1], ['Coke', 2]]],
+    ['PREPARING', [['Paneer Chilli', 1], ['Veg Chowmein', 2]]],
+    ['SERVED', [['Chicken Fried Rice', 2], ['Fresh Lime Soda', 2]]],
   ] as const) {
-    await dispatch(await order(lines, tableIndex), status);
+    await dispatch(await order(lines), status);
   }
   const awaitingPayment = await dispatch(
-    await order([['Mutton Thakali Set', 2], ['Mango Lassi', 2], ['Juju Dhau', 2]], 4),
+    await order([['Mutton Thakali Set', 2], ['Mango Lassi', 2], ['Juju Dhau', 2]]),
     'SERVED',
   );
   const partial = await issue(awaitingPayment.order);
@@ -522,7 +496,7 @@ async function seedHimalayanKitchen(): Promise<void> {
     { expectedOrderVersion: partial.orderVersion, method: 'QR', amountPaisa: 100_000, reference: 'First share' },
     cashier,
   );
-  await dispatch(await order([['Chicken Sekuwa', 1], ['Masala Tea', 2]], null), 'PREPARING');
+  await dispatch(await order([['Chicken Sekuwa', 1], ['Masala Tea', 2]]), 'PREPARING');
 
   void restaurant;
 }

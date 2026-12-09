@@ -190,6 +190,9 @@ export const apiClient = {
     request<TResponse>('GET', path, undefined, undefined, true),
   post: <TResponse>(path: string, body?: unknown): Promise<TResponse> =>
     request<TResponse>('POST', path, body),
+  /** Public endpoints: never sends the staff token. */
+  postPublic: <TResponse>(path: string, body?: unknown): Promise<TResponse> =>
+    request<TResponse>('POST', path, body, undefined, true),
   patch: <TResponse>(path: string, body?: unknown): Promise<TResponse> =>
     request<TResponse>('PATCH', path, body),
   delete: <TResponse>(path: string): Promise<TResponse> => request<TResponse>('DELETE', path),

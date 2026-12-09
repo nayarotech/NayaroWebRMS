@@ -14,11 +14,12 @@ import { getMenu } from '../src/modules/menu/menu.service';
 import * as orders from '../src/modules/orders/orders.service';
 import { issueInvoice } from '../src/modules/billing/billing.service';
 import { ApiError } from '../src/utils/apiError';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-combos-'));
-const databaseFilePath = join(root, 'data.db');
-await applyPendingMigrations({ databaseFilePath });
-const prisma = createPrismaClient({ databaseFilePath });
+const databaseUrl = await createTestDatabase();
+await applyPendingMigrations({ databaseUrl });
+const prisma = createPrismaClient({ databaseUrl });
 const rejected = (code: string) => (error: unknown) =>
   error instanceof ApiError && error.code === code;
 try {

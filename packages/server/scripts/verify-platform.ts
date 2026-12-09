@@ -12,12 +12,13 @@ import type {
   PlatformTenantDetail,
   PlatformTenantsResponse,
 } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { startNayaroServer, stopNayaroServer } from '../src/server';
 import { upsertPlatformAdmin } from '../src/modules/platform/platform.auth';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-platform-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 let checks = 0;
 
@@ -42,7 +43,7 @@ try {
     allowDirectRegistration: true,
     host: '127.0.0.1',
     port: 0,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     silent: true,
   });
   await upsertPlatformAdmin(handle.prisma, { email: 'Ops@Nayaro.tech', name: 'Raghav', password: 'console-test-password' });

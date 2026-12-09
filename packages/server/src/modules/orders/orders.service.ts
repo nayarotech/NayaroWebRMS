@@ -802,9 +802,9 @@ function normaliseNote(note: string | undefined): string | null {
 
 /**
  * Recognises the partial unique index firing, whatever the driver adapter
- * chooses to call it. Prisma normally reports P2002, but this goes through the
- * libSQL adapter, so the raw SQLite message is checked as well rather than
- * trusting one shape and turning a race into a 500.
+ * chooses to call it. Prisma normally reports P2002; the index name in the raw
+ * message is checked as well rather than trusting one shape and turning a race
+ * into a 500.
  */
 function isActiveOrderIndexViolation(error: unknown): boolean {
   if (error instanceof ApiError) return false;
@@ -1039,4 +1039,72 @@ function transferOccupied(): ApiError {
     'TABLE_OCCUPIED',
     'That table already has an open order. Refresh the floor and choose an available table.',
   );
+}
+
+// ---------------------------------------------------------------------------
+// Online orders
+// ---------------------------------------------------------------------------
+
+/**
+ * Turns an accepted online order into an ordinary TAKEAWAY draft, inside the
+ * caller's transaction, so it then travels the normal road: kitchen ticket,
+ * bill, payment, reports. Each dish is re-checked as sellable (a dish that sold
+ * out since the guest ordered refuses here), but the guest keeps the price
+ * they were quoted.
+ */
+export async function createOrderFromOnline(
+  tx: Tx,
+  restaurantId: string,
+  staffId: string,
+  customerLabel: string,
+  lines: readonly { menuItemId: string; quantity: number; unitPricePaisa: number; note?: string | null }[],
+  extraLines: readonly {
+    menuItemId: string;
+    name: string;
+    quantity: number;
+    unitPricePaisa: number;
+  }[] = [],
+): Promise<{ id: string; orderNumber: number }> {
+  const sellable = [];
+  for (const line of lines) {
+    const item = await findSellableMenuItemOrThrow(tx, restaurantId, line.menuItemId);
+    sellable.push({ item, line });
+  }
+  const orderNumber = await allocateOrderNumber(tx, restaurantId);
+  const businessDate = await resolveRestaurantBusinessDate(tx, restaurantId);
+  const created = await tx.order.create({
+    data: {
+      restaurantId,
+      orderNumber,
+      type: 'TAKEAWAY',
+      status: 'DRAFT',
+      tableId: null,
+      customerLabel: customerLabel.slice(0, 120),
+      openedByStaffId: staffId,
+      businessDate,
+      version: 1,
+      items: {
+        create: [
+          ...sellable.map(({ item, line }) => ({
+            menuItemId: item.id,
+            nameSnapshot: item.name,
+            nameNpSnapshot: item.nameNp,
+            unitPricePaisa: line.unitPricePaisa,
+            comboSnapshot: item.comboSnapshot,
+            promotionSnapshot: item.promotionSnapshot,
+            quantity: line.quantity,
+            note: line.note ?? null,
+          })),
+          ...extraLines.map((line) => ({
+            menuItemId: line.menuItemId,
+            nameSnapshot: line.name,
+            unitPricePaisa: line.unitPricePaisa,
+            quantity: line.quantity,
+          })),
+        ],
+      },
+    },
+    select: { id: true, orderNumber: true },
+  });
+  return created;
 }

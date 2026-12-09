@@ -64,8 +64,8 @@ export async function recordInvoicePrint(
      *
      * `@@unique([invoiceId, copySequence])` is the real guarantee: if two
      * terminals somehow reach here together, one of them loses on the unique
-     * index rather than both printing "copy 2". SQLite serialises writers, so
-     * in practice they cannot.
+     * index rather than both printing "copy 2". Transactions are serializable,
+     * so in practice one is retried and prints "copy 3".
      */
     const previous = await tx.invoicePrint.count({ where: { invoiceId } });
     const copySequence = previous + 1;

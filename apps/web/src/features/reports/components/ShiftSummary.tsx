@@ -23,7 +23,9 @@ export function ShiftSummary({ shift }: { readonly shift: ShiftDto }): JSX.Eleme
         </p>
         <span className="text-muted-2 min-w-0 flex-1 truncate text-caption font-semibold">
           {shift.openedBy.name}
-          {close !== null && close.closedBy.id !== shift.openedBy.id ? ` → ${close.closedBy.name}` : ''}
+          {close !== null && close.closedBy.id !== shift.openedBy.id
+            ? ` → ${close.closedBy.name}`
+            : ''}
         </span>
         {close === null ? (
           <Badge tone="warning" dot>
@@ -75,7 +77,7 @@ export function ShiftSummary({ shift }: { readonly shift: ShiftDto }): JSX.Eleme
                 <span
                   className={cn(
                     'grid size-6 shrink-0 place-items-center rounded-full',
-                    incoming ? 'bg-ok/12 text-ok-fg' : 'bg-danger/10 text-danger-fg',
+                    'bg-neutral-tint text-muted',
                   )}
                 >
                   <Icon size={13} aria-hidden />
@@ -84,7 +86,7 @@ export function ShiftSummary({ shift }: { readonly shift: ShiftDto }): JSX.Eleme
                   <span className="font-semibold">{movement.reason}</span>
                   <span className="text-muted-2"> · {movement.staff.name}</span>
                 </span>
-                <span className="font-mono tabular-nums">
+                <span className="tabular-nums">
                   {formatPaisa(incoming ? movement.amountPaisa : -movement.amountPaisa)}
                 </span>
               </li>
@@ -94,7 +96,9 @@ export function ShiftSummary({ shift }: { readonly shift: ShiftDto }): JSX.Eleme
       )}
 
       {close !== null && close.note !== null && (
-        <p className="bg-surface-2 text-muted mt-3 rounded-control px-3 py-2 text-caption italic">“{close.note}”</p>
+        <p className="bg-surface-2 text-muted mt-3 rounded-control px-3 py-2 text-caption italic">
+          “{close.note}”
+        </p>
       )}
     </article>
   );
@@ -112,7 +116,7 @@ function Figure({
   return (
     <div className="bg-surface-2 rounded-control px-3 py-2.5">
       <p className="text-muted-2 text-overline font-bold tracking-wider uppercase">{label}</p>
-      <p className={cn('mt-0.5 font-mono text-heading font-bold tabular-nums', className)}>{value}</p>
+      <p className={cn('mt-0.5 text-heading font-bold tabular-nums', className)}>{value}</p>
     </div>
   );
 }

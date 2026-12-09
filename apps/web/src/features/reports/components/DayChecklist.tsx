@@ -1,6 +1,14 @@
 import type { JSX, ReactNode } from 'react';
 import { Link } from 'react-router';
-import { CheckCircle2, CircleAlert, CircleDashed, HandCoins, ReceiptText, Wallet, type LucideIcon } from 'lucide-react';
+import {
+  CheckCircle2,
+  CircleAlert,
+  CircleDashed,
+  HandCoins,
+  ReceiptText,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import type { DailyReportResponse } from '@nayaro/shared';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
@@ -16,10 +24,14 @@ interface Check {
   readonly detail: ReactNode;
 }
 
-const STATE_STYLE: Record<CheckState, { readonly mark: LucideIcon; readonly tile: string; readonly icon: string }> = {
-  done: { mark: CheckCircle2, tile: 'border-ok/25 bg-ok/6', icon: 'text-ok-fg' },
-  todo: { mark: CircleAlert, tile: 'border-warn/35 bg-warn/8', icon: 'text-warn-fg' },
-  idle: { mark: CircleDashed, tile: 'border-border bg-surface-2', icon: 'text-muted-3' },
+const STATE_STYLE: Record<
+  CheckState,
+  { readonly mark: LucideIcon; readonly tile: string; readonly icon: string }
+> = {
+  // Neutral tiles; the small mark carries the state, so the card stays calm.
+  done: { mark: CheckCircle2, tile: 'border-border', icon: 'text-ok-fg' },
+  todo: { mark: CircleAlert, tile: 'border-border', icon: 'text-warn-fg' },
+  idle: { mark: CircleDashed, tile: 'border-border', icon: 'text-muted-3' },
 };
 
 /**
@@ -47,7 +59,10 @@ export function DayChecklist({ report }: { readonly report: DailyReportResponse 
             {unbilledOrders.map((order, index) => (
               <span key={order.orderId}>
                 {index > 0 && ', '}
-                <Link to={`/billing/${order.orderId}`} className="font-bold underline-offset-2 hover:underline">
+                <Link
+                  to={`/billing/${order.orderId}`}
+                  className="font-bold underline-offset-2 hover:underline"
+                >
                   #{order.orderNumber}
                   {` ${order.tableName ?? 'Takeaway'}`}
                 </Link>
@@ -94,17 +109,16 @@ export function DayChecklist({ report }: { readonly report: DailyReportResponse 
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-center gap-3">
-        <span
-          className={cn(
-            'grid size-10 shrink-0 place-items-center rounded-control',
-            left === 0 ? 'bg-ok/12 text-ok-fg' : 'bg-warn/14 text-warn-fg',
-          )}
-        >
-          {left === 0 ? <CheckCircle2 size={20} aria-hidden /> : <CircleAlert size={20} aria-hidden />}
-        </span>
+        {left === 0 ? (
+          <CheckCircle2 size={22} aria-hidden className="text-ok-fg shrink-0" />
+        ) : (
+          <CircleAlert size={22} aria-hidden className="text-warn-fg shrink-0" />
+        )}
         <div>
           <h2 className="text-heading font-extrabold tracking-tight">
-            {left === 0 ? 'Ready to close' : `${String(left)} thing${left === 1 ? '' : 's'} to finish before closing`}
+            {left === 0
+              ? 'Ready to close'
+              : `${String(left)} thing${left === 1 ? '' : 's'} to finish before closing`}
           </h2>
           <p className="text-muted text-caption">
             {left === 0
@@ -117,15 +131,20 @@ export function DayChecklist({ report }: { readonly report: DailyReportResponse 
         {checks.map((check) => {
           const style = STATE_STYLE[check.state];
           const Mark = style.mark;
-          const Icon = check.icon;
           return (
-            <li key={check.key} className={cn('flex gap-3 rounded-control border px-3.5 py-3', style.tile)}>
-              <Icon aria-hidden size={18} className="text-muted mt-0.5 shrink-0" />
+            <li
+              key={check.key}
+              className={cn('flex gap-3 rounded-control border px-4 py-3.5', style.tile)}
+            >
               <div className="min-w-0 flex-1">
                 <p className="text-body font-bold">{check.title}</p>
                 <p className="text-muted mt-0.5 text-caption">{check.detail}</p>
               </div>
-              <Mark aria-label={check.state} size={18} className={cn('mt-0.5 shrink-0', style.icon)} />
+              <Mark
+                aria-label={check.state}
+                size={18}
+                className={cn('mt-0.5 shrink-0', style.icon)}
+              />
             </li>
           );
         })}

@@ -39,8 +39,9 @@ export async function withRequestReceipt<T>(
   return prisma.$transaction(async (tx) => {
     if (key === undefined) return work(tx);
     const identity = { restaurantId, staffId, key };
-    // Acquire the SQLite write lock before reading. Concurrent copies serialize,
-    // and the loser reads the winner's committed receipt rather than doing work.
+    // Claim the key before reading. Concurrent copies serialize on it (a
+    // conflicting transaction is retried), and the loser reads the winner's
+    // committed receipt rather than doing the work twice.
     await tx.$executeRaw`INSERT INTO "RequestReceipt" ("restaurantId", "staffId", "key", "requestHash")
       VALUES (${restaurantId}, ${staffId}, ${key}, ${requestHash})
       ON CONFLICT ("restaurantId", "staffId", "key") DO NOTHING`;

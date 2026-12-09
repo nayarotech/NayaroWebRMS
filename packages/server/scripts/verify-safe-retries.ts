@@ -11,11 +11,12 @@ import type {
   OrderResponse,
   SendToKitchenResponse,
 } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { startNayaroServer, stopNayaroServer } from '../src/server';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-safe-retries-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 const realFetch = globalThis.fetch;
 let checks = 0;
@@ -50,7 +51,7 @@ try {
       allowDirectRegistration: true,
       host: '127.0.0.1',
       port: 4342,
-      databaseFilePath: layout.databaseFilePath,
+      databaseUrl: layout.databaseUrl,
       silent: true,
     });
   handle = await start();

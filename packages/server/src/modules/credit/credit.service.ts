@@ -114,7 +114,7 @@ export async function listCustomers(
       where: {
         restaurantId,
         ...(search
-          ? { OR: [{ name: { contains: search } }, { phone: { contains: search } }] }
+          ? { OR: [{ name: { contains: search, mode: 'insensitive' } }, { phone: { contains: search } }] }
           : {}),
       },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],

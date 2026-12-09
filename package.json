@@ -27,7 +27,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test:all": "npm run test:all --workspace @nayaro/server"
+    "test:all": "npm run test:all --workspace @nayaro/server",
+    "build:cpanel": "npm run build:cpanel --workspace @nayaro/server"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

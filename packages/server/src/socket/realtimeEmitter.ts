@@ -8,6 +8,8 @@ import {
   type PaymentRecordedPayload,
   type KotUpdatedPayload,
   type OrderUpdatedPayload,
+  ONLINE_ORDER_EVENT,
+  type OnlineOrderEventPayload,
 } from '@nayaro/shared';
 import { restaurantRoom } from './socketServer';
 
@@ -32,6 +34,8 @@ export interface RealtimeEmitter {
   invoiceIssued(payload: InvoiceIssuedPayload): void;
   paymentRecorded(payload: PaymentRecordedPayload): void;
   menuUpdated(payload: MenuUpdatedPayload): void;
+  /** A guest placed an online order, or staff accepted / declined one. */
+  onlineOrder(payload: OnlineOrderEventPayload): void;
 }
 
 /**
@@ -77,6 +81,9 @@ export function createRealtimeEmitter(getServer: () => SocketIOServer | null): R
         ?.to(restaurantRoom(payload.restaurantId))
         .emit(REALTIME_EVENTS.menuUpdated, payload);
     },
+    onlineOrder(payload) {
+      getServer()?.to(restaurantRoom(payload.restaurantId)).emit(ONLINE_ORDER_EVENT, payload);
+    },
   };
 }
 
@@ -101,6 +108,9 @@ export const noopRealtimeEmitter: RealtimeEmitter = {
     /* intentionally empty */
   },
   menuUpdated() {
+    /* intentionally empty */
+  },
+  onlineOrder() {
     /* intentionally empty */
   },
 };

@@ -7,6 +7,7 @@ import type { CustomerMenuResponse, LoginResponse } from '@nayaro/shared';
 import { startNayaroServer, stopNayaroServer } from '../src/server';
 import { registerTenant } from '../src/modules/tenant/tenant.service';
 import { hashPassword } from '../src/modules/auth/password';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-customer-menu-'));
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
@@ -37,7 +38,7 @@ try {
     allowDirectRegistration: true,
     host: '0.0.0.0',
     port: 4355,
-    databaseFilePath: join(root, 'data.db'),
+    databaseUrl: await createTestDatabase(),
     silent: true,
   });
   const { prisma } = handle;

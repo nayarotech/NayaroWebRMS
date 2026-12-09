@@ -17,6 +17,7 @@ import {
   WalletCards,
   Grid3x3,
   ListChecks,
+  Globe,
 } from 'lucide-react';
 import { hasServicePermission, type AuthenticatedStaff, type StaffRole } from '@nayaro/shared';
 
@@ -133,6 +134,18 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: BarChart3,
         description: 'Daily sales, payments and Z report',
         isAllowed: MANAGEMENT,
+      },
+    ],
+  },
+  {
+    label: 'Online',
+    items: [
+      {
+        label: 'Online orders',
+        to: '/online',
+        icon: Globe,
+        description: 'Pickup and delivery orders, online menu, delivery area and hours',
+        isAllowed: BILLING,
       },
     ],
   },

@@ -12,13 +12,14 @@ import { METHOD_LABEL } from './ReportParts';
 
 type Kind = 'discount' | 'voidBill' | 'voidPayment' | 'cancelItem' | 'voidTicket';
 
-const KINDS: readonly { readonly kind: Kind; readonly label: string; readonly tone: BadgeTone }[] = [
-  { kind: 'discount', label: 'Discounts', tone: 'accent' },
-  { kind: 'voidBill', label: 'Voided bills', tone: 'danger' },
-  { kind: 'voidPayment', label: 'Reversed payments', tone: 'danger' },
-  { kind: 'cancelItem', label: 'Cancelled items', tone: 'warning' },
-  { kind: 'voidTicket', label: 'Voided tickets', tone: 'neutral' },
-];
+const KINDS: readonly { readonly kind: Kind; readonly label: string; readonly tone: BadgeTone }[] =
+  [
+    { kind: 'discount', label: 'Discounts', tone: 'accent' },
+    { kind: 'voidBill', label: 'Voided bills', tone: 'danger' },
+    { kind: 'voidPayment', label: 'Reversed payments', tone: 'danger' },
+    { kind: 'cancelItem', label: 'Cancelled items', tone: 'warning' },
+    { kind: 'voidTicket', label: 'Voided tickets', tone: 'neutral' },
+  ];
 
 const SINGULAR: Record<Kind, string> = {
   discount: 'Discount',
@@ -101,7 +102,9 @@ export function AuditTrail({ report }: { readonly report: DailyReportResponse })
 
   const count = (kind: Kind): number => entries.filter((entry) => entry.kind === kind).length;
   const sum = (kind: Kind): number =>
-    entries.filter((entry) => entry.kind === kind).reduce((total, entry) => total + (entry.amountPaisa ?? 0), 0);
+    entries
+      .filter((entry) => entry.kind === kind)
+      .reduce((total, entry) => total + (entry.amountPaisa ?? 0), 0);
   // What the day could have taken but did not. A voided bill is often reissued,
   // so this is what to look into, not a loss. Reversed payments stay out: the
   // bill is still owed.
@@ -116,8 +119,10 @@ export function AuditTrail({ report }: { readonly report: DailyReportResponse })
         actions={
           entries.length > 0 ? (
             <div className="text-right">
-              <p className="text-muted-2 text-overline font-bold tracking-wider uppercase">Value at risk</p>
-              <p className="text-danger-fg font-mono text-heading font-extrabold tabular-nums">
+              <p className="text-muted-2 text-overline font-bold tracking-wider uppercase">
+                Value at risk
+              </p>
+              <p className="text-danger-fg text-heading font-extrabold tabular-nums">
                 {formatPaisa(atRisk)}
               </p>
             </div>
@@ -133,7 +138,11 @@ export function AuditTrail({ report }: { readonly report: DailyReportResponse })
         />
       ) : (
         <CardBody>
-          <div role="radiogroup" aria-label="Filter corrections" className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          <div
+            role="radiogroup"
+            aria-label="Filter corrections"
+            className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+          >
             <FilterTile
               label="All"
               count={entries.length}
@@ -182,13 +191,17 @@ export function AuditTrail({ report }: { readonly report: DailyReportResponse })
                         )}
                       </p>
                       <p className="text-muted text-caption">
-                        {entry.why !== null && <span className="text-text-3">“{entry.why}” · </span>}
+                        {entry.why !== null && (
+                          <span className="text-text-3">“{entry.why}” · </span>
+                        )}
                         {entry.who}
                         {entry.at !== null && ` · ${formatTime(entry.at)}`}
                       </p>
                     </div>
                     {entry.amountPaisa !== null && (
-                      <span className="font-mono text-body tabular-nums">{formatPaisa(entry.amountPaisa)}</span>
+                      <span className="text-body tabular-nums">
+                        {formatPaisa(entry.amountPaisa)}
+                      </span>
                     )}
                   </li>
                 );
@@ -230,7 +243,9 @@ function FilterTile({
       <p className="flex items-baseline gap-1.5">
         <span className="text-heading font-extrabold tabular-nums">{count}</span>
         {amount !== undefined && amount > 0 && (
-          <span className="text-muted-2 truncate font-mono text-caption tabular-nums">{formatPaisa(amount)}</span>
+          <span className="text-muted-2 truncate text-caption tabular-nums">
+            {formatPaisa(amount)}
+          </span>
         )}
       </p>
     </button>

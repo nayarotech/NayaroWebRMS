@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { StartNayaroServerOptions } from '../src/server';
@@ -35,17 +35,15 @@ function parseTrustProxy(value: string | undefined): boolean | number | string {
   return Number.isInteger(asNumber) ? asNumber : value;
 }
 
-export function resolveDatabaseLocation(): string {
+/** The Postgres connection URL from DATABASE_URL. Required. */
+export function resolveDatabaseUrl(): string {
   const configured = process.env['DATABASE_URL'];
-  if (process.env['VERCEL'] === '1' && process.env['VERCEL_ENV'] !== 'development') {
-    if (!configured || !/^(?:libsql|https|wss):\/\//i.test(configured)) {
-      throw new Error('Vercel requires DATABASE_URL pointing to a managed libSQL database.');
-    }
+  if (!configured || !/^postgres(?:ql)?:\/\//i.test(configured)) {
+    throw new Error(
+      'DATABASE_URL must be set to a Postgres connection URL, e.g. postgresql://user:password@host:5432/nayaro',
+    );
   }
-  if (configured) return configured;
-  const file = resolve(serverPackageDir, '.data', 'nayaro.db');
-  mkdirSync(dirname(file), { recursive: true });
-  return file;
+  return configured;
 }
 
 /**
@@ -92,12 +90,11 @@ export function serverOptionsFromEnvironment(): StartNayaroServerOptions {
     throw new Error('WEB_ORIGINS must list the web application origin(s) in production.');
   }
 
-  const authToken = process.env['DATABASE_AUTH_TOKEN'];
   return {
     host: process.env['HOST'] ?? '0.0.0.0',
     port: Number(process.env['PORT'] ?? 4000),
-    databaseFilePath: resolveDatabaseLocation(),
-    ...(authToken ? { databaseAuthToken: authToken } : {}),
+    databaseUrl: resolveDatabaseUrl(),
+    ...(process.env['DATABASE_POOL_SIZE'] ? { databasePoolSize: Number(process.env['DATABASE_POOL_SIZE']) } : {}),
     webOrigins,
     trustProxy: parseTrustProxy(
       process.env['TRUST_PROXY'] ?? (process.env['VERCEL'] === '1' ? '1' : undefined),

@@ -17,10 +17,11 @@ import type {
   OrderDto,
 } from '@nayaro/shared';
 import { REALTIME_EVENTS } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { createLogger } from '../src/utils/logger';
 import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '../src/server';
 import { hashPassword } from '../src/modules/auth/password';
+import { createTestDatabase } from './testDatabase';
 
 const ROOT = resolve(tmpdir(), 'nayaro-4d-verify');
 const PORT = 4330;
@@ -97,11 +98,11 @@ const lineFor = (order: OrderDto, name: string): OrderDto['items'][number] => {
 
 async function main(): Promise<void> {
   rmSync(ROOT, { recursive: true, force: true });
-  const layout = ensureDataLayout(resolveDataLayout(ROOT));
+  const layout = { databaseUrl: await createTestDatabase() };
   const handle: NayaroServerHandle = await startNayaroServer({
     allowDirectRegistration: true,
     port: PORT,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     logger: createLogger({ scope: 'verify-kitchen', silent: true }),
   });
   const { prisma } = handle;

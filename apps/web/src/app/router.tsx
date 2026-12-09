@@ -1,4 +1,4 @@
-import { lazy, type JSX, type ReactNode } from 'react';
+import { lazy, Suspense, type JSX, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import type { AuthenticatedStaff, StaffRole } from '@nayaro/shared';
 import { hasServicePermission } from '@nayaro/shared';
@@ -97,6 +97,13 @@ const TableBillRoute = lazy(() =>
   })),
 );
 
+const OnlineScreen = lazy(() =>
+  import('@/screens/OnlineScreen').then((module) => ({ default: module.OnlineScreen })),
+);
+const PublicOrderScreen = lazy(() =>
+  import('@/screens/PublicOrderScreen').then((module) => ({ default: module.PublicOrderScreen })),
+);
+
 const roles =
   (...allowed: readonly StaffRole[]) =>
   (staff: AuthenticatedStaff): boolean =>
@@ -116,6 +123,14 @@ function guard(allow: (staff: AuthenticatedStaff) => boolean, element: ReactNode
  */
 export const router = createBrowserRouter([
   { path: '/m/:workspace', element: <GuestMenuScreen /> },
+  {
+    path: '/order/:workspace',
+    element: (
+      <Suspense fallback={null}>
+        <PublicOrderScreen />
+      </Suspense>
+    ),
+  },
   // The Nayaro console: its own accounts and guard, outside the restaurant app.
   { path: '/admin/login', element: <PlatformLoginScreen /> },
   {
@@ -155,6 +170,7 @@ export const router = createBrowserRouter([
           { path: '/bills', element: guard(BILLING, <BillsScreen />) },
           { path: '/drawer', element: guard(BILLING, <DrawerScreen />) },
           { path: '/reports', element: guard(MANAGEMENT, <ReportsScreen />) },
+          { path: '/online', element: guard(BILLING, <OnlineScreen />) },
           { path: '/expenses', element: guard(MANAGEMENT, <ExpensesScreen />) },
           { path: '/inventory', element: guard(MANAGEMENT, <InventoryScreen />) },
           { path: '/availability', element: <AvailabilityScreen /> },

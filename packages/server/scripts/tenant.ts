@@ -1,16 +1,12 @@
 import { parseArgs } from 'node:util';
-import { randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import {
   applyPendingMigrations,
   createPrismaClient,
-  toDatabaseUrl,
   type TenantStatus,
 } from '@nayaro/database';
 import { setTenantStatus } from '../src/modules/tenant/tenant.service';
 import { upsertPlatformAdmin } from '../src/modules/platform/platform.auth';
-import { loadEnvironment, resolveDatabaseLocation } from './env';
+import { loadEnvironment, resolveDatabaseUrl } from './env';
 import { resetTenantData } from './reset-tenant-data';
 
 /**
@@ -23,13 +19,13 @@ import { resetTenantData } from './reset-tenant-data';
 const USAGE = `Usage:
   npm run tenant -- list
   npm run tenant -- status <workspace> --set TRIAL|ACTIVE|SUSPENDED|CANCELLED [--until YYYY-MM-DD|never] [--reason text]
-  npm run tenant -- reset-data <workspace> [--execute]
+  npm run tenant -- reset-data <workspace> [--execute --backup <pg_dump file>]
   npm run tenant -- admin <email> --name "Full Name" --password "..."   (create or reset a Nayaro console admin)
 
 reset-data previews by default. Stop the API before --execute.
 Keeps staff, menu, floor plan, settings, offers, recipes, payroll profiles and security logs.
 Clears transaction history and customers, zeros stock and restarts numbering.
-Local SQLite databases only; a full backup is created before clearing data.`;
+Take a backup first (pg_dump "$DATABASE_URL" > before-reset.sql) and pass its name with --backup.`;
 
 const STATUSES: readonly TenantStatus[] = ['TRIAL', 'ACTIVE', 'SUSPENDED', 'CANCELLED'];
 
@@ -43,12 +39,11 @@ const { positionals, values } = parseArgs({
     name: { type: 'string' },
     password: { type: 'string' },
     execute: { type: 'boolean', default: false },
+    backup: { type: 'string' },
   },
 });
 
-const databaseFilePath = resolveDatabaseLocation();
-const authToken = process.env['DATABASE_AUTH_TOKEN'];
-const database = { databaseFilePath, ...(authToken ? { authToken } : {}) };
+const database = { databaseUrl: resolveDatabaseUrl() };
 // Preview/reset should not run migrations against an operator's database.
 if (positionals[0] !== 'reset-data') await applyPendingMigrations(database);
 const prisma = createPrismaClient(database);
@@ -84,9 +79,6 @@ try {
     const admin = await upsertPlatformAdmin(prisma, { email: workspace, name: values.name, password: values.password });
     console.log(`Console admin ready: ${admin.name} <${admin.email}>. Sign in at /admin/login.`);
   } else if (command === 'reset-data' && workspace) {
-    if (!toDatabaseUrl(databaseFilePath).startsWith('file:')) {
-      throw new Error('reset-data supports local SQLite databases only.');
-    }
     const tenant = await prisma.restaurant.findUniqueOrThrow({
       where: { slug: workspace },
       select: {
@@ -101,11 +93,13 @@ try {
       'Clears transactions and customers, zeros stock, restarts numbering and signs out staff.',
     );
     if (values.execute) {
-      const backupDir = fileURLToPath(new URL('../.data/backups/', import.meta.url));
-      mkdirSync(backupDir, { recursive: true });
-      const backupPath = `${backupDir}before-reset-${randomUUID()}.db`;
-      await resetTenantData(prisma, workspace, backupPath);
-      console.log(`Reset complete. Backup: ${backupPath}`);
+      if (!values.backup) {
+        throw new Error(
+          'Take a backup first, e.g. pg_dump "$DATABASE_URL" > before-reset.sql, then add --backup before-reset.sql',
+        );
+      }
+      await resetTenantData(prisma, workspace, values.backup);
+      console.log(`Reset complete. Backup recorded in the audit log: ${values.backup}`);
     } else {
       console.log(
         'Preview only. Stop the API, then repeat with --execute to reset this restaurant.',

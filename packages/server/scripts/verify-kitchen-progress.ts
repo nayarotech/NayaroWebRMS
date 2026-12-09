@@ -15,15 +15,16 @@ import {
   type SendToKitchenResponse,
   type SettingsResponse,
 } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import {
   serviceSyncSnapshot,
   watchServiceConnection,
 } from '../../../apps/web/src/lib/serviceRecovery';
 import { startNayaroServer, stopNayaroServer } from '../src/server';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-kitchen-progress-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity } },
@@ -66,7 +67,7 @@ try {
     allowDirectRegistration: true,
     host: '127.0.0.1',
     port: 4341,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     silent: true,
   });
   const password = 'kitchen-progress-test-password';

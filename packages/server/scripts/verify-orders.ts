@@ -10,11 +10,12 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { request as httpRequest } from 'node:http';
 import type { MaybeOrderResponse, MenuResponse, OrderDto } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { createLogger } from '../src/utils/logger';
 import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '../src/server';
 import { hashPassword } from '../src/modules/auth/password';
 import { resolveBusinessDate } from '../src/utils/businessDate';
+import { createTestDatabase } from './testDatabase';
 
 const ROOT = resolve(tmpdir(), 'nayaro-4c-verify');
 const PORT = 4329;
@@ -82,11 +83,11 @@ const orderOf = (body: unknown): OrderDto => (body as { order: OrderDto }).order
 
 async function main(): Promise<void> {
   rmSync(ROOT, { recursive: true, force: true });
-  const layout = ensureDataLayout(resolveDataLayout(ROOT));
+  const layout = { databaseUrl: await createTestDatabase() };
   const handle: NayaroServerHandle = await startNayaroServer({
     allowDirectRegistration: true,
     port: PORT,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     logger: createLogger({ scope: 'verify-orders', silent: true }),
   });
   const { prisma } = handle;

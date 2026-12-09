@@ -5,11 +5,12 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { startNayaroServer, stopNayaroServer } from '../src/server';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-enquiries-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let checks = 0;
 
 // A stand-in for the nayaro.tech inbox API.
@@ -56,7 +57,7 @@ try {
   handle = await startNayaroServer({
     host: '127.0.0.1',
     port: 0,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     silent: true,
     enquiryHub: { url: hubUrl, key: 'rms-test-key-0123456789abcdef' },
   });
@@ -104,7 +105,7 @@ try {
   unconfigured = await startNayaroServer({
     host: '127.0.0.1',
     port: 0,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     silent: true,
   });
   // A plain enquiry needs a note; email and kind are validated.

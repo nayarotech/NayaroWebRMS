@@ -20,10 +20,11 @@ import type {
   SendToKitchenResponse,
   ShiftDto,
 } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { createLogger } from '../src/utils/logger';
 import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '../src/server';
 import { hashPassword } from '../src/modules/auth/password';
+import { createTestDatabase } from './testDatabase';
 
 const ROOT = resolve(tmpdir(), 'nayaro-reports-verify');
 const PORT = 4337;
@@ -93,11 +94,11 @@ const shiftOf = (body: unknown): ShiftDto => (body as { shift: ShiftDto }).shift
 
 async function main(): Promise<void> {
   rmSync(ROOT, { recursive: true, force: true });
-  const layout = ensureDataLayout(resolveDataLayout(ROOT));
+  const layout = { databaseUrl: await createTestDatabase() };
   const handle: NayaroServerHandle = await startNayaroServer({
     allowDirectRegistration: true,
     port: PORT,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     logger: createLogger({ scope: 'verify-reports', silent: true }),
   });
   const { prisma } = handle;

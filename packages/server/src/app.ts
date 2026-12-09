@@ -17,6 +17,7 @@ import { createAuthenticationMiddleware } from './middleware/authentication';
 import { createLoyaltyRouter } from './modules/loyalty/loyalty.routes';
 import { createOffersRouter } from './modules/offers/offers.routes';
 import { createCustomerMenuRouter } from './modules/menu/customerMenu.routes';
+import { createOnlineRouter } from './modules/online/online.routes';
 import { createHealthRouter } from './modules/health/health.routes';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { createFloorRouter } from './modules/floor/floor.routes';
@@ -36,7 +37,7 @@ import type { Logger } from './utils/logger';
  * This file opens no ports, creates no database client and owns no lifecycle.
  * That separation is what makes the API testable: a test can call
  * `createNayaroApp()` with a fake Prisma client and drive it with supertest,
- * without a listening socket or a real SQLite file anywhere.
+ * without a listening socket or a real database anywhere.
  *
  * Everything it needs arrives as an argument. There is no module-level client,
  * no singleton, and no import that reaches sideways for shared state.
@@ -125,6 +126,13 @@ export function createNayaroApp(deps: CreateNayaroAppDeps): Express {
     }),
   );
   app.use(createCustomerMenuRouter(deps.prisma));
+  app.use(
+    createOnlineRouter({
+      prisma: deps.prisma,
+      logger: deps.logger.child('online'),
+      realtime: deps.realtime ?? noopRealtimeEmitter,
+    }),
+  );
   app.use(createOffersRouter(deps.prisma, deps.realtime ?? noopRealtimeEmitter));
   app.use(createCreditRouter(deps.prisma));
   app.use(createLoyaltyRouter(deps.prisma, deps.realtime ?? noopRealtimeEmitter));

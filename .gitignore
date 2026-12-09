@@ -32,3 +32,4 @@ packages/database/.nayaro-dev/
 packages/database/src/generated/
 packages/server/.nayaro-verify/
 packages/server/.data/
+packages/server/cpanel/

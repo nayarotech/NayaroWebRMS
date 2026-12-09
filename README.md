@@ -7,7 +7,13 @@ restaurants from one platform.
 
 ## Quick start
 
-Requires Node.js 22.12+ and npm 10+.
+Requires Node.js 22.12+, npm 10+ and PostgreSQL 14+. For local development,
+run Postgres in Docker (the `.env.example` defaults point at it):
+
+```bash
+docker run -d --name nayaro-pg -p 55432:5432 \
+  -e POSTGRES_USER=nayaro -e POSTGRES_PASSWORD=nayaro -e POSTGRES_DB=nayaro postgres:17-alpine
+```
 
 ```bash
 npm install
@@ -30,29 +36,31 @@ Open http://localhost:5180 and sign in.
 | `everest-cafe`      | `owner`   | Owner   | Dashboard    |
 
 All demo accounts use the password `Demo@2026`, or `DEMO_PASSWORD` if it was set
-when seeding. Himalayan Kitchen has two weeks of sales history, open tables at
-every service stage, kitchen tickets, stock (two items below reorder level),
+when seeding. Himalayan Kitchen has no floor areas or tables (add them yourself),
+two weeks of sales history, open takeaway orders at every service stage, kitchen tickets, stock (two items below reorder level),
 customer credit, a refund and expenses. Everest Café is a second, separate
 restaurant for showing tenant isolation. The guest QR menu is at
 http://localhost:5180/m/himalayan-kitchen.
 
-To start over, stop the API, delete `packages/server/.data/`, and seed again.
+To start over, stop the API, empty the database
+(`docker exec nayaro-pg psql -U nayaro -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public"`),
+and seed again.
 
 To empty one restaurant while keeping its staff logins, menu, tables and settings,
 stop the API and run:
 
 ```bash
 npm run tenant -- reset-data himalayan-kitchen             # preview
-npm run tenant -- reset-data himalayan-kitchen --execute   # clear data
+pg_dump "$DATABASE_URL" > before-reset.sql                 # take a backup first
+npm run tenant -- reset-data himalayan-kitchen --execute --backup before-reset.sql
 ```
 
 This clears orders, kitchen tickets, invoices, payments, refunds, customers,
 credit/loyalty history, expenses, cash-drawer history, payroll history and saved
 request receipts. Stock quantities become zero and order/KOT/invoice numbering
 restarts. Staff must sign in again. Inventory items, recipes, payroll profiles,
-offers and security logs are kept; other restaurants are unchanged. A full SQLite
-backup is saved under `packages/server/.data/backups/` before any data is cleared.
-This command supports local SQLite databases only. Do not seed again afterward;
+offers and security logs are kept; other restaurants are unchanged. `--execute`
+refuses to run without `--backup`, whose name is kept in the audit log. Do not seed again afterward;
 the existing restaurant remains available with its existing credentials.
 
 ### Suggested demo path
@@ -74,7 +82,7 @@ New restaurants can register themselves at `/register` (14-day trial).
 | `npm run dev`          | API (with reload) and web app together                       |
 | `npm run demo:seed`    | Create the demo restaurants through the real API             |
 | `npm test`             | Security and tenant-isolation suite                          |
-| `npm run test:all`     | Every suite: SaaS security plus all business-rule suites     |
+| `npm run test:all`     | Every suite (needs Postgres; see `TEST_DATABASE_URL`)        |
 | `npm run build`        | Type-check and build the web app into `apps/web/dist`        |
 | `npm start`            | Run the API (production: set `NODE_ENV=production`)          |
 | `npm run db:migrate`   | Apply database migrations (the API also does this on start)  |
@@ -94,7 +102,7 @@ npm run tenant -- status himalayan-kitchen --set ACTIVE --until 2027-11-30
 apps/web            React 19 + Vite + Tailwind 4 (browser)
    │  HTTPS: REST + Socket.IO, Authorization: Bearer <token>
 packages/server     Express 5 API, Socket.IO, business rules
-packages/database   Prisma 7 schema, migrations, libSQL (SQLite) client
+packages/database   Prisma 7 schema, migrations, PostgreSQL client
 packages/shared     Types and contracts shared by the API and the web app
 ```
 
@@ -168,7 +176,7 @@ The website and the API are hosted separately:
 - **API on Render** (a Web Service, Root Directory left empty):
   build `npm install --include=dev`, start `npm start`, health check `/health`.
   Environment: `NODE_VERSION=22.12.0`, `NODE_ENV=production`, `DATABASE_URL`
-  (`libsql://…turso.io`), `DATABASE_AUTH_TOKEN`, `WEB_ORIGINS` (the website's
+  (`postgresql://…`), `WEB_ORIGINS` (the website's
   exact origin, e.g. `https://rms.nayaro.tech`), `TRUST_PROXY=1`,
   `RESEND_API_KEY` and `EMAIL_FROM` (sign-up verification codes). The API applies
   pending migrations itself on start.
@@ -180,7 +188,7 @@ distance multiplies into page load time.
 ### Other hosts
 
 1. **API**: run `npm start` with `NODE_ENV=production`, `WEB_ORIGINS`, `DATABASE_URL`
-   (and `DATABASE_AUTH_TOKEN` for a managed libSQL server), and `TRUST_PROXY` when
+   (a `postgresql://` URL), and `TRUST_PROXY` when
    behind a proxy. Terminate HTTPS at the proxy; the API sends HSTS.
 2. **Web app**: `VITE_API_URL=https://api.example.com npm run build`, then serve
    `apps/web/dist` as static files with all unknown paths rewritten to
@@ -188,8 +196,9 @@ distance multiplies into page load time.
    (`frame-ancestors` only takes effect as a header).
 3. The in-memory rate limiters are per instance. Running several API instances
    needs a shared store (for example Redis) behind the same interface.
-4. Database: the schema runs on SQLite/libSQL today. Back it up at the database
-   level (managed libSQL, or file snapshots for a single-server install).
+4. Database: PostgreSQL. Transactions run SERIALIZABLE and are retried
+   automatically on a serialization conflict. Back it up at the database level
+   (your provider's backups, or `pg_dump`).
 
 ## Differences from the desktop application
 

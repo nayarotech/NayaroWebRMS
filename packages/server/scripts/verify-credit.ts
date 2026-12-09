@@ -1,5 +1,4 @@
-import { createLegacyInvoiceFixture, createLegacyRestaurant } from './legacyInvoiceFixture';
-/** Customer ledger: real HTTP routes, migrations, money and concurrency invariants. */
+/** Customer ledger: real HTTP routes, money and concurrency invariants. */
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,19 +13,12 @@ import type {
   ShiftResponse,
   UnassignedCreditResponse,
 } from '@nayaro/shared';
-import {
-  createPrismaClient,
-  ensureDataLayout,
-  resolveDataLayout,
-  toDatabaseFileUrl,
-} from '@nayaro/database';
-import { createClient } from '@libsql/client';
-import { BUNDLED_MIGRATIONS } from '../../database/src/migrations.generated';
 import { startNayaroServer, stopNayaroServer } from '../src/server';
 import { hashPassword } from '../src/modules/auth/password';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-credit-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 let checks = 0;
 async function call<T>(
@@ -52,91 +44,13 @@ async function call<T>(
   checks++;
   return result as T;
 }
-async function verifyUpgrade(): Promise<void> {
-  const path = join(root, 'before-credit.db');
-  const sqlite = createClient({ url: toDatabaseFileUrl(path) });
-  const migration = BUNDLED_MIGRATIONS.find(
-    (row) => row.name === '20261028130000_customer_credit',
-  )!;
-  let prisma: ReturnType<typeof createPrismaClient> | undefined;
-  try {
-    for (const old of BUNDLED_MIGRATIONS.filter((row) => row.name < migration.name))
-      await sqlite.executeMultiple(old.sql);
-    prisma = createPrismaClient({ databaseFilePath: path });
-    const restaurant = await createLegacyRestaurant(sqlite);
-    const staff = await prisma.staff.create({
-      data: {
-        restaurantId: restaurant.id,
-        name: 'Owner',
-        username: 'upgrade-owner',
-        passwordHash: 'unused',
-        role: 'OWNER',
-      },
-      // Only the id: on this pre-upgrade schema, later Staff columns (email)
-      // do not exist yet, and a full read-back would ask for them.
-      select: { id: true },
-    });
-    const { order, invoice } = await createLegacyInvoiceFixture(sqlite, restaurant.id, staff.id);
-    await sqlite.execute({
-      sql: 'INSERT INTO "Payment" ("id", "restaurantId", "orderId", "invoiceId", "method", "amountPaisa", "creditAccountName", "receivedByStaffId") VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      args: [
-        'legacy-credit',
-        restaurant.id,
-        order.id,
-        invoice.id,
-        'CREDIT',
-        10000,
-        'Existing name',
-        staff.id,
-      ],
-    });
-    await sqlite.executeMultiple(migration.sql);
-    const retained = await prisma.payment.findUniqueOrThrow({ where: { id: 'legacy-credit' } });
-    assert.equal(retained.creditAccountName, 'Existing name');
-    assert.equal(retained.customerId, null);
-    assert.equal(retained.amountPaisa, 10000);
-    assert.equal(
-      await prisma.customer.count(),
-      0,
-      'Migration must not guess a customer from a name',
-    );
-    assert.equal(await prisma.invoice.count(), 1);
-    const account = await prisma.customer.create({
-      data: { restaurantId: restaurant.id, name: 'Constraint check' },
-    });
-    const repayment = {
-      restaurantId: restaurant.id,
-      customerId: account.id,
-      amountPaisa: 100,
-      method: 'CASH' as const,
-      businessDate: '2026-10-27',
-      receivedByStaffId: staff.id,
-    };
-    // All foreign keys are valid: each rejection must come from a monetary invariant.
-    await assert.rejects(() =>
-      prisma!.creditRepayment.create({ data: { ...repayment, amountPaisa: 0 } }),
-    );
-    await assert.rejects(() =>
-      prisma!.creditRepayment.create({ data: { ...repayment, method: 'CREDIT' } }),
-    );
-    await assert.rejects(() =>
-      prisma!.creditRepayment.create({ data: { ...repayment, reversedAt: new Date() } }),
-    );
-    assert.equal(await prisma.creditRepayment.count(), 0);
-  } finally {
-    await prisma?.$disconnect();
-    sqlite.close();
-  }
-}
-
 try {
-  await verifyUpgrade();
   const start = () =>
     startNayaroServer({
       allowDirectRegistration: true,
       host: '127.0.0.1',
       port: 4343,
-      databaseFilePath: layout.databaseFilePath,
+      databaseUrl: layout.databaseUrl,
       silent: true,
     });
   handle = await start();

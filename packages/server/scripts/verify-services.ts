@@ -12,11 +12,12 @@ import {
   stopNayaroServer,
   type NayaroServerHandle,
 } from '../src/server';
-import { serverOptionsFromEnvironment, resolveDatabaseLocation } from './env';
+import { serverOptionsFromEnvironment, resolveDatabaseUrl } from './env';
+import { createTestDatabase } from './testDatabase';
 import type { HealthResponse } from '@nayaro/shared';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-services-'));
-const databaseFilePath = join(root, 'test.db');
+const databaseUrl = await createTestDatabase();
 let handle: NayaroServerHandle | undefined;
 let socket: Socket | undefined;
 
@@ -26,11 +27,11 @@ try {
     process.env['VERCEL'] = '1';
     process.env['VERCEL_ENV'] = 'preview';
     delete process.env['DATABASE_URL'];
-    assert.throws(resolveDatabaseLocation, /managed libSQL/);
-    process.env['DATABASE_URL'] = 'file:/tmp/not-durable.db';
-    assert.throws(resolveDatabaseLocation, /managed libSQL/);
-    process.env['DATABASE_URL'] = 'libsql://database.example.com';
-    assert.equal(resolveDatabaseLocation(), 'libsql://database.example.com');
+    assert.throws(resolveDatabaseUrl, /DATABASE_URL must be set/);
+    process.env['DATABASE_URL'] = 'file:/tmp/not-postgres.db';
+    assert.throws(resolveDatabaseUrl, /DATABASE_URL must be set/);
+    process.env['DATABASE_URL'] = 'postgresql://user:secret@database.example.com:5432/nayaro';
+    assert.equal(resolveDatabaseUrl(), 'postgresql://user:secret@database.example.com:5432/nayaro');
     process.env['VERCEL_URL'] = 'preview.example.com';
     process.env['NODE_ENV'] = 'production';
     delete process.env['WEB_ORIGINS'];
@@ -43,10 +44,10 @@ try {
     Object.assign(process.env, saved);
   }
 
-  await applyPendingMigrations({ databaseFilePath });
+  await applyPendingMigrations({ databaseUrl });
   const options = {
     allowDirectRegistration: true,
-    databaseFilePath,
+    databaseUrl,
     host: '127.0.0.1',
     port: 0,
     silent: true,

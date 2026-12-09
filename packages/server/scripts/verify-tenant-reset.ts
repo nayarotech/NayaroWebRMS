@@ -1,4 +1,4 @@
-/** Tenant reset isolation, backup and rollback checks on a disposable database. */
+/** Tenant reset isolation, backup-reference and rollback checks on a disposable database. */
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,12 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { applyPendingMigrations, createPrismaClient } from '@nayaro/database';
 import { registerTenant } from '../src/modules/tenant/tenant.service';
 import { resetTenantData } from './reset-tenant-data';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-tenant-reset-'));
-const databaseFilePath = join(root, 'test.db');
-await applyPendingMigrations({ databaseFilePath });
-const prisma = createPrismaClient({ databaseFilePath });
-const backupPath = join(root, 'backup.db');
+const databaseUrl = await createTestDatabase();
+await applyPendingMigrations({ databaseUrl });
+const prisma = createPrismaClient({ databaseUrl });
+const backupPath = 'before-reset-test.sql';
 const businessDate = '2026-11-02';
 
 async function fixture(slug: string) {
@@ -229,10 +230,15 @@ async function fixture(slug: string) {
 async function snapshot(client = prisma) {
   const tables = await client.$queryRaw<
     { name: string }[]
-  >`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_prisma_%' ORDER BY name`;
+  >`SELECT tablename AS name FROM pg_tables WHERE schemaname = current_schema() AND tablename NOT LIKE '\_prisma\_%' ORDER BY tablename`;
   const result: Record<string, Record<string, unknown>[]> = {};
   for (const { name } of tables) {
-    result[name] = await client.$queryRawUnsafe(`SELECT * FROM "${name}" ORDER BY rowid`);
+    const rows: Record<string, unknown>[] = await client.$queryRawUnsafe(`SELECT * FROM "${name}"`);
+    // Postgres has no rowid: order by full content so snapshots compare stably.
+    result[name] = rows
+      .map((row) => ({ row, key: JSON.stringify(row) }))
+      .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+      .map(({ row }) => row);
   }
   return result;
 }
@@ -258,44 +264,48 @@ try {
   const preview = spawnSync('npm', ['run', 'tenant', '--', 'reset-data', 'reset-me'], {
     cwd: join(cli, '..'),
     encoding: 'utf8',
-    env: { ...process.env, DATABASE_URL: databaseFilePath },
+    env: { ...process.env, DATABASE_URL: databaseUrl },
   });
   assert.equal(preview.status, 0, preview.stdout + preview.stderr);
   assert.match(preview.stdout, /Preview only/);
   assert.deepEqual(await snapshot(), before);
 
-  await assert.rejects(resetTenantData(prisma, 'missing', join(root, 'missing.db')));
-  await assert.rejects(resetTenantData(prisma, 'reset-me', join(root, 'missing-dir', 'backup.db')));
-  assert.deepEqual(await snapshot(), before, 'backup failure must leave all data untouched');
+  await assert.rejects(resetTenantData(prisma, 'missing', backupPath));
+  await assert.rejects(resetTenantData(prisma, 'reset-me', '  '));
+  assert.deepEqual(await snapshot(), before, 'a reset without a named backup must change nothing');
 
   // Force a late failure to prove every earlier deletion rolls back.
   await prisma.$executeRawUnsafe(
-    `CREATE TRIGGER fail_reset BEFORE INSERT ON AuditLog WHEN NEW.action = 'TENANT_DATA_RESET' BEGIN SELECT RAISE(ABORT, 'test rollback'); END`,
+    `CREATE FUNCTION fail_reset() RETURNS trigger LANGUAGE plpgsql AS $$
+     BEGIN
+       IF NEW.action = 'TENANT_DATA_RESET' THEN RAISE EXCEPTION 'test rollback'; END IF;
+       RETURN NEW;
+     END $$`,
   );
-  await assert.rejects(resetTenantData(prisma, 'reset-me', join(root, 'rollback.db')));
+  await prisma.$executeRawUnsafe(
+    'CREATE TRIGGER fail_reset BEFORE INSERT ON "AuditLog" FOR EACH ROW EXECUTE FUNCTION fail_reset()',
+  );
+  await assert.rejects(resetTenantData(prisma, 'reset-me', backupPath));
   assert.deepEqual(await snapshot(), before, 'late reset failure must roll back all data');
-  await prisma.$executeRawUnsafe('DROP TRIGGER fail_reset');
+  await prisma.$executeRawUnsafe('DROP TRIGGER fail_reset ON "AuditLog"');
+  await prisma.$executeRawUnsafe('DROP FUNCTION fail_reset()');
 
   const executed = spawnSync(
     'npm',
-    ['run', 'tenant', '--', 'reset-data', 'reset-me', '--execute'],
+    ['run', 'tenant', '--', 'reset-data', 'reset-me', '--execute', '--backup', 'cli-backup.sql'],
     {
       cwd: join(cli, '..'),
       encoding: 'utf8',
-      env: { ...process.env, DATABASE_URL: databaseFilePath },
+      env: { ...process.env, DATABASE_URL: databaseUrl },
     },
   );
   assert.equal(executed.status, 0, executed.stdout + executed.stderr);
   assert.match(executed.stdout, /Reset complete/);
-  const createdBackup = executed.stdout.match(/Backup: (.+)/)?.[1];
-  assert.ok(createdBackup);
-  const backup = createPrismaClient({ databaseFilePath: createdBackup });
-  try {
-    assert.deepEqual(await snapshot(backup), before, 'backup includes the full original data');
-  } finally {
-    await backup.$disconnect();
-    rmSync(createdBackup);
-  }
+  const resetLog = await prisma.auditLog.findFirstOrThrow({
+    where: { action: 'TENANT_DATA_RESET' },
+    orderBy: { createdAt: 'desc' },
+  });
+  assert.match(String(resetLog.metadata), /cli-backup\.sql/, 'the named backup is kept in the audit log');
 
   const after = await snapshot();
   const kept = new Set([
@@ -344,7 +354,6 @@ try {
     2,
   );
   assert.equal(await prisma.auditLog.count({ where: { restaurantId: target } }), 2);
-  assert.deepEqual(await prisma.$queryRaw`PRAGMA foreign_key_check`, []);
   await resetTenantData(prisma, 'reset-me', backupPath);
   assert.equal(
     await prisma.order.count({ where: { restaurantId: target } }),

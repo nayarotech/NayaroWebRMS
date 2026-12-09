@@ -15,12 +15,13 @@ import {
   type OrderDto,
   type OrderResponse,
 } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { startNayaroServer, stopNayaroServer } from '../src/server';
 import { refreshOrderViews, serviceSyncSnapshot } from '../../../apps/web/src/lib/serviceRecovery';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-transfers-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 let socket: Socket | undefined;
 const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -76,7 +77,7 @@ try {
       allowDirectRegistration: true,
       host: '127.0.0.1',
       port: 4344,
-      databaseFilePath: layout.databaseFilePath,
+      databaseUrl: layout.databaseUrl,
       silent: true,
     });
   handle = await start();

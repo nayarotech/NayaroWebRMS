@@ -1,4 +1,3 @@
-import { createLegacyInvoiceFixture, createLegacyRestaurant } from './legacyInvoiceFixture';
 /** Refund, expense and inventory integration checks using disposable data. */
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -23,11 +22,10 @@ import type {
 } from '@nayaro/shared';
 import { startNayaroServer, stopNayaroServer } from '../src/server';
 import { hashPassword } from '../src/modules/auth/password';
-import { createClient } from '@libsql/client';
-import { createPrismaClient, toDatabaseFileUrl, assertDatabaseIntegrity } from '@nayaro/database';
-import { BUNDLED_MIGRATIONS } from '../../database/src/migrations.generated';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-operations-'));
+const databaseUrl = await createTestDatabase();
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 let checks = 0;
 async function call<T>(
@@ -53,104 +51,13 @@ async function call<T>(
   checks++;
   return result as T;
 }
-async function verifyUpgrade() {
-  const databaseFilePath = join(root, 'upgrade.db');
-  const sqlite = createClient({ url: toDatabaseFileUrl(databaseFilePath) });
-  const prisma = createPrismaClient({ databaseFilePath });
-  try {
-    const old = BUNDLED_MIGRATIONS.filter((row) => row.name < '20261028160000');
-    for (const migration of old) await sqlite.executeMultiple(migration.sql);
-    const restaurant = await createLegacyRestaurant(sqlite);
-    const staff = await prisma.staff.create({
-      data: {
-        restaurantId: restaurant.id,
-        name: 'Owner',
-        username: 'existing-owner',
-        passwordHash: 'unused',
-        role: 'OWNER',
-      },
-      // Only the id: on this pre-upgrade schema, later Staff columns (email)
-      // do not exist yet, and a full read-back would ask for them.
-      select: { id: true },
-    });
-    const { order, invoice } = await createLegacyInvoiceFixture(
-      sqlite,
-      restaurant.id,
-      staff.id,
-      false,
-    );
-    const payment = await prisma.payment.create({
-      data: {
-        restaurantId: restaurant.id,
-        orderId: order.id,
-        invoiceId: invoice.id,
-        method: 'CASH',
-        amountPaisa: 10000,
-        receivedByStaffId: staff.id,
-      },
-    });
-    const receipt = await prisma.requestReceipt.create({
-      data: {
-        restaurantId: restaurant.id,
-        staffId: staff.id,
-        key: 'old-request-receipt',
-        requestHash: 'existing-hash',
-        responseJson: '{"saved":true}',
-      },
-    });
-    for (const migration of BUNDLED_MIGRATIONS.filter((row) => !old.includes(row)))
-      await sqlite.executeMultiple(migration.sql);
-    assert.equal(
-      (
-        await prisma.payment.findUniqueOrThrow({
-          where: { id: payment.id },
-          include: { refunds: true },
-        })
-      ).amountPaisa,
-      10000,
-    );
-    assert.equal(
-      (await prisma.invoice.findUniqueOrThrow({ where: { id: invoice.id } })).grandTotalPaisa,
-      10000,
-    );
-    assert.deepEqual(
-      await prisma.requestReceipt.findUniqueOrThrow({
-        where: {
-          restaurantId_staffId_key: {
-            restaurantId: restaurant.id,
-            staffId: staff.id,
-            key: receipt.key,
-          },
-        },
-      }),
-      receipt,
-    );
-    assert.equal(await prisma.expense.count(), 0);
-    assert.equal(await prisma.ingredient.count(), 0);
-    assert.equal(await prisma.loyaltyEntry.count(), 0);
-    assert.equal(
-      (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).loyaltyPointsToRedeem,
-      0,
-    );
-    assert.equal(
-      (await prisma.invoice.findUniqueOrThrow({ where: { id: invoice.id } })).loyaltySnapshot,
-      null,
-    );
-    await assertDatabaseIntegrity(prisma);
-    assert.equal((await sqlite.execute('PRAGMA foreign_key_check')).rows.length, 0);
-  } finally {
-    await prisma.$disconnect();
-    sqlite.close();
-  }
-}
 try {
-  await verifyUpgrade();
   const start = () =>
     startNayaroServer({
       allowDirectRegistration: true,
       host: '127.0.0.1',
       port: 4354,
-      databaseFilePath: join(root, 'data.db'),
+      databaseUrl,
       silent: true,
     });
   handle = await start();

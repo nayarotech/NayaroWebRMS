@@ -12,16 +12,17 @@ import {
   type StaffListResponse,
   type StaffRole,
 } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { startNayaroServer, stopNayaroServer } from '../src/server';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-service-duties-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 const options = {
   allowDirectRegistration: true,
   host: '127.0.0.1',
   port: 4340,
-  databaseFilePath: layout.databaseFilePath,
+  databaseUrl: layout.databaseUrl,
   silent: true,
 };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;

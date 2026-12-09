@@ -10,12 +10,13 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { request as httpRequest } from 'node:http';
 import type { BillingResponse, InvoiceDto, OrderDto, PreBillDto } from '@nayaro/shared';
-import { ensureDataLayout, resolveDataLayout } from '@nayaro/database';
+
 import { createLogger } from '../src/utils/logger';
 import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '../src/server';
 import { hashPassword } from '../src/modules/auth/password';
 import { applyRateBp, roundToRupee } from '../src/utils/money';
 import { calculateBill, type BillingConfig } from '../src/modules/billing/billing.calc';
+import { createTestDatabase } from './testDatabase';
 
 const ROOT = resolve(tmpdir(), 'nayaro-4f-verify');
 const PORT = 4331;
@@ -391,11 +392,11 @@ async function main(): Promise<void> {
   // Part 2 - the API
   // =========================================================================
   rmSync(ROOT, { recursive: true, force: true });
-  const layout = ensureDataLayout(resolveDataLayout(ROOT));
+  const layout = { databaseUrl: await createTestDatabase() };
   const handle: NayaroServerHandle = await startNayaroServer({
     allowDirectRegistration: true,
     port: PORT,
-    databaseFilePath: layout.databaseFilePath,
+    databaseUrl: layout.databaseUrl,
     logger: createLogger({ scope: 'verify-billing', silent: true }),
   });
   const { prisma } = handle;

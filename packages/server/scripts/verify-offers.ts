@@ -21,6 +21,9 @@ import { startNayaroServer, stopNayaroServer } from '../src/server';
 import { registerTenant } from '../src/modules/tenant/tenant.service';
 import { hashPassword } from '../src/modules/auth/password';
 import { activeOffers, offerPrice } from '../src/modules/offers/offers.service';
+import { createTestDatabase } from './testDatabase';
+
+const databaseUrl = await createTestDatabase();
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-offers-'));
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
@@ -54,7 +57,7 @@ try {
       allowDirectRegistration: true,
       host: '127.0.0.1',
       port: 4356,
-      databaseFilePath: join(root, 'data.db'),
+      databaseUrl,
       silent: true,
     });
   handle = await start();

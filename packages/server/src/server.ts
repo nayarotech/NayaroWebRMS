@@ -94,12 +94,8 @@ export async function createNayaroServer(
   };
 
   try {
-    const database = {
-      databaseFilePath: config.databaseFilePath,
-      ...(config.databaseAuthToken ? { authToken: config.databaseAuthToken } : {}),
-    };
     if (options.applyMigrations !== false) {
-      const migrations = await applyPendingMigrations(database);
+      const migrations = await applyPendingMigrations({ databaseUrl: config.databaseUrl });
       if (migrations.applied.length > 0) {
         logger.info(
           `Applied ${String(migrations.applied.length)} migration(s)`,
@@ -108,7 +104,10 @@ export async function createNayaroServer(
       }
     }
 
-    const prisma = createPrismaClient(database);
+    const prisma = createPrismaClient({
+      databaseUrl: config.databaseUrl,
+      poolSize: config.databasePoolSize,
+    });
     unwind.push(() => prisma.$disconnect());
 
     await assertDatabaseIntegrity(prisma);

@@ -178,15 +178,15 @@ export async function listInvoices(
 
 /**
  * Free-text search over what a person at the counter actually says: an invoice
- * or order number, a table, a buyer's name or PAN. SQLite's LIKE is already
- * case-insensitive for ASCII, which covers names typed in English.
+ * or order number, a table, a buyer's name or PAN. Names and tables match
+ * case-insensitively, as a cashier would expect.
  */
 function searchFilter(q: string | undefined): InvoiceWhere {
   if (q === undefined || q.length === 0) return {};
   const text = [
-    { buyerName: { contains: q } },
+    { buyerName: { contains: q, mode: 'insensitive' as const } },
     { buyerPan: { contains: q } },
-    { order: { table: { name: { contains: q } } } },
+    { order: { table: { name: { contains: q, mode: 'insensitive' as const } } } },
   ];
   // "#42" and "42" mean the same thing to a cashier.
   const digits = /^#?(\d{1,9})$/.exec(q)?.[1];

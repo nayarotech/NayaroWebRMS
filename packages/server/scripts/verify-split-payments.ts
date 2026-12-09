@@ -1,17 +1,8 @@
-import { createLegacyInvoiceFixture, createLegacyRestaurant } from './legacyInvoiceFixture';
-/** Real payment routes against disposable SQLite: allocations, recovery and accounts. */
+/** Real payment routes against a disposable database: allocations, recovery and accounts. */
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  createPrismaClient,
-  ensureDataLayout,
-  resolveDataLayout,
-  toDatabaseFileUrl,
-} from '@nayaro/database';
-import { createClient } from '@libsql/client';
-import { BUNDLED_MIGRATIONS } from '../../database/src/migrations.generated';
 import {
   itemPaymentShares,
   selectedItemAmount,
@@ -23,9 +14,10 @@ import {
 } from '@nayaro/shared';
 import { startNayaroServer, stopNayaroServer } from '../src/server';
 import { hashPassword } from '../src/modules/auth/password';
+import { createTestDatabase } from './testDatabase';
 
 const root = mkdtempSync(join(tmpdir(), 'nayaro-split-'));
-const layout = ensureDataLayout(resolveDataLayout(root));
+const layout = { databaseUrl: await createTestDatabase() };
 let handle: Awaited<ReturnType<typeof startNayaroServer>> | undefined;
 let checks = 0;
 async function call<T>(
@@ -53,82 +45,12 @@ async function call<T>(
 }
 
 async function main(): Promise<void> {
-  // Upgrade an existing paid invoice without changing its money or fabricating allocations.
-  const upgradePath = join(root, 'upgrade.db');
-  const sqlite = createClient({ url: toDatabaseFileUrl(upgradePath) });
-  const migration = BUNDLED_MIGRATIONS.find((row) =>
-    row.name.endsWith('_payment_item_allocations'),
-  )!;
-  const oldClient = createPrismaClient({ databaseFilePath: upgradePath });
-  try {
-    for (const old of BUNDLED_MIGRATIONS.filter((row) => row.name < migration.name))
-      await sqlite.executeMultiple(old.sql);
-    const restaurant = await createLegacyRestaurant(sqlite);
-    const staff = await oldClient.staff.create({
-      data: {
-        restaurantId: restaurant.id,
-        name: 'Owner',
-        username: 'old-owner',
-        passwordHash: 'unused',
-        role: 'OWNER',
-      },
-      // Only the id: on this pre-upgrade schema, later Staff columns (email)
-      // do not exist yet, and a full read-back would ask for them.
-      select: { id: true },
-    });
-    const { order, invoice } = await createLegacyInvoiceFixture(
-      sqlite,
-      restaurant.id,
-      staff.id,
-      true,
-    );
-    const payment = await oldClient.payment.create({
-      data: {
-        restaurantId: restaurant.id,
-        orderId: order.id,
-        invoiceId: invoice.id,
-        method: 'CASH',
-        amountPaisa: 10000,
-        receivedByStaffId: staff.id,
-      },
-    });
-    await sqlite.executeMultiple(migration.sql);
-    const retained = await oldClient.payment.findUniqueOrThrow({
-      where: { id: payment.id },
-      include: { itemAllocations: true },
-    });
-    assert.equal(retained.amountPaisa, 10000);
-    assert.deepEqual(retained.itemAllocations, []);
-    assert.equal(
-      (
-        await oldClient.invoice.findUniqueOrThrow({
-          where: { id: invoice.id },
-          select: { grandTotalPaisa: true },
-        })
-      ).grandTotalPaisa,
-      10000,
-    );
-    const line = await oldClient.invoiceLine.findFirstOrThrow({ select: { id: true } });
-    for (const invalid of [
-      { quantity: 0, amountPaisa: 1 },
-      { quantity: 1, amountPaisa: -1 },
-    ])
-      await assert.rejects(() =>
-        oldClient.paymentItemAllocation.create({
-          data: { paymentId: payment.id, invoiceLineId: line.id, ...invalid },
-        }),
-      );
-    assert.equal(await oldClient.paymentItemAllocation.count(), 0);
-  } finally {
-    await oldClient.$disconnect();
-    sqlite.close();
-  }
   const start = () =>
     startNayaroServer({
       allowDirectRegistration: true,
       port: 4353,
       host: '127.0.0.1',
-      databaseFilePath: layout.databaseFilePath,
+      databaseUrl: layout.databaseUrl,
       silent: true,
     });
   handle = await start();

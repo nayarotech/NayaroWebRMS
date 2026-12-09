@@ -40,7 +40,8 @@
     "verify:safe-retries": "tsx scripts/verify-safe-retries.ts",
     "verify:credit": "tsx scripts/verify-credit.ts",
     "verify:table-transfers": "tsx scripts/verify-table-transfers.ts",
-    "test:all": "tsx scripts/run-all.ts"
+    "test:all": "tsx scripts/run-all.ts",
+    "build:cpanel": "node scripts/build-cpanel.mjs"
   },
   "dependencies": {
     "@nayaro/database": "*",
@@ -54,6 +55,7 @@
   "devDependencies": {
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
+    "esbuild": "0.28.2",
     "nepali-datetime": "^2.0.0",
     "socket.io-client": "4.8.3",
     "tsx": "4.23.13"

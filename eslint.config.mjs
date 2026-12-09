@@ -15,6 +15,8 @@ export default tseslint.config(
       'packages/database/src/generated/**',
       'packages/database/src/migrations.generated.ts',
       'packages/server/.data/**',
+      // Output of `npm run build:cpanel`.
+      'packages/server/cpanel/**',
     ],
   },
 

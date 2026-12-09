@@ -12,3 +12,4 @@ export * from './offers';
 export * from './loyalty';
 export * from './payroll';
 export * from './platform';
+export * from './online';

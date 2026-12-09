@@ -1,22 +1,15 @@
 import type { NayaroPrismaClient } from './client';
 
 /**
- * Guards the SQLite schema invariants that Prisma cannot express.
+ * Guards the schema invariants that Prisma cannot express.
  *
- * WHY THIS EXISTS
- *
- * CHECK constraints enforce rules the type system cannot: that a PAID
- * order has a closing timestamp, that a DINE_IN order has a table, that an
- * invoice's components actually sum to its total. They are hand-written into
- * the migration's CREATE TABLE statements because Prisma has no syntax for
- * them and SQLite has no ALTER TABLE ADD CONSTRAINT.
- *
- * That makes them fragile in one specific way, which we verified rather than
- * assumed: when a future migration changes a column type, drops a column or
- * alters a foreign key, Prisma emits "-- RedefineTables" for SQLite - it
- * rebuilds the table from its own datamodel, which knows nothing about our
- * CHECKs. They are dropped silently. `prisma migrate status` still reports
- * "up to date", because Prisma does not treat them as drift.
+ * CHECK constraints enforce rules the type system cannot: that a PAID order
+ * has a closing timestamp, that a DINE_IN order has a table, that an invoice's
+ * components actually sum to its total. They are hand-written into the
+ * migrations because Prisma has no syntax for them, and Prisma does not treat
+ * a missing one as drift - a future migration that recreates a table would
+ * drop them silently, and `prisma migrate status` would still say
+ * "up to date".
  *
  * Losing them would not break anything loudly. It would just quietly permit a
  * bill whose numbers do not add up. So we check on every startup, after
@@ -88,8 +81,8 @@ export class DatabaseIntegrityError extends Error {
 }
 
 /**
- * Reads the live `CREATE TABLE` text out of sqlite_master and reports which
- * required constraints are absent.
+ * Reads the live constraints out of the Postgres catalog and reports which
+ * required ones are absent.
  *
  * Deliberately inspects the database rather than the migration files: what a
  * migration once created and what the table looks like now are different
@@ -98,20 +91,27 @@ export class DatabaseIntegrityError extends Error {
 export async function findMissingCheckConstraints(
   prisma: NayaroPrismaClient,
 ): Promise<MissingCheckConstraint[]> {
-  const rows = await prisma.$queryRaw<{ name: string; sql: string | null }[]>`
-    SELECT name, sql FROM sqlite_master WHERE type = 'table'
+  const tables = await prisma.$queryRaw<{ name: string }[]>`
+    SELECT c.relname AS name
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind = 'r' AND n.nspname = current_schema()
+  `;
+  const checks = await prisma.$queryRaw<{ table: string; constraint: string }[]>`
+    SELECT c.relname AS "table", con.conname AS "constraint"
+    FROM pg_constraint con
+    JOIN pg_class c ON c.oid = con.conrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE con.contype = 'c' AND n.nspname = current_schema()
   `;
 
-  const ddlByTable = new Map(rows.map((row) => [row.name, row.sql ?? '']));
+  const tableNames = new Set(tables.map((row) => row.name));
+  const present = new Set(checks.map((row) => `${row.table}.${row.constraint}`));
   const missing: MissingCheckConstraint[] = [];
 
   for (const required of REQUIRED_CHECK_CONSTRAINTS) {
-    const ddl = ddlByTable.get(required.table);
-    if (ddl === undefined) {
+    if (!tableNames.has(required.table)) {
       missing.push({ ...required, tableMissing: true });
-      continue;
-    }
-    if (!ddl.includes(`CONSTRAINT "${required.constraint}"`)) {
+    } else if (!present.has(`${required.table}.${required.constraint}`)) {
       missing.push({ ...required, tableMissing: false });
     }
   }

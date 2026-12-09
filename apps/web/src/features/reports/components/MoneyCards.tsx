@@ -18,7 +18,10 @@ export function SalesCard({ report }: { readonly report: DailyReportResponse }):
 
   return (
     <Card>
-      <CardHeader title="Where the money came from" description="From item prices to what the restaurant keeps." />
+      <CardHeader
+        title="Where the money came from"
+        description="From item prices to what the restaurant keeps."
+      />
       <CardBody className="space-y-5">
         <div>
           <MoneyRow label="Item totals" value={sales.subtotalPaisa} />
@@ -28,9 +31,17 @@ export function SalesCard({ report }: { readonly report: DailyReportResponse }):
             tone={sales.discountPaisa > 0 ? 'danger' : undefined}
             muted={sales.discountPaisa === 0}
           />
-          <MoneyRow label="Service charge" value={sales.serviceChargePaisa} muted={sales.serviceChargePaisa === 0} />
+          <MoneyRow
+            label="Service charge"
+            value={sales.serviceChargePaisa}
+            muted={sales.serviceChargePaisa === 0}
+          />
           <MoneyRow label="VAT" value={sales.vatPaisa} muted={sales.vatPaisa === 0} />
-          <MoneyRow label="Rounding" value={sales.roundingPaisa} muted={sales.roundingPaisa === 0} />
+          <MoneyRow
+            label="Rounding"
+            value={sales.roundingPaisa}
+            muted={sales.roundingPaisa === 0}
+          />
           <MoneyRow label="Net sales" value={sales.grandTotalPaisa} strong />
         </div>
 
@@ -43,7 +54,7 @@ export function SalesCard({ report }: { readonly report: DailyReportResponse }):
               label: row.type === 'DINE_IN' ? 'Dine-in' : 'Takeaway',
               note: `${String(row.invoiceCount)} bill${row.invoiceCount === 1 ? '' : 's'}`,
               value: row.grandTotalPaisa,
-              swatch: row.type === 'DINE_IN' ? 'bg-accent' : 'bg-accent/40',
+              swatch: row.type === 'DINE_IN' ? 'bg-text/80' : 'bg-text/35',
             }))}
           />
         </div>
@@ -51,13 +62,17 @@ export function SalesCard({ report }: { readonly report: DailyReportResponse }):
         <div className="bg-surface-2 border-border rounded-control border px-4 py-3">
           <MoneyRow label="Net sales" value={sales.grandTotalPaisa} />
           <MoneyRow label="Refunds" value={-refunds.totalPaisa} muted={refunds.totalPaisa === 0} />
-          <MoneyRow label="Expenses" value={-expenses.totalPaisa} muted={expenses.totalPaisa === 0} />
+          <MoneyRow
+            label="Expenses"
+            value={-expenses.totalPaisa}
+            muted={expenses.totalPaisa === 0}
+          />
           <div className="border-border mt-1 flex items-baseline border-t pt-2.5">
             <span className="flex-1 text-body font-bold">Left after refunds and expenses</span>
             <span
               className={cn(
-                'font-mono text-heading font-extrabold tabular-nums',
-                kept < 0 ? 'text-danger-fg' : 'text-ok-fg',
+                'text-heading font-extrabold tabular-nums',
+                kept < 0 && 'text-danger-fg',
               )}
             >
               {formatPaisa(kept)}
@@ -76,7 +91,10 @@ export function PaymentsCard({ report }: { readonly report: DailyReportResponse 
 
   return (
     <Card>
-      <CardHeader title="How it was paid" description="Payments recorded against this day's bills." />
+      <CardHeader
+        title="How it was paid"
+        description="Payments recorded against this day's bills."
+      />
       <CardBody className="space-y-5">
         {payments.byMethod.length === 0 ? (
           <EmptyState title="No payments recorded" className="py-8" />
@@ -128,7 +146,9 @@ export function PaymentsCard({ report }: { readonly report: DailyReportResponse 
                     </p>
                     <p className="text-muted truncate text-caption">“{row.reason}”</p>
                   </div>
-                  <span className="text-danger-fg font-mono tabular-nums">{formatPaisa(-row.amountPaisa)}</span>
+                  <span className="text-danger-fg tabular-nums">
+                    {formatPaisa(-row.amountPaisa)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -147,7 +167,12 @@ export function PaymentsCard({ report }: { readonly report: DailyReportResponse 
               {creditCollections.reversedPaisa > 0 && (
                 <MoneyRow label="Reversed" value={-creditCollections.reversedPaisa} tone="danger" />
               )}
-              <MoneyRow label="Collected" hint="separate from sales" value={creditCollections.netPaisa} strong />
+              <MoneyRow
+                label="Collected"
+                hint="separate from sales"
+                value={creditCollections.netPaisa}
+                strong
+              />
             </>
           )}
         </div>

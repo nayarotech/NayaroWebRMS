@@ -69,7 +69,9 @@ export function BarChart({
                     datum.highlight ? 'bg-accent' : 'bg-accent/55',
                     active !== null && active !== index && 'opacity-45',
                   )}
-                  style={{ height: `${datum.value === 0 ? 0 : Math.max(2, (datum.value / top) * 100)}%` }}
+                  style={{
+                    height: `${datum.value === 0 ? 0 : Math.max(2, (datum.value / top) * 100)}%`,
+                  }}
                 />
               </button>
             ))}
@@ -103,7 +105,9 @@ export function BarChart({
 function niceTicks(max: number): number[] {
   const rough = max / 4;
   const magnitude = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((candidate) => candidate >= rough)!;
+  const step = [1, 2, 2.5, 5, 10]
+    .map((m) => m * magnitude)
+    .find((candidate) => candidate >= rough)!;
   return Array.from({ length: 5 }, (_, index) => index * step);
 }
 
@@ -111,9 +115,17 @@ function niceTicks(max: number): number[] {
 export function RankedBars({
   rows,
   formatValue,
+  quiet = false,
 }: {
-  readonly rows: readonly { readonly key: string; readonly label: string; readonly value: number; readonly note?: string }[];
+  readonly rows: readonly {
+    readonly key: string;
+    readonly label: string;
+    readonly value: number;
+    readonly note?: string;
+  }[];
   readonly formatValue: (value: number) => string;
+  /** Neutral ink bars and plain figures, for pages that keep colour for alerts. */
+  readonly quiet?: boolean;
 }): JSX.Element {
   const max = Math.max(1, ...rows.map((row) => row.value));
   return (
@@ -123,10 +135,15 @@ export function RankedBars({
           <div className="mb-1 flex items-baseline gap-3 text-body">
             <span className="min-w-0 flex-1 truncate font-semibold">{row.label}</span>
             {row.note !== undefined && <span className="text-muted text-caption">{row.note}</span>}
-            <span className="font-mono text-caption font-semibold tabular-nums">{formatValue(row.value)}</span>
+            <span className={cn('text-caption font-semibold tabular-nums', !quiet && 'font-mono')}>
+              {formatValue(row.value)}
+            </span>
           </div>
-          <div className="bg-neutral-tint h-2 rounded-full">
-            <div className="bg-accent h-2 rounded-full" style={{ width: `${(row.value / max) * 100}%` }} />
+          <div className={cn('bg-neutral-tint rounded-full', quiet ? 'h-1' : 'h-2')}>
+            <div
+              className={cn('rounded-full', quiet ? 'bg-text-3/40 h-1' : 'bg-accent h-2')}
+              style={{ width: `${(row.value / max) * 100}%` }}
+            />
           </div>
         </li>
       ))}

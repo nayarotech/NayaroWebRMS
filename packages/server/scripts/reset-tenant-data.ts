@@ -1,19 +1,23 @@
 import type { NayaroPrismaClient } from '@nayaro/database';
 
-/** Operator-only reset for demo/test data. Never exposed through the tenant API. */
+/**
+ * Operator-only reset for demo/test data. Never exposed through the tenant API.
+ *
+ * The operator takes the backup (pg_dump) before calling this; `backupReference`
+ * names it and is kept in the audit log so the reset can be traced back.
+ */
 export async function resetTenantData(
   prisma: NayaroPrismaClient,
   workspace: string,
-  backupPath: string,
+  backupReference: string,
 ): Promise<void> {
+  if (backupReference.trim().length === 0) {
+    throw new Error('Name the backup taken before the reset (e.g. the pg_dump file).');
+  }
   const restaurant = await prisma.restaurant.findUniqueOrThrow({
     where: { slug: workspace },
     select: { id: true },
   });
-
-  // SQLite produces a consistent, standalone snapshot, including committed WAL data.
-  // Failure to create the backup aborts before any restaurant data is changed.
-  await prisma.$executeRaw`VACUUM INTO ${backupPath}`;
 
   await prisma.$transaction(
     async (tx) => {
@@ -66,7 +70,7 @@ export async function resetTenantData(
           entityType: 'Restaurant',
           entityId: restaurantId,
           summary: 'Transaction history and customers cleared by platform operator.',
-          metadata: JSON.stringify({ backupPath }),
+          metadata: JSON.stringify({ backupReference }),
         },
       });
     },

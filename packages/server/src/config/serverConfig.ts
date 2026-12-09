@@ -11,9 +11,10 @@ export const DEFAULT_SERVER_PORT = 4000;
 const serverConfigSchema = z.object({
   host: z.string().min(1).default(DEFAULT_SERVER_HOST),
   port: z.int().min(0).max(65535).default(DEFAULT_SERVER_PORT),
-  /** A filesystem path or a libSQL URL. */
-  databaseFilePath: z.string().min(1),
-  databaseAuthToken: z.string().min(1).optional(),
+  /** Postgres connection URL (postgres:// or postgresql://). */
+  databaseUrl: z.string().regex(/^postgres(?:ql)?:\/\//i, 'must be a postgres:// URL'),
+  /** Most database connections this process opens. */
+  databasePoolSize: z.int().min(1).max(100).default(5),
   /** Public mount point; standalone deployments keep their existing root routes. */
   apiBasePath: z
     .string()

@@ -1,14 +1,12 @@
 import { useState, type JSX } from 'react';
-import { Banknote, ChevronLeft, ChevronRight, Download, HandCoins, PiggyBank, Printer, Wallet } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Printer, Wallet } from 'lucide-react';
 import type { DailyReportResponse } from '@nayaro/shared';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
-import { StatCard } from '@/components/ui/StatCard';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { Page, PageBody, PageHeader } from '@/components/layout/Page';
 import { cn } from '@/lib/utils';
-import { formatPaisa, formatRupees } from '@/lib/money';
 import { formatRelative } from '@/lib/dates';
 import { useSettings } from '@/features/management/hooks/useManagement';
 import { useDailyReport, useDailyReportRealtime } from '@/features/reports/hooks/useDailyReport';
@@ -16,7 +14,9 @@ import { ZReportPrint } from '@/features/reports/print/ZReportPrint';
 import { DayChecklist } from '@/features/reports/components/DayChecklist';
 import { PaymentsCard, SalesCard } from '@/features/reports/components/MoneyCards';
 import { ShiftSummary } from '@/features/reports/components/ShiftSummary';
-import { CategoriesCard, ItemsCard, StaffCard } from '@/features/reports/components/SoldCards';
+import { CategoriesCard, StaffCard } from '@/features/reports/components/SoldCards';
+import { DaySummary } from '@/features/reports/components/DaySummary';
+import { ItemSalesTable } from '@/features/reports/components/ItemSalesTable';
 import { AuditTrail } from '@/features/reports/components/AuditTrail';
 
 /**
@@ -112,8 +112,10 @@ export function ReportsScreen(): JSX.Element {
       />
 
       <PageBody>
+        <DaySummary report={data} isToday={isToday} />
         <DayChecklist report={data} />
-        <Headline report={data} />
+
+        <ItemSalesTable report={data} />
 
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           <SalesCard report={data} />
@@ -136,12 +138,9 @@ export function ReportsScreen(): JSX.Element {
           )}
         </Card>
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
-          <ItemsCard report={data} />
-          <div className="flex flex-col gap-5">
-            <CategoriesCard report={data} />
-            <StaffCard report={data} />
-          </div>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <CategoriesCard report={data} />
+          <StaffCard report={data} />
         </div>
 
         <AuditTrail report={data} />
@@ -157,60 +156,6 @@ export function ReportsScreen(): JSX.Element {
         />
       )}
     </Page>
-  );
-}
-
-/** The four numbers an owner wants before anything else. */
-function Headline({ report }: { readonly report: DailyReportResponse }): JSX.Element {
-  const { sales, payments, expenses, refunds, shifts } = report;
-  const kept = expenses.salesLessRefundsAndExpensesPaisa;
-  const expected = shifts.reduce((sum, shift) => sum + shift.expectedCashPaisa, 0);
-  const counted = shifts.every((shift) => shift.close !== null);
-  const variance = shifts.reduce((sum, shift) => sum + (shift.close?.variancePaisa ?? 0), 0);
-
-  return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard
-        label="Net sales"
-        icon={Banknote}
-        tone="accent"
-        value={formatRupees(sales.grandTotalPaisa)}
-        detail={`${String(sales.invoiceCount)} bill${sales.invoiceCount === 1 ? '' : 's'} · average ${formatRupees(sales.averageBillPaisa)}`}
-      />
-      <StatCard
-        label="Left after costs"
-        icon={PiggyBank}
-        tone={kept < 0 ? 'danger' : 'default'}
-        value={formatRupees(kept)}
-        detail={`${formatRupees(expenses.totalPaisa)} expenses · ${formatRupees(refunds.totalPaisa)} refunds`}
-      />
-      <StatCard
-        label="Cash in drawer"
-        icon={Wallet}
-        tone={shifts.length > 0 && (!counted || variance < 0) ? 'warning' : 'default'}
-        value={shifts.length === 0 ? '—' : formatRupees(expected)}
-        detail={
-          shifts.length === 0
-            ? 'No drawer opened'
-            : !counted
-              ? 'Expected · not counted yet'
-              : variance === 0
-                ? 'Expected · counted and balanced'
-                : `Counted ${variance < 0 ? 'short' : 'over'} by ${formatPaisa(Math.abs(variance))}`
-        }
-      />
-      <StatCard
-        label="Still owed"
-        icon={HandCoins}
-        tone={payments.outstandingPaisa > 0 ? 'warning' : 'default'}
-        value={formatRupees(payments.outstandingPaisa)}
-        detail={
-          payments.outstandingPaisa > 0
-            ? `${String(payments.unpaidInvoiceCount)} unpaid bill${payments.unpaidInvoiceCount === 1 ? '' : 's'}`
-            : 'Every bill settled'
-        }
-      />
-    </div>
   );
 }
 

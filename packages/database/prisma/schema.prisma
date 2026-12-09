@@ -19,13 +19,12 @@
 generator client {
   provider        = "prisma-client"
   output          = "../src/generated/prisma"
-  // Verified against Prisma 7.10 + SQLite: emits real
-  // `CREATE UNIQUE INDEX ... WHERE ...` partial indexes.
+  // Emits real `CREATE UNIQUE INDEX ... WHERE ...` partial indexes.
   previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 // ---------------------------------------------------------------------------
@@ -174,6 +173,8 @@ model Restaurant {
   payrollPayments PayrollPayment[]
   payrollAudits PayrollAudit[]
   loyaltyEntries LoyaltyEntry[]
+  onlineSettings OnlineSettings?
+  onlineOrders   OnlineOrder[]
 }
 
 model RestaurantSettings {
@@ -461,6 +462,8 @@ model MenuItem {
   /// separate MenuItems.
   isActive    Boolean @default(true)
   sortOrder   Int     @default(0)
+  /// Offered on the online ordering page. New dishes are offered by default.
+  onlineEnabled Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1380,4 +1383,73 @@ model SitePageView {
 
   @@index([createdAt])
   @@index([visitorId])
+}
+
+// ---------------------------------------------------------------------------
+// Online ordering (pickup and delivery)
+// ---------------------------------------------------------------------------
+
+/// One row per restaurant, created the first time the owner saves online settings.
+model OnlineSettings {
+  restaurantId String     @id
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  /// Master switch. Off by default: nothing is public until the owner turns it on.
+  enabled             Boolean @default(false)
+  /// Temporary stop for a rush or a break; the page stays up and says so.
+  paused              Boolean @default(false)
+  pickupEnabled       Boolean @default(true)
+  deliveryEnabled     Boolean @default(false)
+  pickupPrepMinutes   Int     @default(20)
+  deliveryPrepMinutes Int     @default(40)
+  minOrderPaisa       Int     @default(0)
+
+  storeLat     Float?
+  storeLng     Float?
+  storeAddress String?
+  /// JSON [{ upToKm, feePaisa, minOrderPaisa }], ascending by upToKm.
+  deliveryTiers String @default("[]")
+  /// JSON [{ day: 0-6 (0 = Sunday), open: "HH:MM", close: "HH:MM" }] in the restaurant's timezone.
+  hours         String @default("[]")
+  checkoutNote  String?
+
+  updatedAt DateTime @updatedAt
+}
+
+/// An order placed by a guest on the public page. Becomes a real TAKEAWAY
+/// Order (and kitchen ticket) only when staff accept it.
+model OnlineOrder {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+
+  number Int
+  /// PICKUP | DELIVERY
+  fulfilment String
+  /// PENDING | ACCEPTED | DECLINED
+  status     String @default("PENDING")
+  /// Random token the guest uses to follow the order. Never an id.
+  trackingToken String @unique
+
+  customerName    String
+  customerPhone   String
+  deliveryAddress String?
+  deliveryLat     Float?
+  deliveryLng     Float?
+  distanceMeters  Int?
+  note            String?
+  /// JSON [{ menuItemId, name, quantity, unitPricePaisa }] as quoted to the guest.
+  lines            String
+  subtotalPaisa    Int
+  deliveryFeePaisa Int @default(0)
+  totalPaisa       Int
+
+  orderId       String?
+  declineReason String?
+  decidedById   String?
+  decidedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@unique([restaurantId, number])
+  @@index([restaurantId, status, createdAt])
 }

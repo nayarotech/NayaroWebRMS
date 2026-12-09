@@ -11,14 +11,14 @@ export const METHOD_LABEL: Readonly<Record<PaymentMethod, string>> = {
 };
 
 /**
- * One colour per payment method, read the same on every card. Credit is amber
- * because it is money still owed, not money in hand.
+ * One shade per payment method, all from the same ink so the card stays calm:
+ * colour on this page is kept for things that need attention.
  */
 export const METHOD_SWATCH: Readonly<Record<PaymentMethod, string>> = {
-  CASH: 'bg-ok',
-  QR: 'bg-accent',
-  CARD: 'bg-status-available',
-  CREDIT: 'bg-warn',
+  CASH: 'bg-text/80',
+  QR: 'bg-text/55',
+  CARD: 'bg-text/35',
+  CREDIT: 'bg-text/20',
 };
 
 export type MoneyTone = 'ok' | 'warn' | 'danger';
@@ -55,9 +55,11 @@ export function MoneyRow({
     >
       <span className="min-w-0 flex-1">
         {label}
-        {hint !== undefined && <span className="text-muted-2 ml-1.5 text-caption font-medium">{hint}</span>}
+        {hint !== undefined && (
+          <span className="text-muted-2 ml-1.5 text-caption font-medium">{hint}</span>
+        )}
       </span>
-      <span className={cn('font-mono tabular-nums', tone !== undefined && TONE_TEXT[tone])}>
+      <span className={cn('tabular-nums', tone !== undefined && TONE_TEXT[tone])}>
         {/* `-0` (a zero discount negated) would print as "₨ -0.00". */}
         {formatPaisa(value === 0 ? 0 : value)}
       </span>
@@ -92,7 +94,7 @@ export function SplitBar({
 
   return (
     <figure aria-label={label}>
-      <div className="bg-neutral-tint flex h-3 gap-0.5 overflow-hidden rounded-full">
+      <div className="bg-neutral-tint flex h-2 gap-0.5 overflow-hidden rounded-full">
         {segments
           .filter((segment) => segment.value > 0)
           .map((segment) => (
@@ -114,10 +116,10 @@ export function SplitBar({
                 <span className="text-muted-2 ml-1.5 text-caption font-medium">{segment.note}</span>
               )}
             </span>
-            <span className="text-muted-2 w-11 text-right font-mono text-caption tabular-nums">
+            <span className="text-muted-2 w-11 text-right text-caption tabular-nums">
               {Math.round(share(segment.value))}%
             </span>
-            <span className="w-28 text-right font-mono tabular-nums">{formatValue(segment.value)}</span>
+            <span className="w-28 text-right tabular-nums">{formatValue(segment.value)}</span>
           </li>
         ))}
       </ul>
@@ -128,6 +130,8 @@ export function SplitBar({
 /** Small uppercase label that opens a sub-section inside a card. */
 export function SubHeading({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
-    <h3 className="text-muted-2 mb-2 text-overline font-bold tracking-wider uppercase">{children}</h3>
+    <h3 className="text-muted-2 mb-2 text-overline font-bold tracking-wider uppercase">
+      {children}
+    </h3>
   );
 }
