@@ -3,7 +3,6 @@ import { useState, type JSX } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import type {
   InvoiceDto,
-  InvoiceType,
   PreBillDto,
   VoidedInvoiceDto,
   PromotionSummary,
@@ -15,7 +14,9 @@ import { formatPaisa } from '@/lib/money';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { BillSummary } from '@/features/billing/components/BillSummary';
 import { DiscountControl } from '@/features/billing/components/DiscountControl';
-import { PaymentPanel } from '@/features/billing/components/PaymentPanel';
+import { Checkout } from '@/features/billing/components/Checkout';
+import { useHasFeature } from '@/features/subscription/hooks/useSubscription';
+import { Check, Printer } from 'lucide-react';
 import { RefundPanel } from '@/features/operations/RefundPanel';
 import {
   useBilling,
@@ -30,7 +31,7 @@ import { Page, PageHeader } from '@/components/layout/Page';
 import { LoadingState } from '@/components/ui/States';
 
 /**
- * Billing: the pre-bill, and then the issued invoice.
+ * Billing: the bill on the left, the checkout on the right.
  *
  * ONE screen, two states, and the difference between them is the most important
  * thing on it. A pre-bill is a calculation the customer is looking at; an
@@ -57,11 +58,10 @@ export function BillingScreen(): JSX.Element {
     invoice?.orderVersion ?? null,
     invoice?.id ?? null,
   );
-  // Payment opens on demand rather than replacing the document view, so a
-  // cashier can still read the bill to the customer while taking the money.
-  const [paying, setPaying] = useState(false);
 
   const canDiscount = staff?.role === 'OWNER' || staff?.role === 'MANAGER';
+  const discountAllowed = useHasFeature('discounts.basic');
+  const loyaltyAllowed = useHasFeature('loyalty');
   const corrections = useCorrections();
   const mayCorrect = useMayCorrect();
   const [voidingBill, setVoidingBill] = useState(false);
@@ -98,7 +98,7 @@ export function BillingScreen(): JSX.Element {
     return (
       <Page>
         <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-          <h2 className="text-[18px] font-extrabold tracking-tight">
+          <h2 className="text-[18px] font-bold tracking-tight">
             {forbidden ? 'Billing is not part of your role' : 'Could not open this bill'}
           </h2>
           <p className="text-muted mt-2 text-[14px] leading-relaxed">
@@ -116,178 +116,129 @@ export function BillingScreen(): JSX.Element {
 
   const heading = invoice ?? preBill;
   const label = heading?.tableName ?? 'Takeaway';
+  const settled = invoice !== null && invoice.settlement.status === 'PAID';
 
   return (
-    <Page className="flex flex-col gap-6 md:flex-row md:items-start">
-      <div className="min-w-0 flex-1">
+    <div className="grid min-h-full lg:h-full lg:grid-cols-12">
+      {/* The document: what the customer is being charged, and which kind of paper it is. */}
+      <section
+        aria-label="Bill"
+        className="border-border min-w-0 px-4 py-5 sm:px-6 lg:col-span-5 lg:overflow-y-auto lg:border-r"
+      >
         <PageHeader
-          back={{ to: '/tables', label: 'Tables' }}
+          back={{ to: heading?.orderType === 'TAKEAWAY' ? '/orders' : '/tables', label: heading?.orderType === 'TAKEAWAY' ? 'Orders' : 'Tables' }}
           title={label}
-          description={`Order #${String(heading?.orderNumber ?? '—')}${heading?.orderType === 'TAKEAWAY' ? ' · Takeaway' : ''}`}
+          description={`Order ${String(heading?.orderNumber ?? '—')}${heading?.orderType === 'TAKEAWAY' ? ' · Takeaway' : ''}`}
         />
 
+        <DocumentHeader invoice={invoice} />
+
+        {actions.notice !== null && (
+          <p
+            role="status"
+            className="border-warn/40 bg-warn/10 text-warn-fg mb-3 rounded-control border px-3.5 py-2.5 text-[13px] font-medium"
+          >
+            {actions.notice}
+            <button type="button" onClick={actions.dismissNotice} className="ml-2 underline underline-offset-2">
+              Dismiss
+            </button>
+          </p>
+        )}
+        {preBill?.kitchenWarning != null && (
+          <p className="text-warn-fg mb-3 text-[13px] font-medium">{preBill.kitchenWarning}</p>
+        )}
+
         <VoidedBills invoices={billing.data?.voidedInvoices ?? []} />
-        <LoyaltyBillPanel
-          orderId={orderId}
-          busy={actions.isSaving}
-          canReturnRewards={canDiscount}
-        />
 
         {invoice === null ? (
           <PreBillPanel preBill={preBill} />
         ) : (
           <InvoicePanel invoice={invoice} corrections={corrections} mayCorrect={mayCorrect} />
         )}
-      </div>
 
-      <aside
-        id="order-panel"
-        className="w-full shrink-0 scroll-mt-20 md:sticky md:top-6 md:w-[320px] lg:w-[380px] xl:w-[420px]"
-      >
-        {/* One scroll area for the whole panel, so the pay button pinned to its
-            bottom edge (see PaymentPanel) is never clipped by a nested scroller. */}
-        <div className="border-border-2 bg-surface flex flex-col overflow-y-auto rounded-card border md:max-h-[calc(100dvh-8.5rem)]">
-          <header
-            className={cn(
-              'border-border border-b px-5 py-4',
-              invoice === null ? 'bg-warn/10' : 'bg-ok/10',
-            )}
-          >
-            {invoice === null ? (
-              <>
-                <h2 className="text-warn-fg text-[15px] font-extrabold tracking-tight">PRE-BILL</h2>
-                <p className="text-warn-fg/90 mt-0.5 text-[11.5px] font-bold">NOT A TAX INVOICE</p>
-              </>
-            ) : (
-              <>
-                <h2 className="text-ok-fg text-[15px] font-extrabold tracking-tight">
-                  {invoice.invoiceType === 'ABBREVIATED'
-                    ? 'ABBREVIATED TAX INVOICE'
-                    : 'TAX INVOICE'}
-                </h2>
-                <p className="text-ok-fg/90 mt-0.5 font-mono text-[12px] font-bold">
-                  #{invoice.invoiceNumber} · {invoice.fiscalYearLabel}
-                </p>
-              </>
-            )}
-          </header>
-
-          {actions.notice !== null && (
-            <p
-              role="status"
-              className="border-warn/40 bg-warn/10 text-warn-fg m-4 mb-0 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold"
-            >
-              {actions.notice}
-              <button
-                type="button"
-                onClick={actions.dismissNotice}
-                className="ml-2 underline underline-offset-2"
-              >
-                Dismiss
-              </button>
+        <div className="border-border-3 mt-4 border-t pt-3">
+          {heading?.loyalty && (
+            <p className="text-muted mb-2 text-[13px]">
+              {heading.loyalty.customerName} · {heading.loyalty.pointsRedeemed} points redeemed ·{' '}
+              {heading.loyalty.pointsEarned} points earned
+              {heading.loyalty.pointsReturned > 0 ? ` · ${heading.loyalty.pointsReturned} points returned` : ''}
             </p>
           )}
-
-          <div className="px-5 py-4">
-            {preBill?.kitchenWarning != null && (
-              <p className="border-warn/40 bg-warn/10 text-warn-fg mb-3 rounded-xl border px-3 py-2 text-[12px] font-semibold">
-                {preBill.kitchenWarning}
-              </p>
-            )}
-
-            {heading?.loyalty && (
-              <p className="text-muted mb-3 text-sm">
-                {heading.loyalty.customerName} · {heading.loyalty.pointsRedeemed} points redeemed ·{' '}
-                {heading.loyalty.pointsEarned} points earned
-                {heading.loyalty.pointsReturned > 0
-                  ? ` · ${heading.loyalty.pointsReturned} points returned`
-                  : ''}
-              </p>
-            )}
-            <BillSummary
-              subtotalPaisa={heading?.subtotalPaisa ?? 0}
-              discountLabel={heading?.loyalty?.pointsRedeemed ? 'Loyalty reward' : undefined}
-              discount={heading?.discount ?? { type: 'NONE', value: 0, amountPaisa: 0 }}
-              serviceCharge={
-                heading?.serviceCharge ?? { enabled: false, rateBp: 0, amountPaisa: 0 }
-              }
-              vat={heading?.vat ?? { enabled: false, rateBp: 0, amountPaisa: 0 }}
-              roundingAdjustmentPaisa={heading?.roundingAdjustmentPaisa ?? 0}
-              grandTotalPaisa={heading?.grandTotalPaisa ?? 0}
-            />
-
-            {preBill !== null && !preBill.loyalty?.pointsRedeemed && (
-              <div className="mt-4">
-                <DiscountControl
-                  discount={preBill.discount}
-                  subtotalPaisa={preBill.subtotalPaisa}
-                  canEdit={canDiscount}
-                  busy={actions.isSaving}
-                  onApply={(type, value) => void actions.setDiscount(type, value)}
-                />
-              </div>
-            )}
-          </div>
-
-          <footer className="border-border bg-surface-2 border-t px-5 py-4">
-            {preBill !== null && <IssueForm preBill={preBill} actions={{ ...actions }} />}
-            {/*
-             * Voiding is offered only on a live, unpaid bill. The server
-             * refuses everything else - a settled sale needs a refund, and a
-             * bill with money on it needs the payment reversed first - and
-             * offering the button anyway would be offering a dead end.
-             */}
-            {invoice !== null &&
-              mayCorrect &&
-              invoice.settlement.totalPaidPaisa === 0 &&
-              invoice.settlement.status !== 'PAID' && (
-                <Button
-                  variant="danger"
-                  className="mb-2 w-full"
-                  disabled={corrections.isSaving}
-                  onClick={() => {
-                    setVoidingBill(true);
-                  }}
-                >
-                  Void this bill
-                </Button>
-              )}
-            {/*
-             * Print. Offered only once an invoice exists, because a pre-bill
-             * is a calculation and not a document - printing one would hand a
-             * customer something that looks like a bill and has no number.
-             * Voided invoices are refused by the server too.
-             */}
-            {invoice !== null && invoice.status === 'ACTIVE' && (
-              <Button
-                variant="secondary"
-                className="mb-2 w-full"
-                onClick={() => {
-                  setPrintingBill(true);
-                }}
-              >
-                {invoice.printCount === 0
-                  ? 'Print bill'
-                  : `Print again (copy #${String(invoice.printCount + 1)})`}
-              </Button>
-            )}
-            {invoice !== null && (
-              <IssuedFooter
-                invoice={invoice}
-                actions={actions}
-                paying={paying}
-                onStartPaying={() => {
-                  setPaying(true);
-                }}
-                onViewInvoice={() => {
-                  setPaying(false);
-                }}
-                onBack={() => void navigate('/tables')}
-              />
-            )}
-          </footer>
+          <BillSummary
+            subtotalPaisa={heading?.subtotalPaisa ?? 0}
+            discountLabel={heading?.loyalty?.pointsRedeemed ? 'Loyalty reward' : undefined}
+            discount={heading?.discount ?? { type: 'NONE', value: 0, amountPaisa: 0 }}
+            serviceCharge={heading?.serviceCharge ?? { enabled: false, rateBp: 0, amountPaisa: 0 }}
+            vat={heading?.vat ?? { enabled: false, rateBp: 0, amountPaisa: 0 }}
+            roundingAdjustmentPaisa={heading?.roundingAdjustmentPaisa ?? 0}
+            grandTotalPaisa={heading?.grandTotalPaisa ?? 0}
+          />
         </div>
-      </aside>
+
+        {preBill !== null && !preBill.loyalty?.pointsRedeemed && discountAllowed && (
+          <div className="mt-4">
+            <DiscountControl
+              discount={preBill.discount}
+              subtotalPaisa={preBill.subtotalPaisa}
+              canEdit={canDiscount}
+              busy={actions.isSaving}
+              onApply={(type, value) => void actions.setDiscount(type, value)}
+            />
+          </div>
+        )}
+
+        {loyaltyAllowed && (
+          <details className="border-border-3 group mt-4 rounded-card border">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[14px] font-semibold">
+              Customer and loyalty
+              <span className="text-muted text-[12.5px] font-medium group-open:hidden">Add a customer to earn or redeem points</span>
+            </summary>
+            <div className="border-border border-t px-1 pb-1">
+              <LoyaltyBillPanel orderId={orderId} busy={actions.isSaving} canReturnRewards={canDiscount} />
+            </div>
+          </details>
+        )}
+
+        {invoice !== null && mayCorrect && invoice.settlement.totalPaidPaisa === 0 && invoice.settlement.status !== 'PAID' && (
+          <Button
+            variant="danger"
+            className="mt-4"
+            disabled={corrections.isSaving}
+            onClick={() => {
+              setVoidingBill(true);
+            }}
+          >
+            Void this bill
+          </Button>
+        )}
+      </section>
+
+      {/* The checkout: amount due, method, cash, actions. */}
+      <section
+        aria-label="Checkout"
+        className="bg-surface border-border order-first flex min-w-0 flex-col border-b lg:order-none lg:col-span-7 lg:h-full lg:min-h-0 lg:border-b-0"
+      >
+        {settled && invoice !== null ? (
+          <Completed
+            invoice={invoice}
+            onBack={() => void navigate(invoice.orderType === 'TAKEAWAY' ? '/orders' : '/tables')}
+            onTakeaway={() => void navigate('/orders/takeaway')}
+            onPrint={() => {
+              setPrintingBill(true);
+            }}
+          />
+        ) : (
+          <Checkout
+            key={orderId}
+            preBill={preBill}
+            invoice={invoice}
+            actions={actions}
+            onPrint={() => {
+              setPrintingBill(true);
+            }}
+          />
+        )}
+      </section>
 
       {printingBill && invoice !== null && (
         <PrintBillDialog
@@ -295,8 +246,7 @@ export function BillingScreen(): JSX.Element {
           footerText={billFooter}
           onClose={() => {
             setPrintingBill(false);
-            // The print count changed on the server, so the button's own
-            // wording ("copy #3") is now stale.
+            // The print count changed on the server, so "copy #3" wording is now stale.
             void billing.refetch();
           }}
         />
@@ -324,99 +274,90 @@ export function BillingScreen(): JSX.Element {
           });
         }}
       />
-    </Page>
+    </div>
   );
 }
 
-/**
- * The three states an issued bill can be in: unpaid and waiting, being paid,
- * or settled. Split out so `invoice` is non-null by construction rather than
- * by a boolean the type checker cannot follow.
- */
-function IssuedFooter({
-  invoice,
-  actions,
-  paying,
-  onStartPaying,
-  onViewInvoice,
-  onBack,
-}: {
-  invoice: InvoiceDto;
-  actions: ReturnType<typeof useBillingActions>;
-  paying: boolean;
-  onStartPaying: () => void;
-  onViewInvoice: () => void;
-  onBack: () => void;
-}): JSX.Element {
-  if (invoice.settlement.status === 'PAID') {
-    return <SettledActions invoice={invoice} onBack={onBack} onViewInvoice={onViewInvoice} />;
-  }
-
-  if (paying || invoice.grandTotalPaisa === 0) {
+/** Says, in words, whether this is a pre-bill or a numbered tax invoice. */
+function DocumentHeader({ invoice }: { invoice: InvoiceDto | null }): JSX.Element {
+  if (invoice === null) {
     return (
-      <PaymentPanel
-        // Refresh selections after any payment or correction, including from another till.
-        key={`${invoice.id}:${invoice.orderVersion}`}
-        invoice={invoice}
-        busy={actions.isSaving}
-        onPay={(input) => void actions.pay(input)}
-        onSettleZero={() => void actions.settleZero()}
-      />
+      <div className="border-warn/40 bg-warn/8 mb-4 flex items-baseline justify-between gap-3 rounded-control border px-3.5 py-2.5">
+        <p className="text-warn-fg text-[14px] font-bold">Pre-bill</p>
+        <p className="text-warn-fg text-[12.5px] font-semibold">Not a tax invoice · no number yet</p>
+      </div>
     );
   }
-
   return (
-    <>
-      <Button size="lg" className="w-full" onClick={onStartPaying}>
-        Continue to Payment
-      </Button>
-      <p className="text-muted-2 mt-2 text-center text-[11.5px]">
-        {formatPaisa(invoice.settlement.remainingPaisa)} still to pay.
+    <div className="border-ok/40 bg-ok/8 mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-control border px-3.5 py-2.5">
+      <p className="text-ok-fg text-[14px] font-bold">
+        {invoice.invoiceType === 'ABBREVIATED' ? 'Abbreviated tax invoice' : 'Tax invoice'}
       </p>
-    </>
+      <p className="text-ok-fg font-serial text-[13px] font-semibold">
+        #{invoice.invoiceNumber} · FY {invoice.fiscalYearLabel}
+        {invoice.printCount > 0 && ` · printed ${String(invoice.printCount)}×`}
+      </p>
+    </div>
   );
 }
 
 /**
- * What a cashier sees the moment the money is in.
- *
- * "Back to Tables" is the primary action because it is what happens next: the
- * customer leaves, the table is free, and somebody is waiting for it. Leaving
- * the cashier on a spent payment form is how a till ends up with two people
- * arguing about whether the bill was paid.
+ * The moment the money is in. "Back to tables" leads because it is what
+ * happens next: the guest leaves and somebody is waiting for the table.
  */
-function SettledActions({
+function Completed({
   invoice,
   onBack,
-  onViewInvoice,
+  onTakeaway,
+  onPrint,
 }: {
   invoice: InvoiceDto;
   onBack: () => void;
-  onViewInvoice: () => void;
+  onTakeaway: () => void;
+  onPrint: () => void;
 }): JSX.Element {
-  const change = invoice.settlement.payments.reduce((total, p) => total + p.changePaisa, 0);
-
+  const change = invoice.settlement.payments.reduce(
+    (total, payment) => total + (payment.void === null ? payment.changePaisa : 0),
+    0,
+  );
+  const credit = invoice.settlement.payments.filter((payment) => payment.void === null && payment.method === 'CREDIT').reduce((total, payment) => total + payment.amountPaisa, 0);
   return (
-    <div>
-      <div className="border-ok/40 bg-ok/10 mb-3 rounded-xl border px-3.5 py-3 text-center">
-        <p className="text-ok-fg text-[15px] font-extrabold">Payment complete</p>
-        <p className="text-ok-fg/90 mt-0.5 text-[12.5px] font-semibold">
-          {invoice.tableName === null
-            ? 'This takeaway order is closed.'
-            : `${invoice.tableName} is now available.`}
+    <div className="flex flex-1 flex-col justify-center px-6 py-10 sm:px-10">
+      <div className="mx-auto w-full max-w-md">
+        <span className="bg-ok/12 text-ok-fg grid size-12 place-items-center rounded-card" aria-hidden>
+          <Check size={26} strokeWidth={2.6} />
+        </span>
+        <h2 className="mt-4 text-[28px] leading-tight font-bold tracking-[-0.02em]" role="status">
+          {credit > 0 ? 'Settled to customer account' : 'Paid in full'}
+        </h2>
+        <p className="text-muted mt-1 text-[15px]">
+          {invoice.tableName === null ? 'This takeaway order is closed.' : `${invoice.tableName} is free for the next guests.`}
         </p>
-        {change > 0 && (
-          <p className="text-ok-fg mt-1.5 font-mono text-[13px] font-bold">
-            Change given {formatPaisa(change)}
-          </p>
-        )}
+        {credit > 0 && <p className="text-text-2 mt-3 text-[14px]">{formatPaisa(credit)} remains owed by the customer. This is a receivable, not money received.</p>}
+        <dl className="border-border-3 mt-6 grid grid-cols-2 border-y py-4">
+          <div>
+            <dt className="text-muted text-[12.5px] font-semibold">Total</dt>
+            <dd className="font-serial mt-1 text-[24px] font-bold">{formatPaisa(invoice.grandTotalPaisa)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted text-[12.5px] font-semibold">Change given</dt>
+            <dd className={cn('font-serial mt-1 text-[24px] font-bold', change > 0 ? 'text-ok-fg' : 'text-muted-3')}>
+              {formatPaisa(change)}
+            </dd>
+          </div>
+        </dl>
+        <div className="mt-6 grid gap-2 sm:grid-cols-2">
+          <Button size="lg" onClick={onBack}>
+            {invoice.orderType === 'TAKEAWAY' ? 'Back to orders' : 'Back to tables'}
+          </Button>
+          <Button size="lg" variant="secondary" onClick={onTakeaway}>
+            New takeaway
+          </Button>
+          <Button variant="secondary" icon={Printer} className="sm:col-span-2" onClick={onPrint}>
+            {invoice.printCount === 0 ? 'Print bill' : `Print again (copy #${String(invoice.printCount + 1)})`}
+          </Button>
+        </div>
       </div>
-      <Button size="lg" className="w-full" onClick={onBack}>
-        Back to Tables
-      </Button>
-      <Button variant="secondary" className="mt-2 w-full" onClick={onViewInvoice}>
-        View Invoice
-      </Button>
     </div>
   );
 }
@@ -426,11 +367,6 @@ function PreBillPanel({ preBill }: { preBill: PreBillDto | null }): JSX.Element 
 
   return (
     <section aria-label="Pre-bill items">
-      <div className="border-warn/40 bg-warn/8 mb-4 rounded-xl border px-4 py-2.5">
-        <p className="text-warn-fg text-[12.5px] font-bold">
-          This is a pre-bill. It is not a tax invoice and has no invoice number.
-        </p>
-      </div>
       <LineTable
         lines={preBill.lines.map((line) => ({
           key: line.orderItemId,
@@ -464,17 +400,17 @@ function InvoicePanel({
   );
   return (
     <section aria-label="Invoice">
-      <div className="border-ok/40 bg-ok/8 mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-xl border px-4 py-2.5">
-        <p className="text-ok-fg text-[12.5px] font-bold">
+      <div className="border-ok/40 bg-ok/8 mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-card border px-4 py-2.5">
+        <p className="text-ok-fg text-[12.5px] font-semibold">
           Issued {new Date(invoice.issuedAt).toLocaleString()}
         </p>
-        <p className="text-muted-2 font-mono text-[11.5px] font-semibold">
+        <p className="text-muted-2 font-mono text-[11.5px] font-medium">
           Business date {invoice.businessDate}
         </p>
       </div>
 
       {(invoice.buyer.name !== null || invoice.buyer.pan !== null) && (
-        <dl className="border-border-2 bg-surface mb-4 grid grid-cols-3 gap-3 rounded-xl border px-4 py-3">
+        <dl className="border-border-2 bg-surface mb-4 grid grid-cols-3 gap-3 rounded-card border px-4 py-3">
           {invoice.buyer.name !== null && <Fact label="Buyer" value={invoice.buyer.name} />}
           {invoice.buyer.pan !== null && <Fact label="PAN" value={invoice.buyer.pan} mono />}
           {invoice.buyer.address !== null && <Fact label="Address" value={invoice.buyer.address} />}
@@ -496,7 +432,7 @@ function InvoicePanel({
 
       {invoice.settlement.payments.length > 0 && (
         <div className="border-border-2 bg-surface mt-4 rounded-card border px-4 py-3">
-          <p className="text-muted mb-2 font-mono text-[10.5px] font-semibold tracking-widest uppercase">
+          <p className="text-muted mb-2 text-caption font-semibold">
             Payments
           </p>
           <ul className="flex flex-col gap-1.5">
@@ -504,7 +440,7 @@ function InvoicePanel({
               <li key={payment.id} className="flex items-baseline justify-between gap-3">
                 <span
                   className={cn(
-                    'text-[13px] font-semibold',
+                    'text-[13px] font-medium',
                     payment.void !== null && 'text-muted-2 line-through',
                   )}
                 >
@@ -528,7 +464,7 @@ function InvoicePanel({
                     </span>
                   ))}
                   {payment.void !== null && (
-                    <span className="text-danger ml-2 block text-[11.5px] font-semibold no-underline">
+                    <span className="text-danger ml-2 block text-[11.5px] font-medium no-underline">
                       Reversed — {payment.void.reason} ({payment.void.voidedBy.name})
                     </span>
                   )}
@@ -536,13 +472,13 @@ function InvoicePanel({
                 <span className="flex items-baseline gap-2">
                   <span
                     className={cn(
-                      'font-mono text-[13px] font-bold tabular-nums',
+                      'font-mono text-[13px] font-semibold',
                       payment.void !== null && 'text-muted-2 line-through',
                     )}
                   >
                     {formatPaisa(payment.amountPaisa)}
                     {payment.tenderedPaisa !== null && payment.changePaisa > 0 && (
-                      <span className="text-muted-2 ml-2 text-[11px] font-semibold">
+                      <span className="text-muted-2 ml-2 text-[11px] font-medium">
                         from {formatPaisa(payment.tenderedPaisa)}
                       </span>
                     )}
@@ -559,7 +495,7 @@ function InvoicePanel({
                       onClick={() => {
                         setReversing(payment);
                       }}
-                      className="text-muted-2 hover:text-danger text-[11.5px] font-semibold disabled:opacity-50"
+                      className="text-muted-2 hover:text-danger text-[11.5px] font-medium disabled:opacity-50"
                     >
                       Reverse
                     </button>
@@ -618,7 +554,7 @@ function LineTable({ lines }: { lines: readonly DisplayLine[] }): JSX.Element {
     <div className="border-border-2 bg-surface overflow-hidden rounded-card border">
       <table className="w-full">
         <thead className="border-border bg-surface-2 border-b">
-          <tr className="text-muted font-mono text-[10.5px] font-semibold tracking-widest uppercase">
+          <tr className="text-muted text-caption font-semibold">
             <th className="px-4 py-2.5 text-left">Item</th>
             <th className="px-2 py-2.5 text-right">Qty</th>
             <th className="px-2 py-2.5 text-right">Rate</th>
@@ -629,7 +565,7 @@ function LineTable({ lines }: { lines: readonly DisplayLine[] }): JSX.Element {
           {lines.map((line) => (
             <tr key={line.key} className="border-border/70 border-b last:border-b-0">
               <td className="px-4 py-2.5">
-                <span className="text-[14px] font-bold">{line.name}</span>
+                <span className="text-[14px] font-semibold">{line.name}</span>
                 {line.promotion && (
                   <span className="text-accent block text-xs">
                     {line.promotion.name} · {line.promotion.rateBp / 100}% off · normally{' '}
@@ -643,13 +579,13 @@ function LineTable({ lines }: { lines: readonly DisplayLine[] }): JSX.Element {
                   <span className="text-muted-2 block text-[11.5px]">{line.note}</span>
                 )}
               </td>
-              <td className="px-2 py-2.5 text-right font-mono text-[13.5px] font-bold tabular-nums">
+              <td className="px-2 py-2.5 text-right font-mono text-[13.5px] font-semibold">
                 {line.quantity}
               </td>
-              <td className="text-muted-2 px-2 py-2.5 text-right font-mono text-[13px] tabular-nums">
+              <td className="text-muted-2 px-2 py-2.5 text-right font-mono text-[13px]">
                 {formatPaisa(line.unitPricePaisa)}
               </td>
-              <td className="px-4 py-2.5 text-right font-mono text-[13.5px] font-bold tabular-nums">
+              <td className="px-4 py-2.5 text-right font-mono text-[13.5px] font-semibold">
                 {formatPaisa(line.lineTotalPaisa)}
               </td>
             </tr>
@@ -657,134 +593,6 @@ function LineTable({ lines }: { lines: readonly DisplayLine[] }): JSX.Element {
         </tbody>
       </table>
     </div>
-  );
-}
-
-/**
- * Buyer details and invoice type, then the one irreversible button on the
- * screen. ABBREVIATED is never selected by the amount - a person chooses it,
- * and only when the restaurant is set up for it and the bill is under the
- * limit. STANDARD is always available.
- */
-function IssueForm({
-  preBill,
-  actions,
-}: {
-  preBill: PreBillDto;
-  actions: ReturnType<typeof useBillingActions>;
-}): JSX.Element {
-  const [invoiceType, setInvoiceType] = useState<InvoiceType>('STANDARD');
-  const [buyerName, setBuyerName] = useState('');
-  const [buyerPan, setBuyerPan] = useState('');
-  const nothingToBill = preBill.lines.length === 0;
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void actions.issue({
-          invoiceType,
-          buyerName: buyerName.trim(),
-          buyerPan: buyerPan.trim(),
-        });
-      }}
-    >
-      <div className="mb-3 grid grid-cols-2 gap-2">
-        <input
-          aria-label="Buyer name"
-          placeholder="Buyer name (optional)"
-          value={buyerName}
-          maxLength={120}
-          onChange={(event) => {
-            setBuyerName(event.target.value);
-          }}
-          className="bg-field border-border-3 focus:border-accent-hover rounded-lg border px-2.5 py-1.5 text-[12.5px] outline-none"
-        />
-        <input
-          aria-label="Buyer PAN"
-          placeholder="PAN (optional)"
-          value={buyerPan}
-          inputMode="numeric"
-          maxLength={9}
-          onChange={(event) => {
-            setBuyerPan(event.target.value);
-          }}
-          className="bg-field border-border-3 focus:border-accent-hover rounded-lg border px-2.5 py-1.5 font-mono text-[12.5px] outline-none"
-        />
-      </div>
-
-      <div role="group" aria-label="Invoice type" className="mb-3 flex gap-1.5">
-        <TypeButton
-          active={invoiceType === 'STANDARD'}
-          onClick={() => {
-            setInvoiceType('STANDARD');
-          }}
-        >
-          Standard tax invoice
-        </TypeButton>
-        <TypeButton
-          active={invoiceType === 'ABBREVIATED'}
-          disabled={!preBill.abbreviated.available}
-          title={preBill.abbreviated.unavailableReason ?? undefined}
-          onClick={() => {
-            setInvoiceType('ABBREVIATED');
-          }}
-        >
-          Abbreviated
-        </TypeButton>
-      </div>
-      {!preBill.abbreviated.available && preBill.abbreviated.unavailableReason !== null && (
-        <p className="text-muted-2 mb-3 text-[11.5px]">{preBill.abbreviated.unavailableReason}</p>
-      )}
-
-      <Button
-        type="submit"
-        size="lg"
-        className="w-full"
-        loading={actions.isSaving}
-        disabled={actions.isSaving || nothingToBill}
-      >
-        {actions.isSaving ? 'Issuing…' : 'Issue Invoice'}
-      </Button>
-      <p className="text-muted-2 mt-2 text-center text-[11.5px]">
-        {nothingToBill
-          ? 'There is nothing to bill on this order.'
-          : 'Once issued, the invoice cannot be edited.'}
-      </p>
-    </form>
-  );
-}
-
-function TypeButton({
-  children,
-  active,
-  disabled = false,
-  title,
-  onClick,
-}: {
-  children: string;
-  active: boolean;
-  disabled?: boolean;
-  title?: string | undefined;
-  onClick: () => void;
-}): JSX.Element {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      disabled={disabled}
-      {...(title === undefined ? {} : { title })}
-      onClick={onClick}
-      className={cn(
-        'flex-1 rounded-lg border px-2 py-1.5 text-[12px] font-bold transition-colors',
-        active
-          ? 'border-accent bg-accent text-white'
-          : 'border-border-2 bg-surface text-text-2 hover:border-accent-hover',
-        disabled && 'cursor-not-allowed opacity-50',
-      )}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -799,10 +607,10 @@ function Fact({
 }): JSX.Element {
   return (
     <div className="min-w-0">
-      <dt className="text-muted font-mono text-[10px] font-semibold tracking-widest uppercase">
+      <dt className="text-muted text-caption font-semibold">
         {label}
       </dt>
-      <dd className={cn('truncate text-[13px] font-bold', mono && 'font-mono')}>{value}</dd>
+      <dd className={cn('truncate text-[13px] font-semibold', mono && 'font-mono')}>{value}</dd>
     </div>
   );
 }
@@ -824,17 +632,17 @@ function VoidedBills({ invoices }: { invoices: readonly VoidedInvoiceDto[] }): J
 
   return (
     <div className="border-danger/40 bg-danger/10 mb-4 rounded-card border px-4 py-3">
-      <p className="text-danger-fg font-mono text-[10.5px] font-bold tracking-widest uppercase">
+      <p className="text-danger-fg text-caption font-semibold">
         {invoices.length === 1 ? 'Voided bill' : 'Voided bills'}
       </p>
       <ul className="mt-1.5 flex flex-col gap-1.5">
         {invoices.map((voided) => (
           <li key={voided.id} className="text-[12.5px] leading-relaxed">
-            <span className="text-danger-fg font-mono font-bold">
+            <span className="text-danger-fg font-mono font-semibold">
               #{voided.invoiceNumber} · {voided.fiscalYearLabel}
             </span>{' '}
             <span className="text-muted-2 font-mono">{formatPaisa(voided.grandTotalPaisa)}</span>
-            <span className="text-danger-fg/90 block font-semibold">
+            <span className="text-danger-fg/90 block font-medium">
               {voided.reason} — {voided.voidedBy.name}, {new Date(voided.voidedAt).toLocaleString()}
             </span>
           </li>

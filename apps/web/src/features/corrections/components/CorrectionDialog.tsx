@@ -86,12 +86,12 @@ export function CorrectionDialog({
         </>
       }
     >
-      <p className="text-[13.5px] leading-relaxed font-semibold">{consequence}</p>
+      <p className="text-[13.5px] leading-relaxed font-medium">{consequence}</p>
 
       {children}
 
       <label className="mt-4 block">
-        <span className="text-muted mb-1.5 block text-[12.5px] font-semibold">Reason</span>
+        <span className="text-muted mb-1.5 block text-[12.5px] font-medium">Reason</span>
         <textarea
           aria-label="Reason"
           rows={2}
@@ -101,7 +101,7 @@ export function CorrectionDialog({
             setReason(event.target.value);
           }}
           placeholder="Why is this being corrected?"
-          className="bg-field text-text border-border-2 focus:ring-accent-hover/25 focus:border-accent-hover w-full resize-none rounded-xl border px-3.5 py-2.5 text-[14px] outline-none focus:ring-3"
+          className="bg-field text-text border-border-2 focus:ring-accent/18 focus:border-accent w-full resize-none rounded-control border px-3.5 py-2.5 text-[14px] outline-none focus:ring-3"
         />
         <span className="text-muted-2 mt-1 block text-[11.5px]">
           Kept with this record permanently, along with your name and the time.
@@ -111,7 +111,7 @@ export function CorrectionDialog({
       {error !== null && (
         <p
           role="alert"
-          className="border-danger/40 bg-danger/10 text-danger-fg mt-3 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold"
+          className="border-danger/40 bg-danger/10 text-danger-fg mt-3 rounded-card border px-3.5 py-2.5 text-[12.5px] font-medium"
         >
           {error}
         </p>

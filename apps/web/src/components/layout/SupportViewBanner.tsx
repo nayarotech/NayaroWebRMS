@@ -17,7 +17,7 @@ export function SupportViewBanner(): JSX.Element | null {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-warn px-4 py-2 text-caption font-bold text-white"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-warn px-4 py-2 text-caption font-semibold text-white"
     >
       <Eye size={15} aria-hidden />
       <span className="min-w-0 flex-1">

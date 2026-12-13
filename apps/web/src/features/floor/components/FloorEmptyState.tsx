@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export interface FloorEmptyStateProps {
@@ -19,10 +20,8 @@ export interface FloorEmptyStateProps {
 export function FloorEmptyState({ canConfigure, onConfigure }: FloorEmptyStateProps): JSX.Element {
   return (
     <div className="border-border-3 bg-surface rounded-card border border-dashed px-8 py-12 text-center">
-      <div className="bg-accent/10 text-accent-hover mx-auto grid size-12 place-items-center rounded-card text-xl font-extrabold">
-        ▦
-      </div>
-      <h2 className="mt-4 text-[19px] font-extrabold tracking-tight">Your floor plan is empty</h2>
+      <LayoutGrid aria-hidden size={30} strokeWidth={1.6} className="text-muted-3 mx-auto" />
+      <h2 className="mt-3 text-[19px] font-semibold tracking-[-0.01em]">Your floor plan is empty</h2>
       <p className="text-muted mx-auto mt-2 max-w-sm text-[14px] leading-relaxed">
         {canConfigure
           ? 'Add an area — Ground Floor, Rooftop, Garden — then add the tables that sit in it. Orders are attached to tables, so this comes first.'

@@ -71,7 +71,7 @@ export function BillsScreen(): JSX.Element {
     return (
       <Page>
         <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-          <h2 className="text-[18px] font-extrabold tracking-tight">
+          <h2 className="text-[18px] font-bold tracking-tight">
             {forbidden ? 'Bills are not part of your role' : 'Could not load bills'}
           </h2>
           <p className="text-muted mt-2 text-[14px]">
@@ -117,7 +117,7 @@ export function BillsScreen(): JSX.Element {
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-2.5">
-        <label className="text-muted flex items-center gap-2 text-[12.5px] font-semibold">
+        <label className="text-muted flex items-center gap-2 text-[12.5px] font-medium">
           Business day
           <input
             type="date"
@@ -134,7 +134,7 @@ export function BillsScreen(): JSX.Element {
             onClick={() => {
               setDate(null);
             }}
-            className="text-accent-hover text-[12.5px] font-semibold underline-offset-2 hover:underline"
+            className="text-accent-text text-[12.5px] font-medium underline-offset-2 hover:underline"
           >
             Today
           </button>
@@ -150,7 +150,7 @@ export function BillsScreen(): JSX.Element {
                 setStatus(option.value);
               }}
               className={cn(
-                'px-3 py-1.5 text-[12.5px] font-bold transition-colors',
+                'px-3 py-1.5 text-[12.5px] font-semibold transition-colors',
                 status === option.value
                   ? 'bg-accent text-white'
                   : 'text-muted hover:bg-surface-2 bg-transparent',
@@ -188,7 +188,7 @@ export function BillsScreen(): JSX.Element {
         ) : (
           <table className="w-full">
             <thead className="border-border bg-surface-2 border-b">
-              <tr className="text-muted font-mono text-[10.5px] font-semibold tracking-widest uppercase">
+              <tr className="text-muted text-caption font-semibold">
                 <th className="px-4 py-2.5 text-left">Bill</th>
                 <th className="px-2 py-2.5 text-left">Time</th>
                 <th className="px-2 py-2.5 text-left">Table / order</th>
@@ -242,12 +242,12 @@ function BillRow({
       )}
     >
       <td className="px-4 py-2.5">
-        <span className={cn('font-mono text-[13.5px] font-bold', isVoid && 'line-through')}>
+        <span className={cn('font-mono text-[13.5px] font-semibold', isVoid && 'line-through')}>
           #{invoice.invoiceNumber}
         </span>
         <span className="text-muted-2 ml-1.5 font-mono text-[11px]">{invoice.fiscalYearLabel}</span>
         {invoice.invoiceType === 'ABBREVIATED' && (
-          <span className="text-muted-2 ml-1.5 text-[10.5px] font-bold">ABBR</span>
+          <span className="text-muted-2 ml-1.5 text-[10.5px] font-semibold">ABBR</span>
         )}
         {invoice.printCount > 0 && (
           <span className="text-muted-2 block text-[11px]">
@@ -260,7 +260,7 @@ function BillRow({
         <span className="text-muted-2 block text-[11px]">{invoice.issuedBy.name}</span>
       </td>
       <td className="px-2 py-2.5 text-[13.5px]">
-        <span className="font-semibold">{invoice.tableName ?? 'Takeaway'}</span>
+        <span className="font-medium">{invoice.tableName ?? 'Takeaway'}</span>
         <span className="text-muted-2 block text-[11px]">Order #{invoice.orderNumber}</span>
       </td>
       <td className="px-2 py-2.5 text-[13px]">
@@ -288,10 +288,10 @@ function BillRow({
           </>
         )}
       </td>
-      <td className="px-4 py-2.5 text-right font-mono text-[13.5px] font-bold whitespace-nowrap">
+      <td className="px-4 py-2.5 text-right font-mono text-[13.5px] font-semibold whitespace-nowrap">
         <span className={cn(isVoid && 'line-through')}>{formatPaisa(invoice.grandTotalPaisa)}</span>
         {invoice.settlementStatus === 'PARTIAL' && !isVoid && (
-          <span className="text-muted-2 block text-[11px] font-semibold">
+          <span className="text-muted-2 block text-[11px] font-medium">
             {formatPaisa(invoice.totalPaidPaisa)} paid
           </span>
         )}
@@ -316,7 +316,7 @@ function Badge({
   return (
     <span
       className={cn(
-        'rounded-md px-1.5 py-0.5 text-[11px] font-bold',
+        'rounded-md px-1.5 py-0.5 text-[11px] font-semibold',
         tone === 'ok' && 'bg-ok/12 text-ok-fg',
         tone === 'warn' && 'bg-warn/14 text-warn-fg',
         tone === 'danger' && 'bg-danger/10 text-danger-fg',
@@ -340,12 +340,12 @@ function Stat({
 }): JSX.Element {
   return (
     <div className="border-border bg-surface shadow-card rounded-card border px-4 py-3">
-      <p className="text-muted font-mono text-[10.5px] font-semibold tracking-widest uppercase">
+      <p className="text-muted text-caption font-semibold">
         {label}
       </p>
       <p
         className={cn(
-          'mt-1 font-mono text-[19px] font-extrabold tracking-tight',
+          'mt-1 font-mono text-[19px] font-bold tracking-tight',
           tone === 'ok' && 'text-ok-fg',
           tone === 'warn' && 'text-warn-fg',
         )}

@@ -89,7 +89,7 @@ function Selection({
       aria-label="Customer loyalty"
       className="border-border-2 bg-surface mb-4 rounded-card border p-4"
     >
-      <h2 className="text-[1rem] font-extrabold">Customer loyalty</h2>
+      <h2 className="text-[1rem] font-bold">Customer loyalty</h2>
       {data.editable ? (
         <>
           <p className="text-muted mt-1 mb-3 text-xs">
@@ -251,7 +251,7 @@ function Selection({
       )}
       {statement && (
         <details className="text-muted mt-3 text-xs">
-          <summary className="cursor-pointer font-semibold">Recent points activity</summary>
+          <summary className="cursor-pointer font-medium">Recent points activity</summary>
           {statement.entries.length === 0 ? (
             <p className="mt-2">No points activity yet.</p>
           ) : (

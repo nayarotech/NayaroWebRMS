@@ -84,7 +84,7 @@ export function ItemSalesTable({ report }: { readonly report: DailyReportRespons
                 />
               </label>
               <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Sort items">
-                <span className="text-muted mr-1 text-caption font-semibold">Sort:</span>
+                <span className="text-muted mr-1 text-caption font-medium">Sort:</span>
                 {SORTS.map((option) => (
                   <Chip
                     key={option.key}
@@ -99,10 +99,10 @@ export function ItemSalesTable({ report }: { readonly report: DailyReportRespons
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Scrollable item sales" className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left">
               <thead>
-                <tr className="bg-surface-2 border-border text-muted border-y text-caption font-bold tracking-wide uppercase">
+                <tr className="bg-surface-2 border-border text-muted border-y text-caption font-semibold">
                   <th className="w-12 py-3 pl-5 text-center">#</th>
                   <th className="px-3 py-3">Dish</th>
                   <th className="hidden px-3 py-3 md:table-cell">Category</th>
@@ -124,11 +124,11 @@ export function ItemSalesTable({ report }: { readonly report: DailyReportRespons
                       key={`${item.category}:${item.name}`}
                       className="border-border hover:bg-surface-2 border-b transition-colors last:border-b-0"
                     >
-                      <td className="text-muted-2 py-3.5 pl-5 text-center text-body tabular-nums">
+                      <td className="text-muted-2 py-3.5 pl-5 text-center text-body">
                         {index + 1}
                       </td>
                       <td className="px-3 py-3.5">
-                        <p className="text-[0.95rem] font-bold">{item.name}</p>
+                        <p className="text-[0.95rem] font-semibold">{item.name}</p>
                         <div className="bg-neutral-tint mt-1.5 h-1 w-full max-w-48 overflow-hidden rounded-full">
                           <div
                             className="bg-text-3/40 h-full rounded-full"
@@ -142,14 +142,14 @@ export function ItemSalesTable({ report }: { readonly report: DailyReportRespons
                         {item.category}
                       </td>
                       <td className="px-3 py-3.5 text-right">
-                        <span className="text-[0.95rem] font-bold tabular-nums">
+                        <span className="text-[0.95rem] font-semibold">
                           {item.quantity}
                         </span>
                       </td>
-                      <td className="text-muted hidden px-3 py-3.5 text-right text-body tabular-nums sm:table-cell">
+                      <td className="text-muted hidden px-3 py-3.5 text-right text-body sm:table-cell">
                         {formatPaisa(Math.round(item.totalPaisa / Math.max(1, item.quantity)))}
                       </td>
-                      <td className="py-3.5 pr-5 pl-3 text-right text-[0.95rem] font-bold tabular-nums">
+                      <td className="py-3.5 pr-5 pl-3 text-right text-[0.95rem] font-semibold">
                         {formatPaisa(item.totalPaisa)}
                       </td>
                     </tr>
@@ -160,19 +160,19 @@ export function ItemSalesTable({ report }: { readonly report: DailyReportRespons
                 <tfoot>
                   <tr className="border-border bg-surface-2 border-t-2">
                     <td className="py-4 pl-5" />
-                    <td className="px-3 py-4 text-heading font-extrabold" colSpan={1}>
+                    <td className="px-3 py-4 text-heading font-bold" colSpan={1}>
                       Total
-                      <span className="text-muted ml-2 text-caption font-semibold">
+                      <span className="text-muted ml-2 text-caption font-medium">
                         {rows.length} dish{rows.length === 1 ? '' : 'es'}
                         {category !== null && ` in ${category}`}
                       </span>
                     </td>
                     <td className="hidden md:table-cell" />
-                    <td className="px-3 py-4 text-right text-heading font-extrabold tabular-nums">
+                    <td className="px-3 py-4 text-right text-heading font-bold">
                       {totalQty}
                     </td>
                     <td className="hidden sm:table-cell" />
-                    <td className="py-4 pr-5 pl-3 text-right text-heading font-extrabold tabular-nums">
+                    <td className="py-4 pr-5 pl-3 text-right text-heading font-bold">
                       {formatPaisa(totalAmount)}
                     </td>
                   </tr>
@@ -209,7 +209,7 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'rounded-full border font-semibold transition-colors',
+        'rounded-full border font-medium transition-colors',
         small ? 'h-8 px-3 text-[0.75rem]' : 'h-10 px-4 text-[0.875rem]',
         active
           ? 'border-text bg-text text-surface'

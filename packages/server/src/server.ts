@@ -18,6 +18,7 @@ import {
 } from './config/serverConfig';
 import { createOriginPolicy } from './middleware/cors';
 import { pruneExpiredSessions } from './modules/auth/session.service';
+import { sweepSubscriptions } from './modules/subscription/subscription.service';
 import { closeSocketServer, createSocketServer } from './socket/socketServer';
 import { createRealtimeEmitter } from './socket/realtimeEmitter';
 import { createLogger, type Logger } from './utils/logger';
@@ -165,6 +166,22 @@ export async function createNayaroServer(
     const pruneTimer = setInterval(prune, SESSION_PRUNE_INTERVAL_MS);
     pruneTimer.unref();
 
+    // Records lifecycle changes time has made (trials ending, periods
+    // lapsing). Access never waits for this: every request derives status
+    // from the clock. This only keeps the stored history in step.
+    const sweep = (): void => {
+      void sweepSubscriptions(prisma)
+        .then((changed) => {
+          if (changed > 0) logger.info(`Subscription sweep recorded ${String(changed)} change(s)`);
+        })
+        .catch((error: unknown) => {
+          logger.warn('Subscription sweep failed', error);
+        });
+    };
+    const sweepTimer = setInterval(sweep, 60 * 60 * 1000);
+    sweepTimer.unref();
+    setTimeout(sweep, 5_000).unref();
+
     return {
       config,
       baseUrl: config.baseUrl,
@@ -172,7 +189,10 @@ export async function createNayaroServer(
       io: socketServer,
       prisma,
       logger,
-      stopHousekeeping: () => clearInterval(pruneTimer),
+      stopHousekeeping: () => {
+        clearInterval(pruneTimer);
+        clearInterval(sweepTimer);
+      },
       stopped: false,
     };
   } catch (error: unknown) {

@@ -24,16 +24,17 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-hover shadow-card',
-  secondary: 'bg-surface text-text-2 border border-border-2 hover:border-border-4 hover:bg-surface-2',
-  subtle: 'bg-accent-soft text-accent-hover hover:bg-accent/15',
-  ghost: 'bg-transparent text-muted hover:bg-neutral-tint hover:text-text-2',
-  danger: 'bg-surface text-danger border border-danger/30 hover:bg-danger/8',
+  primary: 'bg-accent text-white hover:bg-accent-strong active:bg-accent-strong',
+  secondary:
+    'bg-surface text-text-2 border border-border-3 hover:border-border-4 hover:bg-surface-2 active:bg-neutral-tint',
+  subtle: 'bg-accent-soft text-accent-text hover:bg-accent/15 active:bg-accent/20',
+  ghost: 'bg-transparent text-muted hover:bg-neutral-tint hover:text-text-2 active:bg-border',
+  danger: 'bg-surface text-danger-fg border border-danger/40 hover:bg-danger/8 active:bg-danger/12',
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-caption gap-1.5',
-  md: 'h-10 px-4 text-body gap-2',
+  sm: 'h-8 px-2.5 text-caption gap-1.5',
+  md: 'h-10 px-3.5 text-body gap-2',
   lg: 'h-12 px-5 text-[0.9375rem] gap-2',
 };
 
@@ -64,8 +65,8 @@ export function Button({
       disabled={disabled === true || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-control font-bold whitespace-nowrap',
-        'transition-colors outline-none',
+        'inline-flex shrink-0 items-center justify-center rounded-control font-semibold whitespace-nowrap',
+        'transition-[background-color,border-color,color,transform] outline-none active:translate-y-px',
         'focus-visible:ring-accent-hover/40 focus-visible:ring-2',
         'disabled:cursor-not-allowed disabled:opacity-55',
         VARIANTS[variant],

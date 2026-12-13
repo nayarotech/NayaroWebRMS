@@ -11,7 +11,7 @@ import type {
   PublicOnlineResponse,
 } from '@nayaro/shared';
 import { apiClient, ApiRequestError } from '@/services/apiClient';
-import { NayaroLogo } from '@/components/layout/NayaroBrand';
+import { RmsMark } from '@/components/brand/Brand';
 import { formatPaisa } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { readStorage, writeStorage } from '@/lib/storage';
@@ -61,8 +61,8 @@ function Shell({ children }: { children: ReactNode }): JSX.Element {
     <div className="bg-base min-h-dvh">
       <div className="mx-auto max-w-5xl px-4 pb-32 lg:pb-10">
         <header className="border-border-2 flex items-center gap-2 border-b py-4">
-          <NayaroLogo compact className="size-7" />
-          <span className="text-muted text-xs font-semibold">Online ordering</span>
+          <RmsMark className="size-7" />
+          <span className="text-muted text-caption font-medium">Online ordering</span>
         </header>
         {children}
       </div>
@@ -140,20 +140,20 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
   return (
     <div className="pt-5">
       <section className="mb-5">
-        <h1 className="text-display font-extrabold tracking-tight">{data.restaurant.name}</h1>
+        <h1 className="font-display text-[2rem] leading-[1.05] font-bold tracking-[-0.02em] sm:text-[2.5rem]">{data.restaurant.name}</h1>
         <p className="text-muted mt-1 text-body">{data.restaurant.address}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-body font-bold', data.isOpen ? 'bg-ok/12 text-ok-fg' : 'bg-danger/10 text-danger-fg')}>
+          <span className={cn('inline-flex h-8 items-center gap-1.5 rounded-[4px] px-2.5 text-body font-semibold', data.isOpen ? 'bg-ok/12 text-ok-fg' : 'bg-danger/10 text-danger-fg')}>
             <span className={cn('size-2 rounded-full', data.isOpen ? 'bg-ok' : 'bg-danger')} />
             {data.isOpen ? 'Open for orders' : 'Closed for online orders'}
           </span>
-          <a href={`tel:${data.restaurant.phone}`} className="text-accent inline-flex items-center gap-1.5 text-body font-bold">
+          <a href={`tel:${data.restaurant.phone}`} className="text-accent inline-flex items-center gap-1.5 text-body font-semibold">
             <Phone size={15} aria-hidden /> {data.restaurant.phone}
           </a>
         </div>
-        {data.closedReason && <p className="bg-warn/10 border-warn/30 text-warn-fg mt-3 rounded-control border px-4 py-3 text-body font-semibold">{data.closedReason}</p>}
+        {data.closedReason && <p className="bg-warn/10 border-warn/30 text-warn-fg mt-3 rounded-control border px-4 py-3 text-body font-medium">{data.closedReason}</p>}
         {previous !== null && (
-          <a href={`?t=${encodeURIComponent(previous)}`} className="text-accent mt-3 inline-block text-body font-bold hover:underline">
+          <a href={`?t=${encodeURIComponent(previous)}`} className="text-accent mt-3 inline-block text-body font-semibold hover:underline">
             See your last order →
           </a>
         )}
@@ -162,7 +162,7 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0">
           {(data.pickupEnabled || data.deliveryEnabled) && (
-            <div className="bg-neutral-tint mb-5 grid grid-cols-2 gap-1 rounded-control p-1">
+            <div className={cn('bg-neutral-tint mb-5 grid gap-1 rounded-control p-1', data.pickupEnabled && data.deliveryEnabled ? 'grid-cols-2' : 'grid-cols-1 sm:max-w-xs')}>
               {data.pickupEnabled && (
                 <ModeButton active={fulfilment === 'PICKUP'} onClick={() => setFulfilment('PICKUP')} icon={Store} title="Pickup" note={`Ready in about ${String(data.pickupPrepMinutes)} min`} />
               )}
@@ -183,25 +183,25 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
 
           {shownCategories.map((category) => (
             <section key={category.id} className="mb-6">
-              <h2 className="mb-2 text-title font-extrabold">{category.name}</h2>
-              <ul className="border-border bg-surface divide-border divide-y rounded-card border">
+              <h2 className="border-text mb-1 flex items-baseline gap-2 border-b-2 pb-2"><span className="font-display text-[1.375rem] font-bold tracking-[-0.01em]">{category.name}</span></h2>
+              <ul className="divide-border divide-y">
                 {category.items.map((item) => {
                   const qty = cart[item.id] ?? 0;
                   return (
-                    <li key={item.id} className={cn('flex items-center gap-3 px-4 py-3.5', !item.isAvailable && 'opacity-55')}>
+                    <li key={item.id} className={cn('flex items-center gap-3 py-3.5', !item.isAvailable && 'opacity-55')}>
                       <div className="min-w-0 flex-1">
-                        <p className="text-heading font-bold">{item.name}</p>
+                        <p className="text-heading font-semibold">{item.name}</p>
                         {item.nameNp && <p className="text-muted text-caption">{item.nameNp}</p>}
-                        <p className="mt-0.5 font-mono text-body font-bold tabular-nums">{formatPaisa(item.pricePaisa)}</p>
+                        <p className="mt-1 text-body font-semibold">{formatPaisa(item.pricePaisa)}</p>
                       </div>
                       {!item.isAvailable ? (
-                        <span className="text-muted text-caption font-bold">Sold out</span>
+                        <span className="text-muted text-caption font-semibold">Sold out</span>
                       ) : qty === 0 ? (
                         <button
                           type="button"
                           disabled={!data.isOpen}
                           onClick={() => setQty(item.id, 1)}
-                          className="border-accent text-accent hover:bg-accent inline-flex h-10 items-center gap-1.5 rounded-full border-2 px-4 text-body font-extrabold transition-colors hover:text-white disabled:opacity-40"
+                          className="border-accent text-accent hover:bg-accent inline-flex h-11 items-center gap-1.5 rounded-control border-2 px-4 text-body font-bold transition-colors hover:text-white disabled:opacity-40"
                         >
                           <Plus size={16} aria-hidden /> Add
                         </button>
@@ -221,16 +221,16 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
         {/* Basket and checkout */}
         <aside className={cn('lg:block', checkout ? 'block' : 'hidden')}>
           <div className="border-border bg-surface shadow-card flex flex-col gap-4 rounded-card border p-5 lg:sticky lg:top-4">
-            <h2 className="text-title font-extrabold">Your order</h2>
+            <h2 className="font-display text-title font-bold">Your order</h2>
             {lines.length === 0 ? (
               <p className="text-muted text-body">Your basket is empty. Tap “Add” on a dish.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {lines.map(({ item, quantity }) => (
                   <li key={item.id} className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate text-body font-semibold">{item.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-body font-medium">{item.name}</span>
                     <Stepper small value={quantity} onChange={(next) => setQty(item.id, next)} label={item.name} />
-                    <span className="w-20 text-right font-mono text-body tabular-nums">{formatPaisa(item.pricePaisa * quantity)}</span>
+                    <span className="w-20 text-right text-body">{formatPaisa(item.pricePaisa * quantity)}</span>
                   </li>
                 ))}
               </ul>
@@ -238,7 +238,7 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
 
             {fulfilment === 'DELIVERY' && (
               <div className="flex flex-col gap-2">
-                <p className="text-text-3 text-caption font-bold">Delivery address</p>
+                <p className="text-text-3 text-caption font-semibold">Delivery address</p>
                 <PlaceSearch
                   near={data.store}
                   placeholder="Search your street or area"
@@ -267,7 +267,7 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
                   className="border-border-3 bg-field h-11 rounded-control border px-3 text-body outline-none focus:border-accent-hover"
                 />
                 {distanceKm !== null && (
-                  <p className={cn('text-body font-semibold', tier ? 'text-ok-fg' : 'text-danger-fg')}>
+                  <p className={cn('text-body font-medium', tier ? 'text-ok-fg' : 'text-danger-fg')}>
                     <MapPin size={14} className="mr-1 inline" aria-hidden />
                     {distanceKm.toFixed(1)} km away · {tier ? (tier.feePaisa === 0 ? 'free delivery' : `delivery ${formatPaisa(tier.feePaisa)}`) : `outside our ${String(maxKm)} km area`}
                   </p>
@@ -280,18 +280,18 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
               <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone number" aria-label="Phone number" inputMode="tel" autoComplete="tel" className="border-border-3 bg-field h-11 rounded-control border px-3 text-body outline-none focus:border-accent-hover" />
               <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={300} placeholder="Note for the kitchen (optional)" aria-label="Note" className="border-border-3 bg-field min-h-16 rounded-control border px-3 py-2 text-body outline-none focus:border-accent-hover" />
             </div>
-            {data.checkoutNote && <p className="bg-accent-soft text-accent-hover rounded-control px-3 py-2 text-caption font-semibold">{data.checkoutNote}</p>}
+            {data.checkoutNote && <p className="bg-accent-soft text-accent-text rounded-control px-3 py-2 text-caption font-medium">{data.checkoutNote}</p>}
 
             <div className="border-border flex flex-col gap-1 border-t pt-3 text-body">
-              <div className="text-muted flex justify-between"><span>Items</span><span className="font-mono tabular-nums">{formatPaisa(subtotal)}</span></div>
+              <div className="text-muted flex justify-between"><span>Items</span><span>{formatPaisa(subtotal)}</span></div>
               {fulfilment === 'DELIVERY' && (
-                <div className="text-muted flex justify-between"><span>Delivery</span><span className="font-mono tabular-nums">{tier ? (fee === 0 ? 'Free' : formatPaisa(fee)) : '—'}</span></div>
+                <div className="text-muted flex justify-between"><span>Delivery</span><span>{tier ? (fee === 0 ? 'Free' : formatPaisa(fee)) : '—'}</span></div>
               )}
-              <div className="flex justify-between pt-1 text-title font-extrabold"><span>Total</span><span className="font-mono tabular-nums">{formatPaisa(total)}</span></div>
+              <div className="flex justify-between pt-1 text-title font-bold"><span>Total</span><span>{formatPaisa(total)}</span></div>
               <p className="text-muted-2 text-caption">Pay cash on {fulfilment === 'DELIVERY' ? 'delivery' : 'pickup'}.</p>
             </div>
 
-            {place.error && <p className="text-danger-fg bg-danger/8 rounded-control px-3 py-2 text-body font-semibold">{place.error.message}</p>}
+            {place.error && <p className="text-danger-fg bg-danger/8 rounded-control px-3 py-2 text-body font-medium">{place.error.message}</p>}
             {problems.length > 0 && lines.length > 0 && <p className="text-muted text-caption">{problems[0]}</p>}
             <button
               type="button"
@@ -307,7 +307,7 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
                   lines: lines.map((line) => ({ menuItemId: line.item.id, quantity: line.quantity })),
                 })
               }
-              className="bg-accent hover:bg-accent-hover inline-flex h-13 items-center justify-center gap-2 rounded-control text-heading font-extrabold text-white disabled:opacity-45"
+              className="bg-accent hover:bg-accent-strong inline-flex h-13 items-center justify-center gap-2 rounded-control text-heading font-bold text-white disabled:opacity-45"
             >
               {place.isPending && <Loader2 size={18} className="animate-spin" />}
               Place order · {formatPaisa(total)}
@@ -325,11 +325,11 @@ function Ordering({ workspace, onPlaced }: { workspace: string; onPlaced: (place
               setCheckout(true);
               setTimeout(() => document.querySelector('aside')?.scrollIntoView({ behavior: 'smooth' }), 50);
             }}
-            className="bg-accent shadow-overlay flex h-14 w-full items-center gap-3 rounded-card px-5 text-white"
+            className="bg-navy shadow-overlay flex h-14 w-full items-center gap-3 rounded-card px-5 text-white"
           >
             <ShoppingBag size={20} aria-hidden />
-            <span className="flex-1 text-left text-heading font-extrabold">{count} item{count === 1 ? '' : 's'} · Checkout</span>
-            <span className="font-mono text-heading font-extrabold tabular-nums">{formatPaisa(subtotal)}</span>
+            <span className="flex-1 text-left text-heading font-bold">{count} item{count === 1 ? '' : 's'} · Checkout</span>
+            <span className="text-heading font-bold">{formatPaisa(subtotal)}</span>
           </button>
         </div>
       )}
@@ -366,21 +366,21 @@ function OrderStatus({ token, onNewOrder }: { token: string; onNewOrder: () => v
       <span className={cn('mx-auto grid size-20 place-items-center rounded-full', view.tone)}>
         <Icon size={40} aria-hidden />
       </span>
-      <p className="text-muted mt-5 text-body font-semibold">{order.restaurantName}</p>
-      <h1 className="mt-1 text-display font-extrabold">{view.title}</h1>
+      <p className="text-muted mt-5 text-body font-medium">{order.restaurantName}</p>
+      <h1 className="font-display mt-1 text-display font-bold">{view.title}</h1>
       <p className="text-muted mx-auto mt-2 max-w-sm text-body">{view.body}</p>
       <div className="border-border bg-surface mt-6 rounded-card border p-5">
-        <p className="text-muted text-caption font-bold tracking-wide uppercase">Order number</p>
-        <p className="font-mono text-[2.5rem] leading-tight font-extrabold">#{String(order.number).padStart(4, '0')}</p>
+        <p className="text-muted text-caption font-semibold">Order number</p>
+        <p className="font-serial text-serial text-[2.25rem] leading-tight font-semibold">#{String(order.number).padStart(4, '0')}</p>
         <p className="text-muted mt-1 text-body">
           {order.fulfilment === 'DELIVERY' ? 'Delivery' : 'Pickup'} · {formatPaisa(order.totalPaisa)} · pay cash
         </p>
       </div>
-      <a href={`tel:${order.restaurantPhone}`} className="text-accent mt-5 inline-flex items-center gap-1.5 text-body font-bold">
+      <a href={`tel:${order.restaurantPhone}`} className="text-accent mt-5 inline-flex items-center gap-1.5 text-body font-semibold">
         <Phone size={15} aria-hidden /> Call {order.restaurantPhone}
       </a>
       <div>
-        <button type="button" onClick={onNewOrder} className="text-muted mt-6 text-body font-bold underline underline-offset-2">
+        <button type="button" onClick={onNewOrder} className="text-muted mt-6 text-body font-semibold underline underline-offset-2">
           Start a new order
         </button>
       </div>
@@ -394,14 +394,14 @@ function HoursList({ data }: { data: PublicOnlineResponse }): JSX.Element | null
   if (data.hours.length === 0) return null;
   return (
     <section className="border-border bg-surface mt-4 rounded-card border p-4">
-      <h2 className="mb-2 flex items-center gap-2 text-heading font-extrabold"><Clock size={17} aria-hidden /> Ordering hours</h2>
+      <h2 className="mb-2 flex items-center gap-2 text-heading font-bold"><Clock size={17} aria-hidden /> Ordering hours</h2>
       <ul className="grid max-w-md grid-cols-1 gap-1 text-body">
         {[1, 2, 3, 4, 5, 6, 0].map((day) => {
           const windows = data.hours.filter((window) => window.day === day);
           return (
             <li key={day} className="flex justify-between gap-3">
               <span className="text-muted">{DAYS[day]}</span>
-              <span className="font-mono tabular-nums">{windows.length === 0 ? 'Closed' : windows.map((window) => `${window.open}–${window.close}`).join(', ')}</span>
+              <span>{windows.length === 0 ? 'Closed' : windows.map((window) => `${window.open}–${window.close}`).join(', ')}</span>
             </li>
           );
         })}
@@ -420,7 +420,7 @@ function ModeButton({ active, onClick, icon: Icon, title, note }: { active: bool
     >
       <Icon size={22} aria-hidden className={active ? 'text-accent' : 'text-muted'} />
       <span>
-        <span className="block text-heading font-extrabold">{title}</span>
+        <span className="block text-heading font-bold">{title}</span>
         <span className="text-muted block text-caption">{note}</span>
       </span>
     </button>
@@ -431,11 +431,11 @@ function Stepper({ value, onChange, label, small = false }: { value: number; onC
   const size = small ? 'size-8' : 'size-10';
   return (
     <div className="flex items-center gap-1.5">
-      <button type="button" aria-label={`One less ${label}`} onClick={() => onChange(value - 1)} className={cn('border-border-2 grid place-items-center rounded-full border', size)}>
+      <button type="button" aria-label={`One less ${label}`} onClick={() => onChange(value - 1)} className={cn('border-border-3 grid place-items-center rounded-control border', size)}>
         <Minus size={small ? 14 : 16} />
       </button>
-      <span className={cn('text-center font-mono font-extrabold tabular-nums', small ? 'w-6 text-body' : 'w-7 text-heading')}>{value}</span>
-      <button type="button" aria-label={`One more ${label}`} onClick={() => onChange(value + 1)} className={cn('bg-accent grid place-items-center rounded-full text-white', size)}>
+      <span className={cn('figures-tabular text-center font-bold', small ? 'w-6 text-body' : 'w-7 text-heading')}>{value}</span>
+      <button type="button" aria-label={`One more ${label}`} onClick={() => onChange(value + 1)} className={cn('bg-accent grid place-items-center rounded-control text-white', size)}>
         <Plus size={small ? 14 : 16} />
       </button>
     </div>
@@ -447,7 +447,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      className={cn('h-9 shrink-0 rounded-full border px-4 text-body font-semibold whitespace-nowrap', active ? 'border-accent bg-accent text-white' : 'border-border-2 bg-surface')}
+      className={cn('h-10 shrink-0 rounded-control px-3.5 text-body font-semibold whitespace-nowrap', active ? 'bg-selected text-on-selected' : 'text-muted hover:text-text hover:bg-neutral-tint')}
     >
       {children}
     </button>
@@ -462,7 +462,7 @@ function Message({ icon: Icon, title, body }: { icon: typeof XCircle; title: str
   return (
     <div className="mx-auto max-w-md py-16 text-center">
       <Icon size={40} className="text-muted mx-auto" aria-hidden />
-      <h1 className="mt-4 text-title font-extrabold">{title}</h1>
+      <h1 className="font-display mt-4 text-title font-bold">{title}</h1>
       <p className="text-muted mt-2 text-body">{body}</p>
     </div>
   );

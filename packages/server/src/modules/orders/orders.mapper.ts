@@ -46,7 +46,13 @@ export const ORDER_SELECT = {
       voidedAt: true,
       voidReason: true,
       voidedByStaff: { select: { id: true, name: true } },
-      items: { select: { quantity: true, orderItem: { select: { nameSnapshot: true } } } },
+      items: {
+        select: {
+          quantity: true,
+          noteSnapshot: true,
+          orderItem: { select: { nameSnapshot: true, nameNpSnapshot: true } },
+        },
+      },
     },
   },
   items: {
@@ -178,7 +184,9 @@ export function toOrderDto(order: OrderRow): OrderDto {
       createdAt: kot.createdAt.toISOString(),
       items: kot.items.map((line) => ({
         name: line.orderItem.nameSnapshot,
+        nameNp: line.orderItem.nameNpSnapshot,
         quantity: line.quantity,
+        note: line.noteSnapshot,
       })),
       voidedAt: kot.voidedAt?.toISOString() ?? null,
       voidReason: kot.voidReason,

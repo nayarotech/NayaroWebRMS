@@ -13,10 +13,10 @@ export interface StatCardProps {
 }
 
 const ICON_TONES = {
-  default: 'bg-neutral-tint text-muted',
-  accent: 'bg-accent-soft text-accent-hover',
-  warning: 'bg-warn/14 text-warn-fg',
-  danger: 'bg-danger/12 text-danger-fg',
+  default: 'text-muted-3',
+  accent: 'text-accent-text',
+  warning: 'text-warn',
+  danger: 'text-danger',
 } as const;
 
 export function StatCard({
@@ -29,21 +29,19 @@ export function StatCard({
 }: StatCardProps): JSX.Element {
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-muted text-caption font-semibold">{label}</p>
+      <div className="flex items-center gap-1.5">
         {Icon !== undefined && (
-          <span className={cn('grid size-9 shrink-0 place-items-center rounded-control', ICON_TONES[tone])}>
-            <Icon aria-hidden size={18} strokeWidth={2.2} />
-          </span>
+          <Icon aria-hidden size={14} strokeWidth={2.2} className={cn('shrink-0', ICON_TONES[tone])} />
         )}
+        <p className="text-muted text-caption font-medium">{label}</p>
       </div>
-      <p className="mt-1 font-mono text-[1.5rem] leading-8 font-semibold tracking-tight tabular-nums">
+      <p className="mt-1.5 text-[1.5rem] leading-8 font-semibold tracking-[-0.02em]">
         {value}
       </p>
       {detail !== undefined && <div className="text-muted mt-1 text-caption">{detail}</div>}
     </>
   );
-  const shell = 'border-border bg-surface shadow-card rounded-card border p-4 text-left';
+  const shell = 'border-border bg-surface rounded-card border px-4 py-3.5 text-left';
   return onClick === undefined ? (
     <div className={shell}>{body}</div>
   ) : (

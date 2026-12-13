@@ -27,3 +27,10 @@ export function formatShortDay(businessDate: string): string {
     new Date(`${businessDate}T00:00:00Z`),
   );
 }
+
+/** "13 Dec 2026", in the restaurant's time zone (Nepal by default), as Nepali businesses write it. */
+export function formatDate(iso: string, timeZone = 'Asia/Kathmandu'): string {
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone }).format(
+    new Date(iso),
+  );
+}

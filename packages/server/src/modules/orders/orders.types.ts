@@ -52,7 +52,8 @@ export interface OrderKotRow {
   readonly voidedByStaff: { readonly id: string; readonly name: string } | null;
   readonly items: readonly {
     readonly quantity: number;
-    readonly orderItem: { readonly nameSnapshot: string };
+    readonly noteSnapshot: string | null;
+    readonly orderItem: { readonly nameSnapshot: string; readonly nameNpSnapshot: string | null };
   }[];
 }
 

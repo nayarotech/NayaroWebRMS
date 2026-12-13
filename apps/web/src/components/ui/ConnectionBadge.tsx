@@ -24,11 +24,11 @@ export function ConnectionBadge(): JSX.Element {
 
   return (
     <div
-      className="border-border-2 bg-surface flex items-center gap-2 rounded-xl border px-2.5 py-1.5"
-      title={state === 'online' ? 'Connected to the local Nayaro RMS server' : label}
+      className="flex h-8 items-center gap-2 rounded-control px-2"
+      title={state === 'online' ? 'Live: orders and tickets update on every device' : label}
     >
       <span className={cn('size-2 rounded-full', tone.dot)} aria-hidden />
-      <span className={cn('text-xs font-semibold', tone.text)}>{label}</span>
+      <span className={cn('text-xs font-medium', tone.text)}>{label}</span>
     </div>
   );
 }

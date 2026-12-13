@@ -1,26 +1,26 @@
 import { NAYARO_BRAND, nayaroCopyright } from '@nayaro/shared';
-import logoDark from '@/assets/brand/nayaro-lockup-dark.png';
-import logoLight from '@/assets/brand/nayaro-lockup-light.png';
-import mark from '@/assets/brand/nayaro-mark.svg';
+import { RmsMark, RmsWordmark } from '@/components/brand/Brand';
 
-/** Official, unmodified assets from nayaro.tech, bundled for offline use. */
+/**
+ * The product's own identity. Nayaro RMS no longer wears the Nayaro
+ * Technology corporate lockup; the company appears as attribution only.
+ */
 export function NayaroLogo({
   compact = false,
   tone = 'dark',
   className = '',
 }: {
   compact?: boolean;
+  /** `dark` = for dark/green grounds (paper ink); `light` = for paper grounds. */
   tone?: 'dark' | 'light';
   className?: string;
 }) {
-  return (
-    <img
-      src={compact ? mark : tone === 'dark' ? logoDark : logoLight}
-      alt="Nayaro"
-      width={compact ? 32 : 165}
-      height={compact ? 32 : 30}
-      className={className}
-    />
+  return compact ? (
+    <RmsMark className={className} title="Nayaro RMS" />
+  ) : (
+    <span role="img" aria-label="Nayaro RMS" className={className}>
+      <RmsWordmark tone={tone === 'dark' ? 'paper' : 'ink'} />
+    </span>
   );
 }
 
@@ -28,7 +28,7 @@ export function NayaroAttribution({ className = '' }: { className?: string }) {
   return (
     <div className={className}>
       <p>{NAYARO_BRAND.productAttribution}</p>
-      <p className="mt-1 opacity-70">{nayaroCopyright()}</p>
+      <p className="mt-1">{nayaroCopyright()}</p>
     </div>
   );
 }

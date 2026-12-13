@@ -21,7 +21,7 @@ const COLUMNS: readonly Column<PlatformTenantRow>[] = [
     header: 'Restaurant',
     cell: (row) => (
       <div className="min-w-0">
-        <p className="truncate font-bold">{row.name}</p>
+        <p className="truncate font-semibold">{row.name}</p>
         <p className="text-muted-2 truncate font-mono text-caption">{row.workspace}</p>
       </div>
     ),
@@ -72,7 +72,7 @@ const COLUMNS: readonly Column<PlatformTenantRow>[] = [
   {
     key: 'bills',
     header: 'Bills 30d',
-    cell: (row) => <span className="font-mono tabular-nums">{row.bills30d}</span>,
+    cell: (row) => <span className="font-mono">{row.bills30d}</span>,
     sortValue: (row) => row.bills30d,
     align: 'right',
     hideBelow: 'lg',
@@ -80,7 +80,7 @@ const COLUMNS: readonly Column<PlatformTenantRow>[] = [
   {
     key: 'sales',
     header: 'Sales 30d',
-    cell: (row) => <span className="font-mono tabular-nums">{formatPaisa(row.sales30dPaisa)}</span>,
+    cell: (row) => <span className="font-mono">{formatPaisa(row.sales30dPaisa)}</span>,
     sortValue: (row) => row.sales30dPaisa,
     align: 'right',
     hideBelow: 'lg',

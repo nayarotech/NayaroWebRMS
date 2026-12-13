@@ -5,7 +5,8 @@ import type { CustomerMenuResponse } from '@nayaro/shared';
 import { apiClient, ApiRequestError } from '@/services/apiClient';
 import { formatPaisa } from '@/lib/money';
 import { cn } from '@/lib/utils';
-import { NayaroLogo } from '@/components/layout/NayaroBrand';
+import { Search } from 'lucide-react';
+import { RmsMark } from '@/components/brand/Brand';
 
 /** Guest menu at /m/:workspace. Sends no staff credentials and opens no live connection. */
 export function GuestMenuScreen(): JSX.Element {
@@ -49,83 +50,93 @@ export function GuestMenuScreen(): JSX.Element {
   const unavailable =
     !validLink || (menu.error instanceof ApiRequestError && menu.error.status === 404);
 
+  const charges =
+    menu.data === undefined
+      ? []
+      : [
+          menu.data.charges.vatRateBp > 0 ? `${menu.data.charges.vatRateBp / 100}% VAT` : null,
+          menu.data.charges.serviceChargeRateBp > 0
+            ? `${menu.data.charges.serviceChargeRateBp / 100}% service charge`
+            : null,
+        ].filter((part): part is string => part !== null);
+
   return (
-    <div className="bg-base min-h-dvh">
-      <div className="mx-auto max-w-3xl px-4 pb-8">
-        <header className="border-border-2 flex items-center gap-2 border-b py-4">
-          <NayaroLogo compact className="size-7" />
-          <span className="text-muted text-xs font-semibold">Restaurant menu</span>
-        </header>
-        {unavailable ? (
-          <Message title="Menu unavailable" body="Please ask a member of staff for the menu." />
-        ) : menu.isPending ? (
-          <p role="status" className="py-12 text-center">
-            Opening the menu…
-          </p>
-        ) : menu.data === undefined ? (
-          <Message
-            title="Could not open the menu"
-            body="Check your internet connection and try again. If it still won’t open, ask a member of staff."
-          >
-            <Refresh
-              busy={menu.isFetching}
-              onClick={() => {
-                void menu.refetch();
-              }}
-            />
-          </Message>
-        ) : (
-          <>
-            <section className="py-7">
-              <p className="text-accent mb-2 text-xs font-bold tracking-widest uppercase">
-                Welcome
-              </p>
-              <h1 className="text-3xl leading-tight font-extrabold tracking-tight">
+    <div className="bg-base text-text min-h-dvh">
+      {unavailable || menu.data === undefined ? (
+        <div className="mx-auto max-w-2xl px-5 pb-10">
+          <header className="border-border-2 flex items-center gap-2 border-b py-4">
+            <RmsMark className="size-7" />
+            <span className="text-muted text-caption font-medium">Restaurant menu</span>
+          </header>
+          {unavailable ? (
+            <Message title="Menu unavailable" body="Please ask a member of staff for the menu." />
+          ) : menu.isPending ? (
+            <p role="status" className="py-12 text-center">
+              Opening the menu…
+            </p>
+          ) : (
+            <Message
+              title="Could not open the menu"
+              body="Check your internet connection and try again. If it still won’t open, ask a member of staff."
+            >
+              <Refresh
+                busy={menu.isFetching}
+                onClick={() => {
+                  void menu.refetch();
+                }}
+              />
+            </Message>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* The masthead belongs to the restaurant: its name, where it is, how to call. */}
+          <header className="bg-surface border-border relative border-b">
+            <div className="relative mx-auto max-w-2xl px-5 pt-8 pb-7">
+              <h1 className="font-display mt-1 text-[2.25rem] leading-[1.02] font-bold tracking-[-0.02em] text-balance">
                 {menu.data.restaurant.name}
               </h1>
-              {menu.data.restaurant.address && (
-                <p className="text-muted mt-2 text-sm">{menu.data.restaurant.address}</p>
-              )}
-              {menu.data.restaurant.phone && (
-                <p className="text-muted mt-1 text-sm">{menu.data.restaurant.phone}</p>
-              )}
-              <p className="text-muted mt-4 text-sm">
-                Find something you like? Ask our team to place your order.
-              </p>
-              {(menu.data.charges.vatRateBp > 0 || menu.data.charges.serviceChargeRateBp > 0) && (
-                <p className="text-muted mt-2 text-xs">
-                  Prices exclude{' '}
-                  {[
-                    menu.data.charges.vatRateBp > 0
-                      ? `${menu.data.charges.vatRateBp / 100}% VAT`
-                      : null,
-                    menu.data.charges.serviceChargeRateBp > 0
-                      ? `${menu.data.charges.serviceChargeRateBp / 100}% service charge`
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' and ')}
-                  , where applicable.
+              {(menu.data.restaurant.address || menu.data.restaurant.phone) && (
+                <p className="text-muted mt-3 text-[15px]">
+                  {menu.data.restaurant.address}
+                  {menu.data.restaurant.address && menu.data.restaurant.phone && ' · '}
+                  {menu.data.restaurant.phone && (
+                    <a href={`tel:${menu.data.restaurant.phone.replace(/[^0-9+]/g, '')}`} className="underline-offset-4 hover:underline">
+                      {menu.data.restaurant.phone}
+                    </a>
+                  )}
                 </p>
               )}
-            </section>
-            <div className="border-border-2 bg-surface/95 sticky top-0 z-10 -mx-4 border-y px-4 py-3 backdrop-blur">
-              <label className="block">
+              <p className="border-border mt-5 border-t pt-4 text-[15px] font-medium">
+                Found something you like? Ask our team to place your order.
+              </p>
+              {charges.length > 0 && (
+                <p className="text-muted mt-1 text-[13px]">
+                  Prices exclude {charges.join(' and ')}, where applicable.
+                </p>
+              )}
+            </div>
+          </header>
+
+          <div className="border-border-2 bg-surface sticky top-0 z-10 border-b">
+            <div className="mx-auto max-w-2xl px-5 pt-3">
+              <label className="relative block">
                 <span className="sr-only">Search dishes</span>
+                <Search
+                  aria-hidden
+                  size={18}
+                  className="text-muted-2 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+                />
                 <input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search dishes or set menus…"
-                  className="bg-field border-border-3 focus:border-accent w-full rounded-xl border px-3 py-3 text-[1rem] outline-none"
+                  placeholder="Search dishes or set menus"
+                  className="bg-field border-border-3 focus:border-accent focus:ring-accent/18 h-12 w-full rounded-control border pr-3 pl-10 text-[1rem] outline-none focus:ring-3"
                 />
               </label>
-              <nav aria-label="Menu categories" className="mt-3 flex gap-2 overflow-x-auto pb-1">
-                <Category
-                  label="All"
-                  active={categoryId === null}
-                  onClick={() => setCategoryId(null)}
-                />
+              <nav aria-label="Menu categories" className="-mx-5 mt-1 flex overflow-x-auto px-3">
+                <Category label="All" active={categoryId === null} onClick={() => setCategoryId(null)} />
                 {menu.data.categories.map((category) => (
                   <Category
                     key={category.id}
@@ -136,7 +147,10 @@ export function GuestMenuScreen(): JSX.Element {
                 ))}
               </nav>
             </div>
-            <div className="text-muted my-4 flex items-center justify-between gap-3 text-xs">
+          </div>
+
+          <main className="mx-auto max-w-2xl px-5 pb-10">
+            <div className="text-muted my-4 flex items-center justify-between gap-3 text-caption">
               <p role="status">
                 {menu.isError
                   ? 'Could not refresh. Prices and availability may have changed.'
@@ -159,43 +173,47 @@ export function GuestMenuScreen(): JSX.Element {
                 }
               />
             ) : (
-              <div className="space-y-7">
+              <div className="space-y-9">
                 {categories.map((category) => (
                   <section key={category.id} aria-label={category.name}>
-                    <h2 className="mb-3 text-xl font-extrabold">
-                      {category.name}
+                    <h2 className="border-text flex items-baseline gap-2 border-b-2 pb-2">
+                      <span className="font-display text-[1.375rem] font-bold tracking-[-0.01em]">
+                        {category.name}
+                      </span>
                       {category.nameNp && (
-                        <span lang="ne" className="text-muted ml-2 text-[1rem] font-normal">
+                        <span lang="ne" className="text-muted text-[1rem]">
                           {category.nameNp}
                         </span>
                       )}
                     </h2>
-                    <ul className="border-border-2 bg-surface divide-border-2 divide-y overflow-hidden rounded-card border">
+                    <ul className="divide-border divide-y">
                       {category.items.map((item) => (
-                        <li key={item.id} className="px-4 py-4">
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="min-w-0">
-                              <h3 className="text-[1rem] font-bold">{item.name}</h3>
-                              {item.promotion && (
-                                <p className="text-accent mt-1 text-xs">
-                                  {item.promotion.name} · {item.promotion.rateBp / 100}% off{' '}
-                                  <del className="text-muted-2">
-                                    {formatPaisa(item.promotion.regularUnitPricePaisa)}
-                                  </del>
-                                </p>
-                              )}
-                              {item.nameNp && (
-                                <p lang="ne" className="text-muted mt-0.5 text-sm">
-                                  {item.nameNp}
-                                </p>
-                              )}
-                            </div>
-                            <p className="shrink-0 font-mono text-sm font-bold tabular-nums">
+                        <li key={item.id} className={cn('py-4', !item.isAvailable && 'opacity-60')}>
+                          <div className="flex items-baseline gap-2">
+                            <h3 className="text-[1.0625rem] font-semibold">{item.name}</h3>
+                            <span
+                              aria-hidden
+                              className="border-border-4 min-w-6 flex-1 translate-y-[-3px] border-b border-dotted"
+                            />
+                            <p className="shrink-0 text-[1.0625rem] font-semibold">
                               {formatPaisa(item.pricePaisa)}
                             </p>
                           </div>
+                          {item.nameNp && (
+                            <p lang="ne" className="text-muted mt-0.5 text-[15px]">
+                              {item.nameNp}
+                            </p>
+                          )}
+                          {item.promotion && (
+                            <p className="text-serial mt-1.5 text-caption font-semibold">
+                              {item.promotion.name} · {item.promotion.rateBp / 100}% off{' '}
+                              <del className="text-muted-2 font-normal">
+                                {formatPaisa(item.promotion.regularUnitPricePaisa)}
+                              </del>
+                            </p>
+                          )}
                           {item.components.length > 0 && (
-                            <p className="text-muted mt-2 text-sm">
+                            <p className="text-muted mt-1.5 text-[14px]">
                               Set menu ·{' '}
                               {item.components
                                 .map((part) => `${part.quantity} × ${part.name}`)
@@ -203,7 +221,9 @@ export function GuestMenuScreen(): JSX.Element {
                             </p>
                           )}
                           {!item.isAvailable && (
-                            <p className="text-muted mt-2 text-xs font-bold">Unavailable today</p>
+                            <p className="text-text-2 mt-1.5 text-caption font-semibold">
+                              Unavailable today
+                            </p>
                           )}
                         </li>
                       ))}
@@ -212,10 +232,13 @@ export function GuestMenuScreen(): JSX.Element {
                 ))}
               </div>
             )}
-          </>
-        )}
-        <footer className="text-muted-2 mt-10 text-center text-xs">Menu by Nayaro RMS</footer>
-      </div>
+          </main>
+        </>
+      )}
+      <footer className="text-muted-2 flex items-center justify-center gap-2 pb-8 text-caption">
+        <RmsMark className="size-4" />
+        Menu by Nayaro RMS
+      </footer>
     </div>
   );
 }
@@ -235,8 +258,10 @@ function Category({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold',
-        active ? 'border-accent bg-accent text-white' : 'border-border-2 bg-surface',
+        'relative flex h-12 shrink-0 items-center px-3 text-[15px] font-semibold whitespace-nowrap',
+        active
+          ? 'text-text after:bg-accent after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-[2px]'
+          : 'text-muted hover:text-text',
       )}
     >
       {label}
@@ -249,7 +274,7 @@ function Refresh({ busy, onClick }: { busy: boolean; onClick: () => void }): JSX
       type="button"
       disabled={busy}
       onClick={onClick}
-      className="border-border-2 min-h-10 shrink-0 rounded-lg border px-3 text-xs font-bold disabled:opacity-50"
+      className="border-border-3 hover:bg-surface-2 min-h-10 shrink-0 rounded-control border px-3 text-caption font-semibold disabled:opacity-50"
     >
       {busy ? 'Refreshing…' : 'Refresh'}
     </button>
@@ -266,7 +291,7 @@ function Message({
 }): JSX.Element {
   return (
     <section className="py-12 text-center">
-      <h1 className="text-xl font-bold">{title}</h1>
+      <h1 className="font-display text-title font-bold">{title}</h1>
       <p className="text-muted mx-auto mt-2 mb-4 max-w-sm text-sm">{body}</p>
       {children}
     </section>

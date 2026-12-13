@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LowStockAlert } from '@/features/operations/LowStockAlert';
-import { TrialBadge } from '@/features/tenant/TrialBadge';
+import { SubscriptionIndicator } from '@/features/subscription/components/SubscriptionStatus';
 import { currentSection } from '@/app/navigation';
 
 function initialsOf(name: string): string {
@@ -26,32 +26,37 @@ const ROLE_LABELS = {
   KITCHEN: 'Kitchen',
 } as const;
 
-export function Header({ onOpenMenu }: { readonly onOpenMenu: () => void }): JSX.Element {
+export function Header({
+  onOpenMenu,
+  showMenuButton = false,
+}: {
+  readonly onOpenMenu: () => void;
+  /** Also offer the menu button on wide screens (compact rail on tablets). */
+  readonly showMenuButton?: boolean;
+}): JSX.Element {
   const { pathname } = useLocation();
   const section = currentSection(pathname);
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="border-border bg-[var(--ny-header-bg)] sticky top-0 z-20 flex h-topbar shrink-0 items-center gap-3 border-b px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="border-border sticky top-0 z-20 flex h-topbar shrink-0 items-center gap-2 border-b bg-(--ny-header-bg) px-3 backdrop-blur-sm sm:px-5 lg:px-6">
       <Button
         variant="ghost"
         iconOnly
         icon={Menu}
         aria-label="Open menu"
         onClick={onOpenMenu}
-        className="lg:hidden"
+        className={showMenuButton ? undefined : 'lg:hidden'}
       />
       {section !== null && (
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="bg-accent-soft text-accent-hover hidden size-8 place-items-center rounded-control sm:grid">
-            <section.icon size={17} aria-hidden />
-          </span>
-          <span className="truncate text-heading font-extrabold tracking-tight">{section.label}</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <section.icon size={17} aria-hidden className="text-muted-3 hidden shrink-0 sm:block" />
+          <span className="truncate text-[15px] font-semibold tracking-[-0.01em]">{section.label}</span>
         </div>
       )}
 
-      <div className="ml-auto flex items-center gap-2">
-        <TrialBadge />
+      <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+        <SubscriptionIndicator />
         <LowStockAlert />
         <ConnectionBadge />
         <Button
@@ -101,24 +106,24 @@ function UserMenu(): JSX.Element | null {
         onClick={() => {
           setOpen((value) => !value);
         }}
-        className="hover:bg-neutral-tint flex items-center gap-2.5 rounded-control py-1 pr-2 pl-1"
+        className="hover:bg-neutral-tint flex h-10 items-center gap-2 rounded-control pr-1.5 pl-1"
       >
-        <span className="bg-accent grid size-8 place-items-center rounded-control text-caption font-extrabold text-white">
+        <span className="bg-navy grid size-8 place-items-center rounded-control text-caption font-semibold text-white">
           {initialsOf(staff.name)}
         </span>
         <span className="hidden text-left leading-tight sm:block">
-          <span className="block text-caption font-bold">{staff.name}</span>
-          <span className="text-muted block text-[11px] font-semibold">{ROLE_LABELS[staff.role]}</span>
+          <span className="block text-caption font-semibold">{staff.name}</span>
+          <span className="text-muted block text-[11px] font-medium">{ROLE_LABELS[staff.role]}</span>
         </span>
         <ChevronDown size={15} className="text-muted hidden sm:block" aria-hidden />
       </button>
       {open && (
         <div
           role="menu"
-          className="border-border bg-surface shadow-overlay animate-fade absolute right-0 mt-2 w-64 rounded-card border p-1.5"
+          className="border-border bg-surface shadow-overlay animate-rise absolute right-0 mt-2 w-64 rounded-card border p-1.5"
         >
           <div className="px-3 py-2.5">
-            <p className="text-body font-bold">{staff.name}</p>
+            <p className="text-body font-semibold">{staff.name}</p>
             <p className="text-muted text-caption">
               {staff.username} · {ROLE_LABELS[staff.role]}
             </p>
@@ -133,7 +138,7 @@ function UserMenu(): JSX.Element | null {
               setBusy(true);
               void signOut().then(() => navigate('/login', { replace: true }));
             }}
-            className="text-danger hover:bg-danger/8 flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-body font-semibold"
+            className="text-danger hover:bg-danger/8 flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-body font-medium"
           >
             <LogOut size={16} aria-hidden />
             {busy ? 'Signing out…' : 'Sign out'}

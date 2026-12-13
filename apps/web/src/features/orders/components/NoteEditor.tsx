@@ -45,7 +45,7 @@ export function NoteEditor({ value, onSave, onCancel, busy }: NoteEditorProps): 
   };
 
   return (
-    <div className="border-border-2 bg-surface-3 mt-2 rounded-xl border p-3">
+    <div className="border-border-2 bg-surface-3 mt-2 rounded-card border p-3">
       <div className="mb-2.5 flex flex-wrap gap-1.5">
         {QUICK_NOTES.map((chip) => (
           <button
@@ -55,8 +55,8 @@ export function NoteEditor({ value, onSave, onCancel, busy }: NoteEditorProps): 
               append(chip);
             }}
             className={cn(
-              'border-border-2 bg-surface text-text-2 rounded-lg border px-2 py-1 text-[11.5px] font-semibold',
-              'hover:border-accent-hover hover:text-accent-hover transition-colors',
+              'border-border-2 bg-surface text-text-2 rounded-lg border px-2 py-1 text-[11.5px] font-medium',
+              'hover:border-accent-hover hover:text-accent-text transition-colors',
             )}
           >
             {chip}

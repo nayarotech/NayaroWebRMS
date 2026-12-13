@@ -320,7 +320,7 @@ function OperationalPanel({
         }}
       >
         <label className="block">
-          <span className="text-[13px] font-bold">Kitchen waiting alert</span>
+          <span className="text-[13px] font-semibold">Kitchen waiting alert</span>
           <span className="text-muted-2 mb-1.5 block text-[11.5px]">
             Highlight tickets nobody has started preparing after this many minutes (1–60). Applies
             to phones and desktop.
@@ -348,7 +348,7 @@ function OperationalPanel({
         </Button>
       </form>
       <label className="mb-3 block">
-        <span className="text-[13px] font-bold">Business day starts at</span>
+        <span className="text-[13px] font-semibold">Business day starts at</span>
         <span className="text-muted-2 mb-1.5 block text-[11.5px]">
           Sales after midnight but before this time count as the previous day, so a late night lands
           in the right day's takings.
@@ -393,7 +393,7 @@ function OperationalPanel({
         }}
       >
         <label className="block">
-          <span className="text-[13px] font-bold">Bill footer</span>
+          <span className="text-[13px] font-semibold">Bill footer</span>
           <span className="text-muted-2 mb-1.5 block text-[11.5px]">
             A line printed at the bottom of every bill.
           </span>
@@ -446,7 +446,7 @@ function Panel({
 
 function ReadOnlyNote({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <p className="border-border-2 bg-surface-3 text-muted-2 mb-3 rounded-lg border px-3 py-2 text-[11.5px] font-semibold">
+    <p className="border-border-2 bg-surface-3 text-muted-2 mb-3 rounded-lg border px-3 py-2 text-[11.5px] font-medium">
       {children}
     </p>
   );
@@ -468,7 +468,7 @@ function Toggle({
   return (
     <div className="border-border/70 flex items-start gap-3 border-b py-2.5 last:border-b-0">
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-bold">{label}</p>
+        <p className="text-[13px] font-semibold">{label}</p>
         <p className="text-muted-2 text-[11.5px] leading-snug">{hint}</p>
       </div>
       <button
@@ -522,7 +522,7 @@ function RateRow({
       }}
     >
       <label className="min-w-0 flex-1">
-        <span className="text-[13px] font-bold">{label}</span>
+        <span className="text-[13px] font-semibold">{label}</span>
         <div className="mt-1 flex gap-2">
           <input
             aria-label={label}
@@ -564,7 +564,7 @@ function TextRow({
 }): JSX.Element {
   return (
     <label className="block">
-      <span className="text-muted mb-1 block text-[11.5px] font-semibold">{label}</span>
+      <span className="text-muted mb-1 block text-[11.5px] font-medium">{label}</span>
       <input
         aria-label={label}
         value={value}

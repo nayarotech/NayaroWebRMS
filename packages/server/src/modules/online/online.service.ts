@@ -19,6 +19,7 @@ import type {
 import { ApiError } from '../../utils/apiError';
 import { activeOffers, offerPrice } from '../offers/offers.service';
 import { availability } from '../inventory/inventory.service';
+import { publicFeatureAvailable } from '../subscription/subscription.service';
 import { tenantBlock } from '../tenant/tenant.service';
 import { createOrderFromOnline } from '../orders/orders.service';
 import {
@@ -270,6 +271,9 @@ async function loadPublicRestaurant(prisma: NayaroPrismaClient | Tx, workspace: 
     },
   });
   if (!restaurant || tenantBlock(restaurant) !== null || !restaurant.onlineSettings?.enabled) throw UNAVAILABLE();
+  // Guests can order only while the restaurant's plan includes online ordering
+  // and its subscription is running; otherwise the page says it is unavailable.
+  if (!(await publicFeatureAvailable(prisma, restaurant.id, 'online.ordering'))) throw UNAVAILABLE();
   const settings = toSettingsDto(restaurant.onlineSettings);
   const timezone = restaurant.settings?.timezone ?? 'Asia/Kathmandu';
   const deliveryReady =

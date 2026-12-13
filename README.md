@@ -26,14 +26,21 @@ Open http://localhost:5180 and sign in.
 
 ### Demo accounts
 
-| Workspace           | Username  | Role    | Starts on    |
-| ------------------- | --------- | ------- | ------------ |
-| `himalayan-kitchen` | `owner`   | Owner   | Dashboard    |
-| `himalayan-kitchen` | `manager` | Manager | Dashboard    |
-| `himalayan-kitchen` | `cashier` | Cashier | Tables / POS |
-| `himalayan-kitchen` | `waiter`  | Waiter  | Tables       |
-| `himalayan-kitchen` | `kitchen` | Kitchen | Kitchen      |
-| `everest-cafe`      | `owner`   | Owner   | Dashboard    |
+| Workspace           | Username  | Role    | Starts on    | Subscription          |
+| ------------------- | --------- | ------- | ------------ | --------------------- |
+| `himalayan-kitchen` | `owner`   | Owner   | Dashboard    | Pro, yearly           |
+| `himalayan-kitchen` | `manager` | Manager | Dashboard    |                       |
+| `himalayan-kitchen` | `cashier` | Cashier | Tables / POS |                       |
+| `himalayan-kitchen` | `waiter`  | Waiter  | Tables       |                       |
+| `himalayan-kitchen` | `kitchen` | Kitchen | Kitchen      |                       |
+| `everest-cafe`      | `owner`   | Owner   | Dashboard    | Starter, yearly       |
+| `patan-thakali`     | `owner`   | Owner   | Dashboard    | Standard, yearly      |
+| `boudha-bakery`     | `owner`   | Owner   | Dashboard    | 14-day full-access trial |
+
+The seed assigns these plans through the same operator action the console uses.
+It skips everything when `himalayan-kitchen` already exists, so an older database
+keeps its restaurants as they were (existing restaurants were migrated without
+losing any feature; see below).
 
 All demo accounts use the password `Demo@2026`, or `DEMO_PASSWORD` if it was set
 when seeding. Himalayan Kitchen has no floor areas or tables (add them yourself),
@@ -74,6 +81,85 @@ the existing restaurant remains available with its existing credentials.
 6. Sign in to `everest-cafe`: none of Himalayan Kitchen's data is visible.
 
 New restaurants can register themselves at `/register` (14-day trial).
+
+## Subscriptions and the free trial
+
+Plans are **Starter**, **Standard** and **Pro**; each includes everything in the
+plan below it. Prices, limits, which plan first includes each feature, trial
+length and the bank details shown to owners are data, edited in the Nayaro
+console under **Plans and prices** (`/admin/plans`). Seeded prices are labelled
+provisional.
+
+- **Enforcement is on the server.** Every API route is mapped to a feature
+  (`packages/server/src/modules/subscription/routeFeatures.ts`); the entitlement
+  middleware answers `FEATURE_NOT_IN_PLAN`, `PLAN_LIMIT_REACHED` or
+  `SUBSCRIPTION_EXPIRED`. The web app hides what the plan leaves out, but hiding
+  is a convenience, not the control.
+- **Trial.** Every new restaurant gets 14 days with every feature, no card.
+  Dates are stored in UTC and shown in the restaurant's time zone. A second trial
+  for the same PAN, phone or email is refused. Operators can extend or reinstate
+  a trial from the restaurant's page in the console, with a reason.
+- **Reminders** appear to the owner inside the app on days 1, 7, 11, 13 and 14.
+  No email or SMS is sent for them.
+- **When a trial or paid period ends** nothing is deleted, nothing is charged and
+  the restaurant is not moved to a lower plan. It becomes read-only: data can be
+  viewed and exported, and bills already open can still be paid and closed, but
+  new orders wait until the owner chooses a plan. Choosing a plan during the
+  trial does not cut the trial short; the paid period starts when it ends.
+- **Payments to Nayaro** are bank transfers reported by the owner and confirmed
+  by an operator under **Subscriptions** (`/admin/subscriptions`). There is no
+  card or wallet gateway and no automatic charge. Subscription payments are kept
+  apart from the restaurant's own customer payments.
+- **Existing restaurants** were migrated as grandfathered Pro, keeping every
+  feature they had; nobody was moved down.
+
+Verification: `npm run test:all` includes `verify-subscriptions` (lifecycle,
+entitlements, limits, read-only allowlist, idempotency, migration).
+
+## Nepal compliance notes
+
+- **IRD software approval: not obtained.** Nayaro RMS is not IRD-approved
+  billing software and does not connect to CBMS. The app and website say so, and
+  the IRD e-invoicing and CBMS features stay off. The console's IRD status can be
+  set to Approved only after confirming that the written approval is on file.
+  Confirm current taxpayer eligibility and compulsory e-billing/CBMS directives
+  directly with IRD and a Nepali adviser before production use. Subscription
+  selection is not a legal eligibility decision. The ordinary invoice and print
+  templates are accounting foundations, not evidence of approval.
+- **Service charge and VAT.** When both are switched on, VAT is calculated on the
+  price after discount plus service charge
+  (`packages/server/src/modules/billing/billing.calc.ts`). That is the implemented
+  calculation, not a compliance conclusion. No official ruling confirming its
+  applicability was established in this review. The reported January 2023 Supreme
+  Court decision against compulsory service charges and the 2022 menu-price
+  ruling require professional confirmation of current application, inclusive menu
+  pricing, VAT registration, VAT base and any permitted voluntary charge. Service
+  charge is off unless configured. Historical invoices are never recalculated.
+
+### Official Nepal subscription catalogue
+
+| Plan | Monthly (NPR) | Yearly (NPR) |
+| --- | ---: | ---: |
+| Starter | Rs 999 | Rs 9,999 |
+| Standard | Rs 1,499 | Rs 14,999 |
+| Pro | Rs 1,999 | Rs 19,999 |
+
+These are database catalogue defaults, editable in **Nayaro console → Plans and
+prices**. Public pages, owner plan selection, payment instructions and purchase
+validation read that catalogue; prices are not independently hardcoded in UI
+components. Yearly savings are calculated against twelve current monthly payments
+(currently about two months). Standard is recommended on public pricing pages.
+
+The dated pricing migration appends the official prices and closes earlier list
+prices. Historical payments, paid periods and explicit restaurant price locks are
+preserved. A same-day console change takes effect when saved; future dates remain
+scheduled. Backdating list prices is refused. Nothing charges a restaurant automatically.
+
+Renewals add a full interval after existing coverage. Immediate upgrades retain all
+previously purchased days and add the purchased interval; no prorated fee is
+silently calculated. Paid downgrades start at the existing paid boundary. A prepaid
+scheduled change must be reconciled by an operator before selecting another plan,
+so it cannot silently discard paid time. Early trial purchases retain the trial.
 
 ## Commands
 

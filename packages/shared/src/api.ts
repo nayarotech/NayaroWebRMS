@@ -362,7 +362,13 @@ export interface OrderTicketDto {
   readonly kotNumber: number;
   readonly status: KotStatus;
   readonly createdAt: string;
-  readonly items: readonly { readonly name: string; readonly quantity: number }[];
+  /** What the ticket told the kitchen: names and notes as they were when sent. */
+  readonly items: readonly {
+    readonly name: string;
+    readonly nameNp: string | null;
+    readonly quantity: number;
+    readonly note: string | null;
+  }[];
   readonly voidedAt: string | null;
   readonly voidReason: string | null;
   readonly voidedBy: { readonly id: string; readonly name: string } | null;

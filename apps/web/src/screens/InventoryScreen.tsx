@@ -201,11 +201,11 @@ export function InventoryScreen(): JSX.Element {
                     sortValue: (row) => row.name,
                     cell: (row) => (
                       <div className="flex items-center gap-3">
-                        <span className="bg-accent-soft text-accent-hover grid size-9 shrink-0 place-items-center rounded-control font-extrabold">
+                        <span className="bg-accent-soft text-accent-text grid size-9 shrink-0 place-items-center rounded-control font-bold">
                           {row.name.charAt(0)}
                         </span>
                         <div>
-                          <p className="font-bold">{row.name}</p>
+                          <p className="font-semibold">{row.name}</p>
                           <p className="text-muted text-caption">Measured in {row.unit}</p>
                         </div>
                       </div>
@@ -215,7 +215,7 @@ export function InventoryScreen(): JSX.Element {
                     key: 'onHand',
                     header: 'On hand',
                     align: 'right',
-                    className: 'font-mono font-semibold tabular-nums whitespace-nowrap',
+                    className: 'font-mono font-medium whitespace-nowrap',
                     sortValue: (row) => row.onHandMilli,
                     cell: (row) => `${units(row.onHandMilli)} ${row.unit}`,
                   },
@@ -359,7 +359,7 @@ function AddIngredientDrawer({
           {({ id }) => <Input id={id} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />}
         </Field>
         <div>
-          <p className="text-text-3 mb-1.5 text-caption font-bold">Unit</p>
+          <p className="text-text-3 mb-1.5 text-caption font-semibold">Unit</p>
           <Segmented
             label="Unit"
             value={unit}
@@ -409,13 +409,13 @@ function StockEditor({ ingredient }: { ingredient: IngredientDto }): JSX.Element
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-surface-3 border-border rounded-card border p-3">
           <p className="text-muted text-caption">On hand</p>
-          <p className="font-mono text-heading font-semibold">
+          <p className="font-mono text-heading font-medium">
             {units(ingredient.onHandMilli)} {ingredient.unit}
           </p>
         </div>
         <div className="bg-surface-3 border-border rounded-card border p-3">
           <p className="text-muted text-caption">Reorder level</p>
-          <p className="font-mono text-heading font-semibold">
+          <p className="font-mono text-heading font-medium">
             {units(ingredient.lowStockMilli)} {ingredient.unit}
           </p>
         </div>
@@ -442,7 +442,7 @@ function StockEditor({ ingredient }: { ingredient: IngredientDto }): JSX.Element
         }}
       >
         <div>
-          <p className="text-text-3 mb-1.5 text-caption font-bold">Record</p>
+          <p className="text-text-3 mb-1.5 text-caption font-semibold">Record</p>
           <Segmented
             label="Stock action"
             value={kind}
@@ -508,7 +508,7 @@ function StockEditor({ ingredient }: { ingredient: IngredientDto }): JSX.Element
                   )}
                 </Field>
                 {method === 'CASH' && (
-                  <label className="flex h-10 items-center gap-2 text-body font-semibold">
+                  <label className="flex h-10 items-center gap-2 text-body font-medium">
                     <input
                       type="checkbox"
                       className="accent-[var(--ny-accent)] size-4"
@@ -541,7 +541,7 @@ function StockEditor({ ingredient }: { ingredient: IngredientDto }): JSX.Element
       </form>
 
       <div className="border-border space-y-3 border-t pt-5">
-        <h3 className="text-heading font-extrabold">Settings</h3>
+        <h3 className="text-heading font-bold">Settings</h3>
         <p className="text-muted text-caption">Uses the reason entered above.</p>
         <div className="flex flex-wrap items-end gap-3">
           <Field label={`Reorder level (${ingredient.unit})`} className="w-48">
@@ -618,7 +618,7 @@ function RecipesView({ inventory }: { inventory: InventoryResponse }): JSX.Eleme
                 )}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{row.name}</span>
+                  <span className="block truncate font-semibold">{row.name}</span>
                   <span className="text-muted text-caption">{row.category}</span>
                 </span>
                 {counts.has(row.id) ? (
@@ -694,7 +694,7 @@ function RecipeEditor({ dish, inventory }: { dish: AvailabilityItemDto; inventor
               )}
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-bold">{row.name}</span>
+                <span className="block truncate font-semibold">{row.name}</span>
                 {!row.isActive && <span className="text-muted text-caption">Inactive</span>}
               </span>
               <span className="relative">
@@ -802,14 +802,14 @@ function HistoryView({
                       <span title={formatDateTime(row.createdAt)}>{formatRelative(row.createdAt)}</span>
                       <p className="text-muted text-caption">{row.staff.name}</p>
                     </td>
-                    <td className="font-bold">{row.ingredient.name}</td>
+                    <td className="font-semibold">{row.ingredient.name}</td>
                     <td>
                       <Badge tone={meta.tone}>{meta.label}</Badge>
                       <p className="text-muted mt-1 max-w-xs text-caption">{row.reason}</p>
                     </td>
                     <td
                       className={cn(
-                        'text-right font-mono font-semibold whitespace-nowrap',
+                        'text-right font-mono font-medium whitespace-nowrap',
                         row.deltaMilli > 0 ? 'text-ok-fg' : row.deltaMilli < 0 ? 'text-danger-fg' : '',
                       )}
                     >
@@ -857,7 +857,7 @@ function FeedItem({ title, children, when, tone }: { title: string; children: Re
       <span aria-hidden className="bg-border absolute top-2 bottom-0 left-[5px] w-px" />
       <span aria-hidden className={cn('ring-surface absolute top-1.5 left-0 size-[11px] rounded-full ring-4', dot)} />
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <p className="font-bold">{title}</p>
+        <p className="font-semibold">{title}</p>
         <span className="text-muted text-caption" title={formatDateTime(when)}>
           {formatRelative(when)}
         </span>

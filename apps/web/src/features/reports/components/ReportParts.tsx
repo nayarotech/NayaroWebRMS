@@ -29,7 +29,7 @@ const TONE_TEXT: Record<MoneyTone, string> = {
   danger: 'text-danger-fg',
 };
 
-/** A labelled amount on a statement: "Discounts ............ −₨ 120.00". */
+/** A labelled amount on a statement: "Discounts ............ −Rs 120.00". */
 export function MoneyRow({
   label,
   hint,
@@ -49,7 +49,7 @@ export function MoneyRow({
     <div
       className={cn(
         'flex items-baseline gap-3 py-1.5 text-body',
-        strong && 'border-border mt-1 border-t pt-2.5 font-bold',
+        strong && 'border-border mt-1 border-t pt-2.5 font-semibold',
         muted && 'text-muted-3',
       )}
     >
@@ -60,7 +60,7 @@ export function MoneyRow({
         )}
       </span>
       <span className={cn('tabular-nums', tone !== undefined && TONE_TEXT[tone])}>
-        {/* `-0` (a zero discount negated) would print as "₨ -0.00". */}
+        {/* `-0` (a zero discount negated) would print as "Rs -0.00". */}
         {formatPaisa(value === 0 ? 0 : value)}
       </span>
     </div>
@@ -110,16 +110,16 @@ export function SplitBar({
         {segments.map((segment) => (
           <li key={segment.key} className="flex items-center gap-2.5 text-body">
             <span aria-hidden className={cn('size-2.5 shrink-0 rounded-[3px]', segment.swatch)} />
-            <span className="min-w-0 flex-1 truncate font-semibold">
+            <span className="min-w-0 flex-1 truncate font-medium">
               {segment.label}
               {segment.note !== undefined && (
                 <span className="text-muted-2 ml-1.5 text-caption font-medium">{segment.note}</span>
               )}
             </span>
-            <span className="text-muted-2 w-11 text-right text-caption tabular-nums">
+            <span className="text-muted-2 w-11 text-right text-caption">
               {Math.round(share(segment.value))}%
             </span>
-            <span className="w-28 text-right tabular-nums">{formatValue(segment.value)}</span>
+            <span className="w-28 text-right">{formatValue(segment.value)}</span>
           </li>
         ))}
       </ul>
@@ -127,10 +127,10 @@ export function SplitBar({
   );
 }
 
-/** Small uppercase label that opens a sub-section inside a card. */
+/** Small label that opens a sub-section inside a card. */
 export function SubHeading({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
-    <h3 className="text-muted-2 mb-2 text-overline font-bold tracking-wider uppercase">
+    <h3 className="text-muted-2 mb-2 text-caption font-semibold">
       {children}
     </h3>
   );

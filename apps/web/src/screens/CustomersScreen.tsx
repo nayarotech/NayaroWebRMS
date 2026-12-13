@@ -19,7 +19,7 @@ import { ApiRequestError } from '@/services/apiClient';
 import { Page, PageHeader } from '@/components/layout/Page';
 
 const panel = 'border-border bg-surface shadow-card rounded-card border p-5';
-const selectStyle = 'bg-field border-border-3 mb-4 w-full rounded-xl border px-3 py-3 text-sm';
+const selectStyle = 'bg-field border-border-3 mb-4 w-full rounded-control border px-3 py-3 text-sm';
 const date = (at: string): string => new Date(at).toLocaleString();
 
 export function CustomersScreen(): JSX.Element {
@@ -102,9 +102,9 @@ export function CustomersScreen(): JSX.Element {
                 <Link
                   to={`/customers/${row.id}`}
                   aria-current={customerId === row.id ? 'page' : undefined}
-                  className={`block rounded-xl border p-3 ${customerId === row.id ? 'border-accent bg-accent/8' : 'border-border-2'}`}
+                  className={`block rounded-card border p-3 ${customerId === row.id ? 'border-accent bg-accent/8' : 'border-border-2'}`}
                 >
-                  <div className="flex justify-between gap-2 text-sm font-bold">
+                  <div className="flex justify-between gap-2 text-sm font-semibold">
                     <span>{row.name}</span>
                     <span className="font-mono">{formatPaisa(row.balancePaisa)}</span>
                   </div>
@@ -140,7 +140,7 @@ export function CustomersScreen(): JSX.Element {
             <>
               <div className="mb-5 flex flex-wrap justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-extrabold">
+                  <h2 className="text-xl font-bold">
                     {customer.name}
                     {!customer.isActive && ' · Inactive'}
                   </h2>
@@ -171,9 +171,9 @@ export function CustomersScreen(): JSX.Element {
                   ['Repaid', customer.repaidPaisa],
                   ['Outstanding', customer.balancePaisa],
                 ].map(([label, value]) => (
-                  <div key={label} className="bg-field rounded-xl p-3">
+                  <div key={label} className="bg-field rounded-control p-3">
                     <dt className="text-muted text-xs">{label}</dt>
-                    <dd className="mt-1 font-mono text-sm font-bold">
+                    <dd className="mt-1 font-mono text-sm font-semibold">
                       {formatPaisa(value as number)}
                     </dd>
                   </div>
@@ -214,7 +214,7 @@ export function CustomersScreen(): JSX.Element {
                             <div className="text-muted mt-1">{entry.staff.name}</div>
                           </td>
                           <td className="p-2">
-                            <span className="font-semibold">
+                            <span className="font-medium">
                               {entry.kind.replaceAll('_', ' ')} · {entry.method}
                             </span>
                             <div className="text-muted mt-1">
@@ -259,7 +259,7 @@ export function CustomersScreen(): JSX.Element {
         </section>
       </div>
       <section className={`${panel} mt-5`}>
-        <h2 className="mb-2 text-[1rem] font-bold">Unassigned older credit</h2>
+        <h2 className="mb-2 text-[1rem] font-semibold">Unassigned older credit</h2>
         <p className="text-muted mb-3 text-sm">
           These entries are outside customer balances until linked.{' '}
           {manage
@@ -284,7 +284,7 @@ export function CustomersScreen(): JSX.Element {
               key={payment.id}
               className="border-border-2 flex flex-wrap items-center gap-3 border-t pt-2 text-sm"
             >
-              <span className="font-semibold">{payment.name || 'Unnamed credit'}</span>
+              <span className="font-medium">{payment.name || 'Unnamed credit'}</span>
               <Link className="text-muted underline" to={`/billing/${payment.orderId}`}>
                 Invoice #{payment.invoiceNumber} · {payment.fiscalYearLabel}
               </Link>

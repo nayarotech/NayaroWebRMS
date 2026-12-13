@@ -43,7 +43,7 @@ export function PayrollDetail({
       className="border-border bg-surface shadow-card space-y-5 rounded-card border p-5"
     >
       <header>
-        <h2 className="text-title font-extrabold">
+        <h2 className="text-title font-bold">
           {record.staffName} · {record.month}
         </h2>
         <p className="text-muted mt-1 text-body">
@@ -62,8 +62,8 @@ export function PayrollDetail({
             ] as const
           ).map(([label, value, tone]) => (
             <div key={label} className="bg-accent-soft rounded-card px-4 py-3">
-              <p className="text-muted text-caption font-semibold">{label}</p>
-              <p className={`mt-0.5 font-mono text-heading font-semibold ${tone}`}>{formatPaisa(value)}</p>
+              <p className="text-muted text-caption font-medium">{label}</p>
+              <p className={`mt-0.5 font-mono text-heading font-medium ${tone}`}>{formatPaisa(value)}</p>
             </div>
           ))}
         </div>
@@ -84,19 +84,19 @@ export function PayrollDetail({
         >
           <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-3">
             <Money
-              label="Base salary (₨)"
+              label="Base salary (Rs)"
               aria="Payroll base salary"
               value={base}
               change={setBase}
             />
             <Money
-              label="Allowances / overtime (₨)"
+              label="Allowances / overtime (Rs)"
               aria="Payroll allowances"
               value={allowances}
               change={setAllowances}
             />
             <Money
-              label="Deductions (₨)"
+              label="Deductions (Rs)"
               aria="Payroll deductions"
               value={deductions}
               change={setDeductions}
@@ -132,7 +132,7 @@ export function PayrollDetail({
           </fieldset>
         </form>
       ) : (
-        <dl className="grid gap-3 text-body sm:grid-cols-3 [&>div]:border-border [&>div]:bg-surface-3 [&>div]:rounded-card [&>div]:border [&>div]:p-3 [&_dd]:mt-0.5 [&_dd]:font-mono [&_dd]:font-semibold [&_dt]:text-caption">
+        <dl className="grid gap-3 text-body sm:grid-cols-3 [&>div]:border-border [&>div]:bg-surface-3 [&>div]:rounded-card [&>div]:border [&>div]:p-3 [&_dd]:mt-0.5 [&_dd]:font-mono [&_dd]:font-medium [&_dt]:text-caption">
           <div>
             <dt className="text-muted">Base salary</dt>
             <dd>{formatPaisa(record.baseSalaryPaisa)}</dd>
@@ -243,14 +243,14 @@ export function PayrollDetail({
         </Button>
       </div>
       <section>
-        <h3 className="mb-2 font-bold">Payment history</h3>
+        <h3 className="mb-2 font-semibold">Payment history</h3>
         {record.payments.length === 0 ? (
           <p className="text-muted text-body">No payments recorded.</p>
         ) : (
           <ul className="space-y-2">
             {record.payments.map((payment) => (
               <li key={payment.id} className="border-border rounded-card border p-3 text-body">
-                <p className="font-semibold">
+                <p className="font-medium">
                   {payment.kind === 'ADVANCE' ? 'Advance' : 'Salary'} ·{' '}
                   {formatPaisa(payment.amountPaisa)} · {payment.method} · {payment.businessDate}
                 </p>
@@ -264,7 +264,7 @@ export function PayrollDetail({
         )}
       </section>
       <details className="text-body">
-        <summary className="cursor-pointer font-bold">Payroll change history</summary>
+        <summary className="cursor-pointer font-semibold">Payroll change history</summary>
         <ul className="mt-3 space-y-3">
           {record.audits.map((audit) => {
             const after = JSON.parse(audit.afterJson) as {
@@ -274,7 +274,7 @@ export function PayrollDetail({
             };
             return (
               <li key={audit.id} className="border-border rounded-card border p-3">
-                <p className="font-semibold">
+                <p className="font-medium">
                   {audit.kind.toLowerCase()} · {new Date(audit.at).toLocaleString()} · {audit.actor}
                 </p>
                 <p className="mt-1">{audit.note}</p>
@@ -360,7 +360,7 @@ function PaymentForm({
           });
       }}
     >
-      <h3 className="mb-2 font-bold">
+      <h3 className="mb-2 font-semibold">
         {record.status === 'DRAFT' ? 'Record an advance' : 'Record a salary payment'}
       </h3>
       <p className="text-muted mb-3 text-caption">
@@ -369,7 +369,7 @@ function PaymentForm({
       </p>
       <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
         <label className="text-body">
-          Amount (₨)
+          Amount (Rs)
           <input
             aria-label="Payroll payment amount"
             className={`${fieldClass} mt-1 block w-full`}

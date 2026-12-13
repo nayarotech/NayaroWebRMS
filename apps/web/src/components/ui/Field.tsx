@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 export const controlClass = cn(
   'bg-field text-text border-border-3 w-full rounded-control border px-3 text-body outline-none',
   'transition-colors placeholder:text-placeholder',
-  'focus:border-accent-hover focus:ring-3 focus:ring-accent-hover/20',
+  'hover:border-border-4 focus:border-accent focus:ring-3 focus:ring-accent/18',
   'disabled:bg-surface-3 disabled:text-muted disabled:cursor-not-allowed',
   'aria-[invalid=true]:border-danger',
 );
@@ -32,7 +32,7 @@ export function Field({ label, hint, error, className, children }: FieldProps): 
   const describedBy = error !== undefined || hint !== undefined ? `${id}-desc` : undefined;
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-text-3 text-caption font-bold">
+      <label htmlFor={id} className="text-text-2 text-caption font-semibold">
         {label}
       </label>
       {children({ id, describedBy, invalid: error !== undefined })}

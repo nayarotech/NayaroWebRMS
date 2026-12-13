@@ -1,7 +1,9 @@
 import { useEffect, useState, type JSX, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
-import type { AuthenticatedStaff } from '@nayaro/shared';
-import { Lock } from 'lucide-react';
+import { featureDefinition, type AuthenticatedStaff, type FeatureKey } from '@nayaro/shared';
+import { Lock, Sparkles } from 'lucide-react';
+import { Link } from 'react-router';
+import { useHasFeature } from '@/features/subscription/hooks/useSubscription';
 import { useAuthStore } from '@/stores/authStore';
 import { ApiRequestError } from '@/services/apiClient';
 import { fetchCurrentSession } from '@/features/auth/api/auth.api';
@@ -20,10 +22,10 @@ function Splash({ message, action }: { message: string; action?: ReactNode }): J
   return (
     <div className="bg-base grid h-dvh place-items-center px-6">
       <div className="text-center">
-        <div className="bg-accent mx-auto grid size-12 place-items-center rounded-card text-xl font-extrabold text-white">
+        <div className="bg-accent mx-auto grid size-12 place-items-center rounded-card text-xl font-bold text-white">
           N
         </div>
-        <p className="text-muted mt-4 text-body font-semibold">{message}</p>
+        <p className="text-muted mt-4 text-body font-medium">{message}</p>
         {action !== undefined && <div className="mt-4">{action}</div>}
       </div>
     </div>
@@ -139,6 +141,48 @@ export function RoleRoute({
     );
   }
   return <>{children}</>;
+}
+
+/**
+ * Shown in place of a screen the restaurant's plan does not include. Owners
+ * are told which plan has it; everyone else is told whom to ask. The server
+ * refuses the screen's requests either way.
+ */
+export function FeatureRoute({
+  feature,
+  children,
+}: {
+  feature: FeatureKey;
+  children: ReactNode;
+}): JSX.Element {
+  const allowed = useHasFeature(feature, true);
+  const staff = useAuthStore((state) => state.staff);
+  if (allowed) return <>{children}</>;
+  const definition = featureDefinition(feature);
+  const isOwner = staff?.role === 'OWNER';
+  return (
+    <Page>
+      <EmptyState
+        icon={Sparkles}
+        title={`${definition.label} is not in your plan`}
+        description={
+          isOwner
+            ? `${definition.description} Compare plans to see which one includes it.`
+            : `${definition.description} Ask the restaurant owner if you need it.`
+        }
+        action={
+          isOwner ? (
+            <Link
+              to="/subscription"
+              className="bg-accent hover:bg-accent-hover inline-flex h-10 items-center rounded-control px-4 text-body font-semibold text-white"
+            >
+              Compare plans
+            </Link>
+          ) : undefined
+        }
+      />
+    </Page>
+  );
 }
 
 /** `/` sends each role to the screen it starts its shift on. */

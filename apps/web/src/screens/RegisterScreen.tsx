@@ -145,7 +145,7 @@ export function RegisterScreen(): JSX.Element {
 
   return (
     <AuthLayout>
-      <h1 className="text-display font-extrabold tracking-tight">Register your restaurant</h1>
+      <h1 className="text-display font-bold tracking-tight">Register your restaurant</h1>
       <p className="text-muted mt-1 mb-7 text-body">
         Create your workspace and owner account. Your 14-day trial starts today.
       </p>
@@ -157,7 +157,7 @@ export function RegisterScreen(): JSX.Element {
         }}
       >
         <fieldset className="mb-2">
-          <legend className="text-overline text-muted mb-3 font-bold tracking-wider uppercase">
+          <legend className="text-caption text-muted mb-3 font-semibold">
             Restaurant
           </legend>
           <TextField
@@ -209,7 +209,7 @@ export function RegisterScreen(): JSX.Element {
         </fieldset>
 
         <fieldset className="mb-2">
-          <legend className="text-overline text-muted mb-3 font-bold tracking-wider uppercase">
+          <legend className="text-caption text-muted mb-3 font-semibold">
             Owner account
           </legend>
           <TextField
@@ -278,7 +278,7 @@ export function RegisterScreen(): JSX.Element {
 
       <p className="text-muted mt-8 text-center text-body">
         Already registered?{' '}
-        <Link to="/login" className="text-accent-hover font-bold hover:underline">
+        <Link to="/login" className="text-accent-text font-semibold hover:underline">
           Sign in
         </Link>
       </p>

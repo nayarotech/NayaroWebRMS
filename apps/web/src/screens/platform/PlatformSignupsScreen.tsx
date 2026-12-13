@@ -15,7 +15,7 @@ const COLUMNS: readonly Column<PlatformPendingSignup>[] = [
     header: 'Restaurant',
     cell: (row) => (
       <div className="min-w-0">
-        <p className="truncate font-bold">{row.restaurantName}</p>
+        <p className="truncate font-semibold">{row.restaurantName}</p>
         <p className="text-muted-2 truncate font-mono text-caption">{row.workspace}</p>
       </div>
     ),
@@ -29,7 +29,7 @@ const COLUMNS: readonly Column<PlatformPendingSignup>[] = [
         <p className="truncate">{row.ownerName}</p>
         <a
           href={`mailto:${row.email}`}
-          className="text-accent-hover truncate text-caption hover:underline"
+          className="text-accent-text truncate text-caption hover:underline"
         >
           {row.email}
         </a>
@@ -60,7 +60,7 @@ const COLUMNS: readonly Column<PlatformPendingSignup>[] = [
   {
     key: 'attempts',
     header: 'Wrong tries',
-    cell: (row) => <span className="font-mono tabular-nums">{row.attempts}</span>,
+    cell: (row) => <span className="font-mono">{row.attempts}</span>,
     sortValue: (row) => row.attempts,
     align: 'right',
     hideBelow: 'md',

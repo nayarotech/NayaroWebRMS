@@ -45,7 +45,7 @@ export function OrdersView(): JSX.Element {
           title="Tables in service"
           description="Select a table to open its order or bill."
           actions={
-            <Link to="/tables" className="text-accent-hover text-caption font-bold hover:underline">
+            <Link to="/tables" className="text-accent-text text-caption font-semibold hover:underline">
               Floor plan
             </Link>
           }
@@ -65,7 +65,7 @@ export function OrdersView(): JSX.Element {
                 className="border-border hover:border-border-4 rounded-card border p-3.5 transition-colors"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-heading font-extrabold">{table.name}</span>
+                  <span className="text-heading font-bold">{table.name}</span>
                   <Badge tone={STATUS_TONE[table.status]} dot>
                     {TABLE_STATUS_PRESENTATION[table.status].label}
                   </Badge>
@@ -91,9 +91,9 @@ export function OrdersView(): JSX.Element {
               {takeaways.data?.orders.map((order) => (
                 <li key={order.id}>
                   <Link to={`/orders/${order.id}`} className="hover:bg-surface-2 flex items-center gap-3 px-5 py-3">
-                    <span className="font-bold">Order #{order.orderNumber}</span>
+                    <span className="font-semibold">Order #{order.orderNumber}</span>
                     <span className="text-muted text-caption">{order.items.length} items</span>
-                    <span className="ml-auto font-mono text-caption font-semibold">{formatPaisa(order.subtotalPaisa)}</span>
+                    <span className="ml-auto font-mono text-caption font-medium">{formatPaisa(order.subtotalPaisa)}</span>
                   </Link>
                 </li>
               ))}
@@ -105,7 +105,7 @@ export function OrdersView(): JSX.Element {
           <CardHeader
             title="Kitchen line"
             actions={
-              <Link to="/kitchen" className="text-accent-hover text-caption font-bold hover:underline">
+              <Link to="/kitchen" className="text-accent-text text-caption font-semibold hover:underline">
                 Open board
               </Link>
             }
@@ -118,7 +118,7 @@ export function OrdersView(): JSX.Element {
             <ul className="divide-border divide-y">
               {kitchen.data?.tickets.slice(0, 8).map((ticket) => (
                 <li key={ticket.id} className="flex items-center gap-3 px-5 py-3">
-                  <span className="font-bold">KOT {ticket.kotNumber}</span>
+                  <span className="font-semibold">KOT {ticket.kotNumber}</span>
                   <span className="text-muted min-w-0 flex-1 truncate text-caption">
                     {ticket.tableName ?? 'Takeaway'} · {Math.max(0, Math.round((now - Date.parse(ticket.createdAt)) / 60_000))} min
                   </span>

@@ -60,6 +60,16 @@ export function useBillingRealtime(orderId: string): void {
   }, [queryClient, orderId]);
 }
 
+export interface PayInput {
+  method: PaymentMethod;
+  amountPaisa: number;
+  items?: readonly PaymentItemSelection[];
+  tenderedPaisa?: number;
+  reference?: string;
+  customerId?: string;
+  creditAccountName?: string;
+}
+
 export interface BillingActions {
   setDiscount: (type: DiscountType, value: number) => Promise<void>;
   issue: (input: {
@@ -78,8 +88,13 @@ export interface BillingActions {
     customerId?: string;
     creditAccountName?: string;
   }) => Promise<InvoiceDto | null>;
+  /**
+   * Records money against a named invoice and order version. Used right after
+   * issuing, when the screen has not re-rendered with the new invoice yet.
+   */
+  payInvoice: (invoice: Pick<InvoiceDto, 'id' | 'orderVersion'>, input: PayInput) => Promise<InvoiceDto | null>;
   /** Closes a bill that is genuinely for nothing. No payment row is written. */
-  settleZero: () => Promise<InvoiceDto | null>;
+  settleZero: (invoice?: Pick<InvoiceDto, 'id' | 'orderVersion'>) => Promise<InvoiceDto | null>;
   readonly isSaving: boolean;
   readonly notice: string | null;
   dismissNotice: () => void;
@@ -192,20 +207,39 @@ export function useBillingActions(
     [invoiceId, payVersion, run],
   );
 
-  const settleZero = useCallback(async (): Promise<InvoiceDto | null> => {
-    if (invoiceId === null || payVersion === null) return null;
-    const result = await run(() =>
-      apiClient.post<{ invoice: InvoiceDto }>(`/invoices/${invoiceId}/settle`, {
-        expectedOrderVersion: payVersion,
-      }),
-    );
-    return result?.invoice ?? null;
-  }, [invoiceId, payVersion, run]);
+  const payInvoice = useCallback(
+    async (target: Pick<InvoiceDto, 'id' | 'orderVersion'>, input: PayInput): Promise<InvoiceDto | null> => {
+      const result = await run(() =>
+        apiClient.postWithReceipt<{ invoice: InvoiceDto }>(`/invoices/${target.id}/payments`, {
+          expectedOrderVersion: target.orderVersion,
+          ...input,
+        }),
+      );
+      return result?.invoice ?? null;
+    },
+    [run],
+  );
+
+  const settleZero = useCallback(
+    async (target?: Pick<InvoiceDto, 'id' | 'orderVersion'>): Promise<InvoiceDto | null> => {
+      const id = target?.id ?? invoiceId;
+      const version = target?.orderVersion ?? payVersion;
+      if (id === null || version === null) return null;
+      const result = await run(() =>
+        apiClient.post<{ invoice: InvoiceDto }>(`/invoices/${id}/settle`, {
+          expectedOrderVersion: version,
+        }),
+      );
+      return result?.invoice ?? null;
+    },
+    [invoiceId, payVersion, run],
+  );
 
   return {
     setDiscount,
     issue,
     pay,
+    payInvoice,
     settleZero,
     isSaving,
     notice,

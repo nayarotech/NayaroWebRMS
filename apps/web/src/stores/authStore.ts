@@ -74,7 +74,6 @@ export function lastWorkspace(): string {
 
 const SESSION_ENDED_NOTICES: Readonly<Record<string, string>> = {
   TENANT_SUSPENDED: 'This restaurant’s account is not active. Contact Nayaro Technology for help.',
-  SUBSCRIPTION_EXPIRED: 'This restaurant’s subscription has ended. Contact Nayaro Technology to renew.',
 };
 
 /**

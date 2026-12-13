@@ -11,7 +11,7 @@
  * reads correctly to the person holding the till, and 100,000 does not.
  */
 export function formatPaisa(paisa: number): string {
-  return `₨ ${(paisa / 100).toLocaleString('en-IN', {
+  return `Rs\u00a0${(paisa / 100).toLocaleString('en-IN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -29,15 +29,15 @@ export function parseRupees(input: string): number | null {
   return Math.round(value * 100);
 }
 
-/** Short axis label: "₨ 12.5k", "₨ 1.2L" (lakh) for large sums. */
+/** Short axis label: "Rs 12.5k", "Rs 1.2L" (lakh) for large sums. */
 export function formatCompactPaisa(paisa: number): string {
   const rupees = paisa / 100;
-  if (rupees >= 100_000) return `₨ ${(rupees / 100_000).toFixed(rupees >= 1_000_000 ? 0 : 1)}L`;
-  if (rupees >= 1000) return `₨ ${(rupees / 1000).toFixed(rupees >= 10_000 ? 0 : 1)}k`;
-  return `₨ ${Math.round(rupees).toString()}`;
+  if (rupees >= 100_000) return `Rs\u00a0${(rupees / 100_000).toFixed(rupees >= 1_000_000 ? 0 : 1)}L`;
+  if (rupees >= 1000) return `Rs\u00a0${(rupees / 1000).toFixed(rupees >= 10_000 ? 0 : 1)}k`;
+  return `Rs\u00a0${Math.round(rupees).toString()}`;
 }
 
-/** Whole rupees for headline figures, e.g. "₨ 46,528". */
+/** Whole rupees for headline figures, e.g. "Rs 46,528". */
 export function formatRupees(paisa: number): string {
-  return `₨ ${Math.round(paisa / 100).toLocaleString('en-IN')}`;
+  return `Rs\u00a0${Math.round(paisa / 100).toLocaleString('en-IN')}`;
 }

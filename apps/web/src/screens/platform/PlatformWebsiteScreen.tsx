@@ -187,7 +187,7 @@ function LiveDot({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 font-semibold',
+        'inline-flex items-center gap-1.5 font-medium',
         active ? 'text-ok-fg' : 'text-muted-2',
       )}
     >
@@ -213,10 +213,10 @@ function MetricCard({
     previous === null || previous === 0 ? null : Math.round(((value - previous) / previous) * 100);
   return (
     <div className="border-border bg-surface shadow-card rounded-card border p-4">
-      <p className="text-muted font-mono text-[11px] font-semibold tracking-widest uppercase">
+      <p className="text-muted text-caption font-semibold">
         {label}
       </p>
-      <p className="mt-1.5 font-mono text-[1.75rem] leading-9 font-bold tabular-nums">
+      <p className="mt-1.5 font-mono text-[1.75rem] leading-9 font-semibold">
         {value.toLocaleString('en-IN')}
       </p>
       <p className="text-muted mt-1 text-caption">
@@ -225,7 +225,7 @@ function MetricCard({
         ) : (
           <>
             <span
-              className={change >= 0 ? 'text-ok-fg font-semibold' : 'text-danger-fg font-semibold'}
+              className={change >= 0 ? 'text-ok-fg font-medium' : 'text-danger-fg font-medium'}
             >
               {change >= 0 ? '▲' : '▼'} {Math.abs(change)}%
             </span>{' '}
@@ -246,8 +246,8 @@ function LiveFigure({
 }): JSX.Element {
   return (
     <div className="bg-surface-2 rounded-control px-3 py-2.5">
-      <p className="text-muted-2 text-caption font-semibold">{label}</p>
-      <p className="font-mono text-heading font-bold tabular-nums">{value}</p>
+      <p className="text-muted-2 text-caption font-medium">{label}</p>
+      <p className="font-mono text-heading font-semibold">{value}</p>
     </div>
   );
 }
@@ -265,7 +265,7 @@ function RankedList({
 }): JSX.Element {
   return (
     <div>
-      <p className="text-muted-2 mb-2 text-overline font-bold tracking-wider uppercase">{title}</p>
+      <p className="text-muted-2 mb-2 text-caption font-semibold">{title}</p>
       {rows.length === 0 ? (
         <p className="text-muted-3 text-body">{empty}</p>
       ) : (
@@ -273,7 +273,7 @@ function RankedList({
           {rows.map((row) => (
             <li key={row.key} className="flex justify-between gap-3 text-body">
               <span className="truncate">{format(row.key)}</span>
-              <span className="font-mono font-semibold tabular-nums">{row.value}</span>
+              <span className="font-mono font-medium">{row.value}</span>
             </li>
           ))}
         </ul>
@@ -300,7 +300,7 @@ function RankedCard({
       <CardHeader
         title={title}
         actions={
-          <span className="text-muted font-mono text-[11px] font-semibold tracking-widest uppercase">
+          <span className="text-muted text-caption font-semibold">
             Visitors
           </span>
         }
@@ -321,7 +321,7 @@ function RankedCard({
                   <span className={cn('truncate', mono && 'font-mono text-caption')}>
                     {format(row.key)}
                   </span>
-                  <span className="font-mono font-semibold tabular-nums">{row.value}</span>
+                  <span className="font-mono font-medium">{row.value}</span>
                 </span>
               </li>
             ))}

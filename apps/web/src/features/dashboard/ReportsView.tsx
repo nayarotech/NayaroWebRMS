@@ -112,13 +112,13 @@ export function ReportsView(): JSX.Element {
             pageSize={8}
             empty={{ title: 'No dishes sold in this period' }}
             columns={[
-              { key: 'name', header: 'Top dishes', cell: (row) => <span className="font-semibold">{row.name}</span>, sortValue: (row) => row.name },
+              { key: 'name', header: 'Top dishes', cell: (row) => <span className="font-medium">{row.name}</span>, sortValue: (row) => row.name },
               { key: 'qty', header: 'Sold', align: 'right', cell: (row) => row.quantity, sortValue: (row) => row.quantity },
               {
                 key: 'sales',
                 header: 'Sales',
                 align: 'right',
-                className: 'font-mono tabular-nums',
+                className: 'font-mono',
                 cell: (row) => formatPaisa(row.salesPaisa),
                 sortValue: (row) => row.salesPaisa,
               },

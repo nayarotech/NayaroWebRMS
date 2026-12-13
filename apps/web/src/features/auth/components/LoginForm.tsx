@@ -83,7 +83,7 @@ export function LoginForm(): JSX.Element {
             className={restaurantName === null ? undefined : 'mb-1'}
           />
           {restaurantName !== null && (
-            <p className="text-ok-fg mb-4 flex items-center gap-1.5 text-caption font-bold">
+            <p className="text-ok-fg mb-4 flex items-center gap-1.5 text-caption font-semibold">
               <CheckCircle2 size={14} aria-hidden />
               {restaurantName}
             </p>

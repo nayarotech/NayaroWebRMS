@@ -56,7 +56,7 @@ export function PlatformOverviewScreen(): JSX.Element {
             Every restaurant on Nayaro RMS.
             <span
               className={cn(
-                'inline-flex items-center gap-1.5 font-semibold',
+                'inline-flex items-center gap-1.5 font-medium',
                 data.onlineNow.people > 0 ? 'text-ok-fg' : 'text-muted-2',
               )}
             >
@@ -160,7 +160,7 @@ export function PlatformOverviewScreen(): JSX.Element {
                       className="hover:bg-surface-2 flex items-center gap-3 px-5 py-3"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-body font-bold">{row.name}</p>
+                        <p className="truncate text-body font-semibold">{row.name}</p>
                         <p className="text-muted truncate text-caption">
                           {row.owner?.name ?? '—'} ·{' '}
                           {row.owner?.email ?? row.contactEmail ?? row.phone ?? ''}
@@ -182,7 +182,7 @@ export function PlatformOverviewScreen(): JSX.Element {
               actions={
                 <Link
                   to="/admin/restaurants"
-                  className="text-accent-hover text-caption font-bold hover:underline"
+                  className="text-accent-text text-caption font-semibold hover:underline"
                 >
                   All restaurants
                 </Link>
@@ -196,7 +196,7 @@ export function PlatformOverviewScreen(): JSX.Element {
                     className="hover:bg-surface-2 flex items-center gap-3 px-5 py-3"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-body font-bold">{row.name}</p>
+                      <p className="truncate text-body font-semibold">{row.name}</p>
                       <p className="text-muted truncate text-caption">
                         Joined {formatRelative(row.createdAt)} · {row.bills30d} bills ·{' '}
                         {formatPaisa(row.sales30dPaisa)}
@@ -217,7 +217,7 @@ export function PlatformOverviewScreen(): JSX.Element {
             actions={
               <Link
                 to="/admin/activity"
-                className="text-accent-hover text-caption font-bold hover:underline"
+                className="text-accent-text text-caption font-semibold hover:underline"
               >
                 Full activity
               </Link>

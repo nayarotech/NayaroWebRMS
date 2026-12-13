@@ -4,8 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Ban,
   BookOpen,
-  CalendarPlus,
-  CheckCircle2,
   Eye,
   Grid3x3,
   Laptop,
@@ -20,6 +18,7 @@ import {
 import type { PlatformTenantAction } from '@nayaro/shared';
 import { Page, PageBody, PageHeader } from '@/components/layout/Page';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { TenantSubscriptionPanel } from '@/features/platform/TenantSubscriptionPanel';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
@@ -37,18 +36,16 @@ import {
   ActivityRow,
   LastActive,
   TenantStatusBadge,
-  TrialLeft,
   toBars,
 } from '@/features/platform/parts';
 
-type Dialog = 'activate' | 'suspend' | null;
+type Dialog = 'suspend' | null;
 
 export function PlatformTenantScreen(): JSX.Element {
   const { id = '' } = useParams();
   const queryClient = useQueryClient();
   const [chart, setChart] = useState<'sales' | 'bills'>('sales');
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [until, setUntil] = useState('');
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
 
@@ -146,15 +143,15 @@ export function PlatformTenantScreen(): JSX.Element {
             <CardHeader title="Owner and contact" />
             <CardBody className="grid gap-3 text-body sm:grid-cols-2">
               <div>
-                <p className="text-muted-2 text-caption font-semibold">Owner</p>
-                <p className="font-bold">{tenant.owner?.name ?? '—'}</p>
+                <p className="text-muted-2 text-caption font-medium">Owner</p>
+                <p className="font-semibold">{tenant.owner?.name ?? '—'}</p>
                 <p className="text-muted text-caption">username: {tenant.owner?.username ?? '—'}</p>
               </div>
               <div className="space-y-1.5">
                 {(tenant.owner?.email ?? tenant.contactEmail) && (
                   <a
                     href={`mailto:${tenant.owner?.email ?? tenant.contactEmail ?? ''}`}
-                    className="text-accent-hover flex items-center gap-2 hover:underline"
+                    className="text-accent-text flex items-center gap-2 hover:underline"
                   >
                     <Mail size={15} aria-hidden />
                     {tenant.owner?.email ?? tenant.contactEmail}
@@ -163,7 +160,7 @@ export function PlatformTenantScreen(): JSX.Element {
                 {tenant.phone !== '' && (
                   <a
                     href={`tel:${tenant.phone}`}
-                    className="text-accent-hover flex items-center gap-2 hover:underline"
+                    className="text-accent-text flex items-center gap-2 hover:underline"
                   >
                     <Phone size={15} aria-hidden />
                     {tenant.phone}
@@ -178,52 +175,13 @@ export function PlatformTenantScreen(): JSX.Element {
           <Card>
             <CardHeader
               title="Account"
-              description={
-                <>
-                  {tenant.status === 'TRIAL'
-                    ? 'Trial'
-                    : tenant.status === 'ACTIVE'
-                      ? 'Paying'
-                      : tenant.status.toLowerCase()}{' '}
-                  · <TrialLeft row={tenant} />
-                  {tenant.subscriptionEndsAt !== null &&
-                    ` (${formatDateTime(tenant.subscriptionEndsAt)})`}
-                </>
-              }
+              description={tenant.status === 'SUSPENDED' ? 'Suspended: nobody can sign in.' : 'Can sign in. Plan and trial are under Subscription below.'}
             />
             <CardBody className="space-y-3">
               {tenant.statusReason !== null && tenant.status === 'SUSPENDED' && (
                 <p className="text-danger-fg text-caption">Reason: {tenant.statusReason}</p>
               )}
-              {tenant.subscriptionEndsAt !== null && (
-                <div className="flex flex-wrap gap-2">
-                  {[7, 14, 30].map((days) => (
-                    <Button
-                      key={days}
-                      size="sm"
-                      variant="secondary"
-                      icon={CalendarPlus}
-                      disabled={act.isPending}
-                      onClick={() => act.mutate({ action: 'extend', days })}
-                    >
-                      +{days} days
-                    </Button>
-                  ))}
-                </div>
-              )}
               <div className="flex flex-wrap gap-2">
-                {tenant.status !== 'ACTIVE' && (
-                  <Button
-                    size="sm"
-                    icon={CheckCircle2}
-                    onClick={() => {
-                      setUntil('');
-                      setDialog('activate');
-                    }}
-                  >
-                    Mark as paying
-                  </Button>
-                )}
                 {tenant.status === 'SUSPENDED' || tenant.status === 'CANCELLED' ? (
                   <Button
                     size="sm"
@@ -254,6 +212,8 @@ export function PlatformTenantScreen(): JSX.Element {
             </CardBody>
           </Card>
         </div>
+
+        <TenantSubscriptionPanel restaurantId={tenant.id} />
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
           <StatCard label="Orders" icon={ShoppingBag} value={totals.orders} />
@@ -309,7 +269,7 @@ export function PlatformTenantScreen(): JSX.Element {
               {staff.map((member) => (
                 <li key={member.id} className="flex items-center gap-3 px-5 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-body font-bold">
+                    <p className="truncate text-body font-semibold">
                       {member.name}
                       {!member.isActive && (
                         <span className="text-muted-3 ml-2 text-caption font-medium">
@@ -344,7 +304,7 @@ export function PlatformTenantScreen(): JSX.Element {
                   <li key={session.id} className="flex items-start gap-3 px-5 py-3">
                     <Laptop size={16} aria-hidden className="text-muted mt-0.5 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-body font-semibold">
+                      <p className="truncate text-body font-medium">
                         {session.staffName}
                         {session.supportView !== null && (
                           <Badge tone="warning" className="ml-2">
@@ -383,47 +343,6 @@ export function PlatformTenantScreen(): JSX.Element {
           )}
         </Card>
       </PageBody>
-
-      <Modal
-        open={dialog === 'activate'}
-        title={`Mark ${tenant.name} as paying`}
-        description="Moves the restaurant off its trial. Leave the date empty for no end date."
-        onClose={() => {
-          setDialog(null);
-        }}
-        className="w-[min(460px,94vw)]"
-        footer={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setDialog(null);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              loading={act.isPending}
-              onClick={() => act.mutate({ action: 'activate', until: until === '' ? null : until })}
-            >
-              Mark as paying
-            </Button>
-          </>
-        }
-      >
-        <Field label="Paid until (optional)">
-          {({ id: fieldId }) => (
-            <Input
-              id={fieldId}
-              type="date"
-              value={until}
-              onChange={(event) => {
-                setUntil(event.target.value);
-              }}
-            />
-          )}
-        </Field>
-      </Modal>
 
       <Modal
         open={dialog === 'suspend'}

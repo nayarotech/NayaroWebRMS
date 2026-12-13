@@ -107,7 +107,7 @@ export function useNotifications(): DashboardNotification[] {
 const TONES = {
   danger: 'bg-danger/12 text-danger-fg',
   warning: 'bg-warn/14 text-warn-fg',
-  info: 'bg-accent-soft text-accent-hover',
+  info: 'bg-accent-soft text-accent-text',
 } as const;
 
 export function NotificationsView({ items }: { readonly items: readonly DashboardNotification[] }): JSX.Element {
@@ -123,12 +123,12 @@ export function NotificationsView({ items }: { readonly items: readonly Dashboar
                 <item.icon size={18} aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-bold">{item.title}</p>
+                <p className="font-semibold">{item.title}</p>
                 <p className="text-muted text-caption">{item.detail}</p>
               </div>
               <Link
                 to={item.to}
-                className="border-border-2 hover:border-border-4 rounded-control border px-3 py-1.5 text-caption font-bold"
+                className="border-border-2 hover:border-border-4 rounded-control border px-3 py-1.5 text-caption font-semibold"
               >
                 {item.action}
               </Link>

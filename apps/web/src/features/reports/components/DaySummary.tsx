@@ -32,14 +32,14 @@ export function DaySummary({
   return (
     <Card>
       <div className="px-6 pt-6 pb-5">
-        <p className="text-muted text-body font-semibold">{dayWord} in one look</p>
+        <p className="text-muted text-body font-medium">{dayWord} in one look</p>
         <p className="text-text-2 mt-1 max-w-3xl text-[1.25rem] leading-8">
           {sales.invoiceCount === 0 ? (
             'No bills yet. Sales will appear here as soon as the first bill is issued.'
           ) : (
             <>
-              {dayWord} you sold <b className="text-text font-bold">{formatRupees(moneyIn)}</b> from{' '}
-              <b className="text-text font-bold">
+              {dayWord} you sold <b className="text-text font-semibold">{formatRupees(moneyIn)}</b> from{' '}
+              <b className="text-text font-semibold">
                 {sales.invoiceCount} bill{sales.invoiceCount === 1 ? '' : 's'}
               </b>
               .{' '}
@@ -47,13 +47,13 @@ export function DaySummary({
                 'Nothing was spent, so all of it is yours.'
               ) : short ? (
                 <>
-                  <b className="text-text font-bold">{formatRupees(moneyOut)}</b> went out, so the
-                  day is <b className="text-danger-fg font-bold">{formatRupees(-left)} short</b>.
+                  <b className="text-text font-semibold">{formatRupees(moneyOut)}</b> went out, so the
+                  day is <b className="text-danger-fg font-semibold">{formatRupees(-left)} short</b>.
                 </>
               ) : (
                 <>
-                  After spending <b className="text-text font-bold">{formatRupees(moneyOut)}</b>,{' '}
-                  <b className="text-text font-bold">{formatRupees(left)}</b> is left.
+                  After spending <b className="text-text font-semibold">{formatRupees(moneyOut)}</b>,{' '}
+                  <b className="text-text font-semibold">{formatRupees(left)}</b> is left.
                 </>
               )}
             </>
@@ -86,7 +86,7 @@ export function DaySummary({
 
       <div className="grid grid-cols-1 gap-6 px-6 py-5 lg:grid-cols-[1.5fr_1fr]">
         <div>
-          <p className="text-muted mb-3 text-body font-semibold">How customers paid</p>
+          <p className="text-muted mb-3 text-body font-medium">How customers paid</p>
           {payments.byMethod.length === 0 ? (
             <p className="text-muted-2 text-body">No payments yet.</p>
           ) : (
@@ -101,7 +101,7 @@ export function DaySummary({
                       </span>
                     )}
                   </dt>
-                  <dd className="text-text text-[1.125rem] font-bold tabular-nums">
+                  <dd className="text-text text-[1.125rem] font-semibold">
                     {formatRupees(row.amountPaisa)}
                   </dd>
                 </div>
@@ -109,7 +109,7 @@ export function DaySummary({
             </dl>
           )}
           {payments.outstandingPaisa > 0 && (
-            <p className="text-warn-fg mt-3 text-body font-semibold">
+            <p className="text-warn-fg mt-3 text-body font-medium">
               {formatRupees(payments.outstandingPaisa)} not paid yet on{' '}
               {payments.unpaidInvoiceCount} bill
               {payments.unpaidInvoiceCount === 1 ? '' : 's'}
@@ -119,8 +119,8 @@ export function DaySummary({
 
         <dl className="border-border grid grid-cols-2 gap-6 lg:border-l lg:pl-6">
           <div>
-            <dt className="text-muted text-body font-semibold">Best seller</dt>
-            <dd className="text-text mt-1 truncate text-[1.125rem] font-bold" title={best?.name}>
+            <dt className="text-muted text-body font-medium">Best seller</dt>
+            <dd className="text-text mt-1 truncate text-[1.125rem] font-semibold" title={best?.name}>
               {best?.name ?? '—'}
             </dd>
             <dd className="text-muted-2 text-body">
@@ -128,8 +128,8 @@ export function DaySummary({
             </dd>
           </div>
           <div>
-            <dt className="text-muted text-body font-semibold">Dishes sold</dt>
-            <dd className="text-text mt-1 text-[1.125rem] font-bold tabular-nums">{dishesSold}</dd>
+            <dt className="text-muted text-body font-medium">Dishes sold</dt>
+            <dd className="text-text mt-1 text-[1.125rem] font-semibold">{dishesSold}</dd>
             <dd className="text-muted-2 text-body">
               {items.length} different item{items.length === 1 ? '' : 's'}
             </dd>
@@ -153,10 +153,10 @@ function Figure({
 }): JSX.Element {
   return (
     <div className="px-6 py-5">
-      <p className="text-muted text-body font-semibold">{label}</p>
+      <p className="text-muted text-body font-medium">{label}</p>
       <p
         className={cn(
-          'mt-1 text-[2rem] leading-10 font-bold tracking-tight tabular-nums',
+          'mt-1 text-[2rem] leading-10 font-semibold tracking-tight',
           danger ? 'text-danger-fg' : 'text-text',
         )}
       >

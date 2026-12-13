@@ -127,7 +127,7 @@ function EnquiryForm({
         <span className="bg-ok/12 text-ok-fg grid size-12 place-items-center rounded-card">
           <CheckCircle2 size={24} aria-hidden />
         </span>
-        <h3 className="mt-4 text-heading font-extrabold">
+        <h3 className="mt-4 text-heading font-bold">
           Thank you, {form.name.trim().split(/\s+/)[0]}.
         </h3>
         <p className="text-muted mt-1.5 max-w-sm text-body">

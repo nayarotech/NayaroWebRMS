@@ -175,6 +175,14 @@ model Restaurant {
   loyaltyEntries LoyaltyEntry[]
   onlineSettings OnlineSettings?
   onlineOrders   OnlineOrder[]
+
+  subscription          Subscription?
+  subscriptionEvents    SubscriptionEvent[]
+  subscriptionPayments  SubscriptionPayment[]
+  entitlementOverrides  EntitlementOverride[]
+  featureUsage          FeatureUsage[]
+  trialNotices          TrialNotice[]
+  complianceActivations ComplianceActivation[]
 }
 
 model RestaurantSettings {
@@ -1452,4 +1460,282 @@ model OnlineOrder {
 
   @@unique([restaurantId, number])
   @@index([restaurantId, status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Subscriptions and entitlements
+// ---------------------------------------------------------------------------
+//
+// One platform, one database. A restaurant's plan never changes which code
+// runs; it changes which features the entitlement engine
+// (packages/server/src/modules/subscription) resolves for it. Feature ids are
+// stable strings defined in @nayaro/shared; plans, prices, limits and
+// plan-feature links live here so they can change without a deploy.
+
+/// Commercial lifecycle of a restaurant's subscription. Separate from
+/// TenantStatus, which is the platform's account switch (an operator can
+/// suspend an account whatever its subscription says).
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAYMENT_PENDING
+  PAST_DUE
+  GRACE
+  SUSPENDED
+  CANCELLED
+  EXPIRED
+}
+
+enum BillingInterval {
+  MONTH
+  YEAR
+}
+
+/// A plan in the catalogue. Plans are cumulative by rank: a plan includes
+/// every feature of every active plan with a lower rank.
+model SubscriptionPlan {
+  code        String   @id
+  name        String
+  /// 1 = Starter, 2 = Standard, 3 = Pro. Inheritance follows rank.
+  rank        Int      @unique
+  tagline     String   @default("")
+  description String   @default("")
+  isPublic    Boolean  @default(true)
+  isActive    Boolean  @default(true)
+  /// Bumped whenever features or limits change, and recorded on each
+  /// subscription event, so history says which definition applied.
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  features PlanFeature[]
+  limits   PlanLimit[]
+  prices   PlanPrice[]
+}
+
+/// A feature a plan adds itself (not inherited ones).
+model PlanFeature {
+  planCode   String
+  featureKey String
+  plan       SubscriptionPlan @relation(fields: [planCode], references: [code], onDelete: Cascade)
+
+  @@id([planCode, featureKey])
+}
+
+/// Usage limit for a plan. value null = unlimited.
+model PlanLimit {
+  planCode String
+  limitKey String
+  value    Int?
+  plan     SubscriptionPlan @relation(fields: [planCode], references: [code], onDelete: Cascade)
+
+  @@id([planCode, limitKey])
+}
+
+/// Price history. The price that applies on a date is the row whose window
+/// contains it; nothing is overwritten, so past quotes stay explainable.
+model PlanPrice {
+  id            String          @id @default(cuid())
+  planCode      String
+  plan          SubscriptionPlan @relation(fields: [planCode], references: [code], onDelete: Restrict)
+  interval      BillingInterval
+  amountPaisa   Int
+  currencyCode  String          @default("NPR")
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  /// A promotional price is shown with its label and end date.
+  isPromotional Boolean         @default(false)
+  label         String?
+  createdByAdminId String?
+  createdAt     DateTime        @default(now())
+
+  @@index([planCode, interval, effectiveFrom])
+}
+
+/// The restaurant's current subscription. Exactly one per restaurant; its
+/// history is SubscriptionEvent.
+model Subscription {
+  id           String             @id @default(cuid())
+  restaurantId String             @unique
+  restaurant   Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  status       SubscriptionStatus
+  /// Null while trialing without a chosen plan.
+  planCode     String?
+  interval     BillingInterval?
+
+  trialStartedAt     DateTime?
+  trialEndsAt        DateTime?
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  /// End of a past-due or granted grace window.
+  graceEndsAt        DateTime?
+
+  /// Plan chosen during a trial or a downgrade waiting for its date.
+  scheduledPlanCode     String?
+  scheduledInterval     BillingInterval?
+  scheduledChangeAt     DateTime?
+  cancelAtPeriodEnd     Boolean @default(false)
+
+  /// A price promised to this restaurant (paisa per interval) that later
+  /// catalogue changes do not touch.
+  lockedPricePaisa Int?
+  /// Restaurant was on the platform before plans existed; keeps full access.
+  grandfathered    Boolean @default(false)
+  /// Trial was refused because the same PAN or phone already had one.
+  trialDeniedReason String?
+
+  /// Status before a suspension, restored on reactivation.
+  suspendedFromStatus SubscriptionStatus?
+  /// Optimistic concurrency: every write checks and bumps it.
+  version  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([trialEndsAt])
+  @@index([currentPeriodEnd])
+}
+
+/// Append-only history of every subscription change.
+model SubscriptionEvent {
+  id             String   @id @default(cuid())
+  restaurantId   String
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  type           String
+  fromStatus     SubscriptionStatus?
+  toStatus       SubscriptionStatus?
+  fromPlanCode   String?
+  toPlanCode     String?
+  planVersion    Int?
+  /// SYSTEM, PLATFORM_ADMIN or STAFF.
+  actorType      String
+  actorId        String?
+  actorName      String?
+  reason         String?
+  /// JSON, never secrets.
+  metadata       String?
+  /// Makes a retried change a no-op instead of a second change.
+  idempotencyKey String?  @unique
+  createdAt      DateTime @default(now())
+
+  @@index([restaurantId, createdAt])
+  @@index([type, createdAt])
+}
+
+/// Money Nayaro receives for a subscription. Never mixed with a restaurant's
+/// own customer Payment rows.
+model SubscriptionPayment {
+  id             String   @id @default(cuid())
+  restaurantId   String
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  planCode       String
+  interval       BillingInterval
+  amountPaisa    Int
+  /// BANK_TRANSFER, CASH, CHEQUE, WALLET_MANUAL, or a gateway provider id.
+  method         String
+  provider       String   @default("MANUAL")
+  reference      String?
+  /// PENDING (owner reported it, or awaiting gateway), VERIFIED, REJECTED.
+  status         String   @default("PENDING")
+  periodStart    DateTime?
+  periodEnd      DateTime?
+  note           String?
+  submittedByStaffId String?
+  recordedByAdminId  String?
+  verifiedByAdminId  String?
+  verifiedAt     DateTime?
+  rejectedReason String?
+  idempotencyKey String   @unique
+  /// Gateway transaction id, unique so a webhook delivered twice is one payment.
+  providerTxnId  String?  @unique
+  createdAt      DateTime @default(now())
+
+  @@index([restaurantId, createdAt])
+  @@index([status, createdAt])
+}
+
+/// Tenant-specific grant (or removal) of a feature, or a changed limit,
+/// optionally for a window: temporary access, promotions, migration rights.
+model EntitlementOverride {
+  id           String    @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  /// Exactly one of featureKey / limitKey is set.
+  featureKey   String?
+  /// true grants, false removes.
+  granted      Boolean   @default(true)
+  limitKey     String?
+  /// Null with limitKey = unlimited.
+  limitValue   Int?
+  startsAt     DateTime  @default(now())
+  endsAt       DateTime?
+  reason       String
+  createdByAdminId String?
+  revokedAt    DateTime?
+  revokedByAdminId String?
+  createdAt    DateTime  @default(now())
+
+  @@index([restaurantId])
+}
+
+/// Days a feature was used, per restaurant: drives the trial recommendation.
+model FeatureUsage {
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  featureKey   String
+  /// YYYY-MM-DD in the restaurant's time zone.
+  day          String
+  count        Int      @default(1)
+
+  @@id([restaurantId, featureKey, day])
+}
+
+/// One row per trial message shown or sent, so none repeats.
+model TrialNotice {
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  /// Trial day the notice belongs to (1, 7, 11, 13, 14).
+  dayMark      Int
+  /// IN_APP, or EMAIL when a configured mailer actually sent it.
+  channel      String
+  createdAt    DateTime @default(now())
+  readAt       DateTime?
+
+  @@id([restaurantId, dayMark, channel])
+}
+
+/// Who has had a free trial, by hashed PAN, phone or email, so a second
+/// restaurant cannot restart one by signing up again.
+model TrialClaim {
+  fingerprint  String   @id
+  restaurantId String
+  createdAt    DateTime @default(now())
+}
+
+/// Platform-wide settings an operator can change: trial length, grace days,
+/// notice days, regulatory approval status.
+model PlatformSetting {
+  key       String   @id
+  /// JSON value.
+  value     String
+  updatedByAdminId String?
+  updatedAt DateTime @updatedAt
+}
+
+/// A restaurant's activation of regulated functions (IRD e-invoicing, CBMS).
+/// A plan never activates these; only this record, after checks, can.
+model ComplianceActivation {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  /// IRD_EINVOICE or CBMS.
+  kind         String
+  /// NOT_REQUESTED, REQUESTED, UNDER_REVIEW, ACTIVE, REJECTED.
+  status       String   @default("REQUESTED")
+  note         String?
+  updatedByAdminId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([restaurantId, kind])
 }

@@ -5,8 +5,8 @@
  *
  *   npm run demo:seed
  *
- * Idempotent: an existing demo workspace is left untouched. Delete the local
- * database file (packages/server/.data/nayaro.db) to start over.
+ * Idempotent: an existing demo workspace is left untouched. Drop and recreate
+ * the database to start over.
  *
  * DEMO_PASSWORD overrides the sign-in password for every demo account.
  */
@@ -24,6 +24,7 @@ import { createPrismaClient } from '@nayaro/database';
 import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '../src/server';
 import { resolveBusinessDate } from '../src/utils/businessDate';
 import { createLogger } from '../src/utils/logger';
+import { applyAdminAction } from '../src/modules/subscription/subscription.service';
 import { loadEnvironment, resolveDatabaseUrl } from './env';
 
 loadEnvironment();
@@ -31,6 +32,9 @@ loadEnvironment();
 const PASSWORD = process.env['DEMO_PASSWORD'] ?? 'Demo@2026';
 const DEMO_WORKSPACE = 'himalayan-kitchen';
 const SECOND_WORKSPACE = 'everest-cafe';
+const STANDARD_WORKSPACE = 'patan-thakali';
+const TRIAL_WORKSPACE = 'boudha-bakery';
+const SEED_ADMIN = { id: 'demo-seed', name: 'Demo seed' };
 const HISTORY_DAYS = 13;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -193,10 +197,7 @@ async function seedHimalayanKitchen(): Promise<void> {
     owner: { name: 'Aarav Shrestha', username: 'owner', password: PASSWORD },
     settings: { vatEnabled: true, vatRateBp: 1300, serviceChargeEnabled: true, serviceChargeRateBp: 1000 },
   });
-  const restaurant = await prisma.restaurant.update({
-    where: { slug: DEMO_WORKSPACE },
-    data: { status: 'ACTIVE', plan: 'PROFESSIONAL', subscriptionEndsAt: null },
-  });
+  const restaurant = await assignPlan(DEMO_WORKSPACE, 'PRO');
   const owner = await signIn(DEMO_WORKSPACE, 'owner');
 
   for (const [name, username, role, duties] of [
@@ -501,6 +502,40 @@ async function seedHimalayanKitchen(): Promise<void> {
   void restaurant;
 }
 
+/** Puts a demo restaurant on a paid plan for a year, through the same admin action the console uses. */
+async function assignPlan(slug: string, planCode: 'STARTER' | 'STANDARD' | 'PRO') {
+  const restaurant = await prisma.restaurant.findUniqueOrThrow({ where: { slug } });
+  const periodEnd = new Date(Date.now() + 365 * DAY_MS).toISOString().slice(0, 10);
+  await applyAdminAction(
+    prisma,
+    restaurant.id,
+    SEED_ADMIN,
+    { action: 'assign_plan', planCode, interval: 'YEAR', periodEnd, reason: 'Local demonstration data' },
+    `demo-${slug}`,
+  );
+  return restaurant;
+}
+
+async function seedSmallTenant(
+  slug: string,
+  name: string,
+  address: string,
+  ownerName: string,
+  category: string,
+  items: readonly (readonly [string, number])[],
+): Promise<void> {
+  console.log(`Creating "${slug}"…`);
+  await api('/tenants/register', {
+    restaurant: { slug, name, address },
+    owner: { name: ownerName, username: 'owner', password: PASSWORD },
+  });
+  const owner = await signIn(slug, 'owner');
+  const menu = await api<{ categories: { id: string }[] }>('/management/menu/categories', { name: category }, owner);
+  for (const [itemName, pricePaisa] of items) {
+    await api('/management/menu/items', { categoryId: menu.categories[0]!.id, name: itemName, pricePaisa }, owner);
+  }
+}
+
 async function seedSecondTenant(): Promise<void> {
   console.log(`Creating "${SECOND_WORKSPACE}"…`);
   await api('/tenants/register', {
@@ -525,14 +560,28 @@ async function seedSecondTenant(): Promise<void> {
 try {
   await seedHimalayanKitchen();
   await seedSecondTenant();
+  await assignPlan(SECOND_WORKSPACE, 'STARTER');
+  await seedSmallTenant(STANDARD_WORKSPACE, 'Patan Thakali Ghar', 'Mangal Bazar, Lalitpur', 'Sita Thakali', 'Thakali sets', [
+    ['Thakali khana set', 55000],
+    ['Buckwheat dhido set', 48000],
+    ['Jimbu dal', 18000],
+  ]);
+  await assignPlan(STANDARD_WORKSPACE, 'STANDARD');
+  await seedSmallTenant(TRIAL_WORKSPACE, 'Boudha Bakery', 'Boudha Stupa Road, Kathmandu', 'Pema Lama', 'Bakery', [
+    ['Butter croissant', 22000],
+    ['Tibetan bread', 15000],
+  ]);
   console.log(`
 Demo ready.
 
-  Workspace: ${DEMO_WORKSPACE}
+  Workspace: ${DEMO_WORKSPACE} (Pro)
   Accounts:  owner, manager, cashier, waiter, kitchen
   Password:  ${process.env['DEMO_PASSWORD'] ? '(DEMO_PASSWORD)' : PASSWORD}
 
-  A second restaurant, "${SECOND_WORKSPACE}" (owner), shows tenant isolation.`);
+  Other restaurants, each with an "owner" account:
+    ${SECOND_WORKSPACE}   Starter
+    ${STANDARD_WORKSPACE}  Standard
+    ${TRIAL_WORKSPACE}  14-day full-access trial`);
 } finally {
   await stopNayaroServer(handle);
 }

@@ -246,10 +246,15 @@ async function main(): Promise<void> {
     check('exactly one Order row exists', (await prisma.order.count()) === 1);
 
     const stored = await prisma.order.findFirstOrThrow();
+    const businessSettings = await prisma.restaurantSettings.findUniqueOrThrow({ where: { restaurantId: restaurant.id } });
     check(
-      'businessDate recorded for today',
-      stored.businessDate === resolveBusinessDate(new Date(), 240),
+      'businessDate recorded in the restaurant timezone at creation',
+      stored.businessDate === resolveBusinessDate(stored.createdAt, businessSettings.businessDayStartsAtMinutes, businessSettings.timezone),
       stored.businessDate,
+    );
+    check(
+      'Kathmandu evening UTC boundary belongs to the next restaurant business day',
+      resolveBusinessDate(new Date('2026-12-13T22:30:00Z'), 240, 'Asia/Kathmandu') === '2026-12-14',
     );
     check('opened-by recorded as the signed-in cashier', stored.openedByStaffId !== null);
 

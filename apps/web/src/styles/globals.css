@@ -1,169 +1,224 @@
-@import '@fontsource-variable/manrope';
-@import '@fontsource-variable/archivo';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/600.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/noto-sans-devanagari';
 @import 'tailwindcss';
 
-/* `dark:` follows the app's theme toggle, not the OS setting. */
+/* `dark:` follows the app's theme toggle (or a dark subtree), not the OS setting. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Nayaro RMS design tokens, ported from the approved prototype.
+ * Nayaro RMS design tokens: Modern Courtyard.
  *
- * Every colour in the application comes from here. No component hard-codes a
- * hex value - that is what makes a theme switch a change in one file rather
- * than a search-and-replace across the codebase.
+ * Every station opens onto the same order. Warm white ground, white work
+ * surfaces, hairlines instead of boxes, strong warm charcoal type, and one
+ * vermilion kept for the live amount and the single primary action on a
+ * screen. Archivo carries everything: wide and heavy on marketing headlines,
+ * normal and compact in operations, tabular figures for rupees, counts and
+ * timers; Noto Sans Devanagari sits beside it for Nepali. See DESIGN.md.
  *
- * Two constants survive both themes, because they are the brand:
- *   --ny-accent  #1F5EFF   the blue
- *   --ny-navy    #0E1420   the ink
- * The sidebar (--ny-sidebar) is a pale panel in light mode and drops to the
- * navy in dark mode.
+ * Components use the Tailwind names below (bg-surface, text-muted,
+ * bg-accent, ...), never hex. Names are kept from earlier generations so the
+ * whole app moves at once: `accent` is the vermilion, `sidebar`/`rail-*` the
+ * light operations rail, `navy` the charcoal ink used for dark chips.
  */
 
 @theme {
   --font-sans:
-    'Manrope Variable', 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI',
-    sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  /* Headlines on the public landing page, shared with flow.nayaro.tech. */
-  --font-display: 'Archivo Variable', 'Archivo', 'Manrope Variable', system-ui, sans-serif;
+    'Archivo Variable', 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  /* `font-mono` sets figures (money, counts, times): Archivo with tabular numerals. */
+  --font-mono: 'Archivo Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  /* Order, KOT and invoice numbers: the same face, tabular, a touch narrower. */
+  --font-serial: 'Archivo Variable', system-ui, sans-serif;
+  /* Marketing display: the same family, wide and heavy (see .font-display). */
+  --font-display: 'Archivo Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
 
-  /* Type scale. Pages use these names, never ad-hoc pixel sizes. */
-  --text-display: 1.75rem;
-  --text-display--line-height: 2.25rem;
-  --text-title: 1.375rem;
-  --text-title--line-height: 1.875rem;
-  --text-heading: 1.0625rem;
-  --text-heading--line-height: 1.5rem;
+  /* Operations type scale (ratio ~1.2, fixed rem). Marketing sets its own. */
+  --text-display: 1.625rem;
+  --text-display--line-height: 2rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.625rem;
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.375rem;
   --text-body: 0.875rem;
-  --text-body--line-height: 1.375rem;
+  --text-body--line-height: 1.3125rem;
   --text-caption: 0.75rem;
-  --text-caption--line-height: 1.125rem;
+  --text-caption--line-height: 1.0625rem;
   --text-overline: 0.6875rem;
   --text-overline--line-height: 1rem;
 
-  /* Radius scale: controls, cards, panels, sheets. */
-  --radius-control: 0.625rem;
-  --radius-card: 0.875rem;
-  --radius-panel: 1.125rem;
+  /* Radius: restrained. Tailwind's own md/lg/xl/2xl are remapped too. */
+  --radius-control: 0.25rem;
+  --radius-card: 0.375rem;
+  --radius-panel: 0.5rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
 
-  /* Layout. Every page uses the same content width and gutters. */
+  /* Layout. */
   --container-page: 1440px;
-  --spacing-sidebar: 248px;
-  --spacing-sidebar-collapsed: 76px;
-  --spacing-topbar: 64px;
+  --spacing-sidebar: 224px;
+  --spacing-sidebar-collapsed: 64px;
+  --spacing-rail: 72px;
+  --spacing-topbar: 52px;
+  /* Smallest comfortable touch target on POS, checkout and kitchen surfaces. */
+  --spacing-touch: 44px;
+
+  /* Motion: short, exponential ease-out; state, never choreography. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
   color-scheme: light;
 
-  /* surfaces */
-  --ny-base: #f4f6fb;
+  /* surfaces: warm white ground, white work surfaces, one quieter layer */
+  --ny-base: #faf9f6;
   --ny-surface: #ffffff;
-  --ny-surface-2: #f9fafd;
-  --ny-surface-3: #f6f8fc;
-  --ny-neutral-tint: #eef2f8;
+  --ny-surface-2: #f5f4f0;
+  --ny-surface-3: #f0eee9;
+  --ny-neutral-tint: #ebe8e2;
   --ny-field: #ffffff;
-  --ny-header-bg: rgb(255 255 255 / 92%);
+  --ny-header-bg: rgb(255 255 255 / 96%);
 
-  /* borders */
-  --ny-border: #e7ebf2;
-  --ny-border-2: #dfe4ed;
-  --ny-border-3: #d2d9e5;
-  --ny-border-4: #c3cbda;
+  /* borders: hairlines do the work boxes and shadows used to */
+  --ny-border: #e8e5df;
+  --ny-border-2: #dcd8d0;
+  --ny-border-3: #c9c3b9;
+  --ny-border-4: #a9a297;
 
-  /* text */
-  --ny-text: #0b1220;
-  --ny-text-2: #1e2637;
-  --ny-text-3: #2b3346;
-  --ny-muted: #5a6478;
-  --ny-muted-2: #6b7488;
-  --ny-muted-3: #7c8496;
-  --ny-placeholder: #9aa2b4;
+  /* text: warm charcoal */
+  --ny-text: #1c1a17;
+  --ny-text-2: #2a2723;
+  --ny-text-3: #3a3631;
+  --ny-muted: #5f5951;
+  --ny-muted-2: #67615a;
+  --ny-muted-3: #6f6961;
+  --ny-placeholder: #78716a;
+
+  /* the vermilion: the live amount and the one primary action */
+  --ny-accent: #c93a1b;
+  --ny-accent-hover: #b0310f;
+  --ny-accent-strong: #a82f13;
+  --ny-accent-text: #b8361a;
+  --ny-accent-soft: rgb(201 58 27 / 8%);
+
+  /* charcoal ink, for dark chips and the selected segment */
+  --ny-navy: #1c1a17;
+  /* Selected segments, tabs and tiles: charcoal on light, warm paper on dark. */
+  --ny-selected: #1c1a17;
+  --ny-on-selected: #ffffff;
+  --ny-navy-2: #2a2723;
+
+  /* the operations rail: light, quiet, out of the way */
+  --ny-sidebar: #f5f4f0;
+  --ny-rail-text: #2a2723;
+  --ny-rail-muted: #6f6961;
+  --ny-rail-line: #e8e5df;
+  --ny-rail-hover: rgb(28 26 23 / 5%);
+  --ny-rail-active: #ffffff;
+  --ny-rail-active-text: #1c1a17;
+
+  /* order, KOT and invoice numbers: plain ink, never decoration */
+  --ny-serial: #3a3631;
+
+  --ny-red: #b42318;
+  --ny-red-fg: #9a1e14;
+  --ny-amber: #a35c00;
+  --ny-amber-fg: #864c00;
+  --ny-green: #1e7a4c;
+  --ny-green-fg: #17663f;
+  --ny-blue: #2d5da8;
 
   /*
-   * Brand. The blue and the navy are Nayaro's identity and survive both
-   * themes.
+   * Table and order status. Each state also carries an icon and a word
+   * (see features/floor/tableStatus.ts); colour is never the only signal.
    */
-  --ny-accent: #1f5eff;
-  --ny-accent-hover: #1a4fd8;
-  --ny-accent-soft: rgb(31 94 255 / 9%);
-  --ny-navy: #0e1420;
-  --ny-navy-2: #151d2e;
-  --ny-sidebar: #f7f8fa;
-  --ny-red: #dc2626;
-  --ny-red-fg: #b42318;
-  --ny-amber: #d97706;
-  --ny-amber-fg: #92400e;
-  --ny-green: #16a34a;
-  --ny-green-fg: #15803d;
+  --ny-status-available: #6f6961;
+  --ny-status-occupied: #2d5da8;
+  --ny-status-preparing: #a35c00;
+  --ny-status-ready: #1e7a4c;
+  --ny-status-payment: #c93a1b;
+  --ny-on-status: #ffffff;
 
-  /*
-   * Table status - semantic, not decorative. States that require ACTION are
-   * loud, states that require nothing are quiet.
-   */
-  --ny-status-available: #64748b;
-  --ny-status-occupied: #1f5eff;
-  --ny-status-preparing: #d97706;
-  --ny-status-ready: #16a34a;
-  --ny-status-payment: #dc2626;
-
-  --ny-shadow-1: rgb(16 24 40 / 5%);
-  --ny-shadow-2: rgb(16 24 40 / 10%);
-  --ny-overlay: rgb(16 24 40 / 45%);
+  --ny-shadow-1: rgb(28 26 23 / 6%);
+  --ny-shadow-2: rgb(28 26 23 / 16%);
+  --ny-overlay: rgb(20 18 16 / 44%);
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-theme='dark'] {
   color-scheme: dark;
 
-  --ny-base: #0a0e17;
-  --ny-surface: #111726;
-  --ny-surface-2: #0e1420;
-  --ny-surface-3: #0d1320;
-  --ny-neutral-tint: #1a2233;
-  --ny-field: #0b1120;
-  --ny-header-bg: rgb(13 19 32 / 92%);
+  --ny-base: #141311;
+  --ny-surface: #1c1a18;
+  --ny-surface-2: #191715;
+  --ny-surface-3: #171513;
+  --ny-neutral-tint: #26231f;
+  --ny-field: #161412;
+  --ny-header-bg: rgb(28 26 24 / 96%);
 
-  --ny-border: #1e2739;
-  --ny-border-2: #232d42;
-  --ny-border-3: #2a3550;
-  --ny-border-4: #2f3b57;
+  --ny-border: #2c2925;
+  --ny-border-2: #36322d;
+  --ny-border-3: #48433c;
+  --ny-border-4: #5f594f;
 
-  --ny-text: #f7f9fc;
-  --ny-text-2: #dce3ef;
-  --ny-text-3: #c9d2e3;
-  --ny-muted: #98a2b8;
-  --ny-muted-2: #8a94aa;
-  --ny-muted-3: #78839b;
-  --ny-placeholder: #5e687e;
+  --ny-text: #f3f1ec;
+  --ny-text-2: #e2ded7;
+  --ny-text-3: #cfcac1;
+  --ny-muted: #aaa399;
+  --ny-muted-2: #a19a90;
+  --ny-muted-3: #979087;
+  --ny-placeholder: #8f887e;
 
-  --ny-accent: #1f5eff;
-  --ny-accent-hover: #4a7cff;
-  --ny-accent-soft: rgb(74 124 255 / 14%);
-  --ny-navy: #0b101b;
-  --ny-navy-2: #121a2a;
-  --ny-sidebar: #0e1420;
-  --ny-red: #ef4444;
-  --ny-red-fg: #fca5a5;
-  --ny-amber: #f59e0b;
-  --ny-amber-fg: #fcd34d;
-  --ny-green: #22c55e;
-  --ny-green-fg: #6ee7a8;
+  /* Fills keep white labels; accent-coloured text uses the lighter tone. */
+  --ny-accent: #c93a1b;
+  --ny-accent-hover: #b0310f;
+  --ny-accent-strong: #a82f13;
+  --ny-accent-text: #ff8a63;
+  --ny-accent-soft: rgb(255 138 99 / 12%);
 
-  --ny-status-available: #94a3b8;
-  --ny-status-occupied: #4a7cff;
-  --ny-status-preparing: #f59e0b;
-  --ny-status-ready: #22c55e;
-  --ny-status-payment: #f87171;
+  /* Charcoal chips stay dark with white labels; on the dark ground they lift slightly. */
+  --ny-navy: #3a3631;
+  --ny-selected: #ece6dc;
+  --ny-on-selected: #1c1a17;
+  --ny-navy-2: #4a453f;
 
-  --ny-shadow-1: rgb(0 0 0 / 35%);
-  --ny-shadow-2: rgb(0 0 0 / 45%);
-  --ny-overlay: rgb(3 5 10 / 72%);
+  --ny-sidebar: #171513;
+  --ny-rail-text: #e2ded7;
+  --ny-rail-muted: #a19a90;
+  --ny-rail-line: #2c2925;
+  --ny-rail-hover: rgb(255 255 255 / 5%);
+  --ny-rail-active: #26231f;
+  --ny-rail-active-text: #f3f1ec;
+
+  --ny-serial: #cfcac1;
+
+  --ny-red: #ff8a80;
+  --ny-red-fg: #ffb4ab;
+  --ny-amber: #e9a23b;
+  --ny-amber-fg: #f5c77e;
+  --ny-green: #4cc38a;
+  --ny-green-fg: #86dcb1;
+  --ny-blue: #8fb0f0;
+
+  --ny-status-available: #a19a90;
+  --ny-status-occupied: #8fb0f0;
+  --ny-status-preparing: #e9a23b;
+  --ny-status-ready: #4cc38a;
+  --ny-status-payment: #ff8a63;
+  --ny-on-status: #141311;
+
+  --ny-shadow-1: rgb(0 0 0 / 30%);
+  --ny-shadow-2: rgb(0 0 0 / 50%);
+  --ny-overlay: rgb(0 0 0 / 62%);
 }
 
 /* Expose the tokens to Tailwind: bg-surface, text-muted, border-border, ... */
 @theme inline {
+  --color-accent-text: var(--ny-accent-text);
+  --color-placeholder: var(--ny-placeholder);
   --color-base: var(--ny-base);
   --color-surface: var(--ny-surface);
   --color-surface-2: var(--ny-surface-2);
@@ -185,27 +240,48 @@
 
   --color-accent: var(--ny-accent);
   --color-accent-hover: var(--ny-accent-hover);
+  --color-accent-strong: var(--ny-accent-strong);
   --color-accent-soft: var(--ny-accent-soft);
   --color-navy: var(--ny-navy);
+  --color-selected: var(--ny-selected);
+  --color-on-selected: var(--ny-on-selected);
   --color-navy-2: var(--ny-navy-2);
   --color-sidebar: var(--ny-sidebar);
+  --color-rail-text: var(--ny-rail-text);
+  --color-rail-muted: var(--ny-rail-muted);
+  --color-rail-line: var(--ny-rail-line);
+  --color-rail-hover: var(--ny-rail-hover);
+  --color-rail-active: var(--ny-rail-active);
+  --color-rail-active-text: var(--ny-rail-active-text);
+  --color-serial: var(--ny-serial);
   --color-danger: var(--ny-red);
   --color-danger-fg: var(--ny-red-fg);
   --color-warn: var(--ny-amber);
   --color-warn-fg: var(--ny-amber-fg);
   --color-ok: var(--ny-green);
   --color-ok-fg: var(--ny-green-fg);
+  --color-info: var(--ny-blue);
 
   /* bg-status-ready, text-status-payment, border-status-preparing/40, ... */
   --color-status-available: var(--ny-status-available);
   --color-status-occupied: var(--ny-status-occupied);
+  --color-on-status: var(--ny-on-status);
   --color-status-preparing: var(--ny-status-preparing);
   --color-status-ready: var(--ny-status-ready);
   --color-status-payment: var(--ny-status-payment);
 
-  --shadow-card: 0 1px 2px var(--ny-shadow-1), 0 1px 3px var(--ny-shadow-1);
-  --shadow-raised: 0 4px 12px var(--ny-shadow-1), 0 1px 3px var(--ny-shadow-1);
-  --shadow-overlay: 0 24px 64px var(--ny-shadow-2);
+  /* Depth is a hairline; one short shadow for things that float. */
+  --shadow-card: 0 1px 0 var(--ny-shadow-1);
+  --shadow-raised: 0 1px 2px var(--ny-shadow-1), 0 4px 12px -6px var(--ny-shadow-2);
+  --shadow-overlay: 0 24px 48px -16px var(--ny-shadow-2), 0 2px 6px var(--ny-shadow-1);
+}
+
+/*
+ * In the dark theme the accent fill is too deep to read as text on the near-
+ * black surfaces, so accent-coloured text takes its own lighter tone.
+ */
+[data-theme='dark'] .text-accent {
+  color: var(--ny-accent-text);
 }
 
 @layer base {
@@ -222,8 +298,52 @@
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    /* Operations read columns of rupees, counts and timers: tabular by default. */
+    font-variant-numeric: lining-nums tabular-nums;
+    font-stretch: 100%;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Marketing display: Archivo wide and heavy, tight but never cramped. */
+  .font-display {
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
+    font-variant-numeric: lining-nums proportional-nums;
+  }
+
+  .font-mono {
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: 0;
+  }
+
+  .figures-tabular,
+  .ny-table td,
+  [role='timer'] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Numbers that identify (order, KOT, invoice): tabular and slightly narrow. */
+  .font-serial {
+    font-family: var(--font-serial);
+    font-stretch: 92%;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  code,
+  kbd {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* Buttons are tapped all shift long; selecting their labels is never intended. */
@@ -232,12 +352,25 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--ny-accent-hover);
+    outline: 2px solid var(--ny-text);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(201 58 27 / 18%);
   }
 
   ::placeholder {
     color: var(--ny-placeholder);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--ny-accent);
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 
   ::-webkit-scrollbar {
@@ -255,7 +388,7 @@
 @keyframes ny-rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -263,20 +396,8 @@
   }
 }
 
-/*
- * The brand diagonal: the angle of the stroke in the Nayaro N, used as a
- * hairline texture on dark and blue surfaces (as on flow.nayaro.tech).
- */
-@utility ny-diagonal-dark {
-  background-image: repeating-linear-gradient(122deg, rgb(97 137 255 / 12%) 0 1px, transparent 1px 28px);
-}
-
-@utility ny-diagonal-light {
-  background-image: repeating-linear-gradient(122deg, rgb(255 255 255 / 12%) 0 1px, transparent 1px 28px);
-}
-
 @utility animate-rise {
-  animation: ny-rise 0.18s ease;
+  animation: ny-rise 0.2s var(--ease-out-expo);
 }
 
 @keyframes ny-fade {
@@ -289,7 +410,7 @@
 }
 
 @utility animate-fade {
-  animation: ny-fade 0.15s ease;
+  animation: ny-fade 0.15s ease-out;
 }
 
 @keyframes ny-slide-in {
@@ -302,15 +423,56 @@
 }
 
 @utility animate-slide-in {
-  animation: ny-slide-in 0.2s ease;
+  animation: ny-slide-in 0.22s var(--ease-out-expo);
+}
+
+/* A committed state (sent, paid) settles in: a short scale, no rotation. */
+@keyframes ny-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-stamp {
+  animation: ny-stamp 0.28s var(--ease-out-expo) both;
+}
+
+/* A late ticket breathes once a second: unmistakable, never flashing. */
+@keyframes ny-late {
+  0%,
+  100% {
+    border-color: var(--ny-status-payment);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--ny-status-payment) 35%, transparent);
+  }
+}
+
+@utility animate-late {
+  animation: ny-late 2s ease-in-out infinite;
+}
+
+@utility font-wide {
+  font-stretch: 125%;
+}
+
+@utility font-narrow {
+  font-stretch: 87.5%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  html { scroll-behavior: auto; }
+  .animate-rise, .animate-fade, .animate-slide-in, .animate-stamp, .animate-late {
+    animation: none;
+  }
+  [class*="transition"] {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 120ms;
   }
 }
 
@@ -365,19 +527,17 @@
   }
   .ny-table thead tr {
     background: var(--ny-surface-2);
-    border-bottom: 1px solid var(--ny-border);
+    border-bottom: 1px solid var(--ny-border-2);
   }
   .ny-table th {
-    padding: 0.625rem 1rem;
+    padding: 0.5rem 1rem;
     color: var(--ny-muted);
-    font-size: var(--text-overline);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--text-caption);
+    font-weight: 600;
     white-space: nowrap;
   }
   .ny-table td {
-    padding: 0.75rem 1rem;
+    padding: 0.6875rem 1rem;
     border-bottom: 1px solid var(--ny-border);
     vertical-align: middle;
   }
@@ -392,6 +552,18 @@
     border: 1px solid var(--ny-border);
     border-radius: var(--radius-card);
     background: var(--ny-surface);
-    box-shadow: var(--shadow-card);
+  }
+}
+
+/* Section rule used across marketing and back office: a hairline with a label. */
+@layer components {
+  .ny-label {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: 600;
+    color: var(--ny-muted);
+  }
+  .ny-hairline {
+    border-color: var(--ny-border);
   }
 }

@@ -119,7 +119,7 @@ export function ExpensesScreen(): JSX.Element {
                 aria-pressed={activePreset === key}
                 onClick={() => setPeriod(range)}
                 className={cn(
-                  'h-10 rounded-full border px-4 text-caption font-bold transition-colors',
+                  'h-10 rounded-full border px-4 text-caption font-semibold transition-colors',
                   activePreset === key
                     ? 'border-accent bg-accent text-white'
                     : 'border-border-2 bg-surface text-text-2 hover:border-border-4',
@@ -230,7 +230,7 @@ export function ExpensesScreen(): JSX.Element {
                       sortValue: (row) => row.category,
                       cell: (row) => (
                         <div className="min-w-0">
-                          <p className="font-bold">{row.note}</p>
+                          <p className="font-semibold">{row.note}</p>
                           <p className="text-muted text-caption">
                             {row.category}
                             {row.supplier ? ` · ${row.supplier}` : ''}
@@ -264,7 +264,7 @@ export function ExpensesScreen(): JSX.Element {
                       key: 'amount',
                       header: 'Amount',
                       align: 'right',
-                      className: 'font-mono font-semibold tabular-nums whitespace-nowrap',
+                      className: 'font-mono font-medium whitespace-nowrap',
                       sortValue: (row) => row.amountPaisa,
                       cell: (row) => formatPaisa(row.amountPaisa),
                     },
@@ -410,7 +410,7 @@ function RecordExpenseDrawer({
         </div>
 
         <div>
-          <p className="text-text-3 mb-1.5 text-caption font-bold">Category</p>
+          <p className="text-text-3 mb-1.5 text-caption font-semibold">Category</p>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((name) => (
               <button
@@ -419,7 +419,7 @@ function RecordExpenseDrawer({
                 aria-pressed={category === name}
                 onClick={() => setCategory(name)}
                 className={cn(
-                  'rounded-full border px-3.5 py-1.5 text-caption font-bold transition-colors',
+                  'rounded-full border px-3.5 py-1.5 text-caption font-semibold transition-colors',
                   category === name
                     ? 'border-accent bg-accent text-white'
                     : 'border-border-2 bg-surface text-text-2 hover:border-border-4',
@@ -490,7 +490,7 @@ function RecordExpenseDrawer({
         )}
 
         <div>
-          <p className="text-text-3 mb-1.5 text-caption font-bold">Receipt (optional)</p>
+          <p className="text-text-3 mb-1.5 text-caption font-semibold">Receipt (optional)</p>
           <label
             className={cn(
               'border-border-3 hover:border-accent hover:bg-accent-soft flex cursor-pointer items-center gap-3 rounded-card border border-dashed px-4 py-3.5 transition-colors',
@@ -499,7 +499,7 @@ function RecordExpenseDrawer({
           >
             <Paperclip size={18} className="text-muted" aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-bold">{receipt ? receipt.name : 'Attach a photo or PDF'}</span>
+              <span className="block truncate font-semibold">{receipt ? receipt.name : 'Attach a photo or PDF'}</span>
               <span className="text-muted text-caption">PNG, JPEG or PDF, up to 2 MB</span>
             </span>
             <input

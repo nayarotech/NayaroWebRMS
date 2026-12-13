@@ -28,7 +28,7 @@ export function LowStockAlert(): JSX.Element | null {
     <Link
       to="/inventory"
       title={`Low stock: ${names}`}
-      className="border-warn/30 bg-warn/10 text-warn-fg hover:bg-warn/15 hidden items-center gap-2 rounded-control border px-2.5 py-1.5 text-caption font-bold md:flex"
+      className="border-warn/30 bg-warn/10 text-warn-fg hover:bg-warn/15 hidden items-center gap-2 rounded-control border px-2.5 py-1.5 text-caption font-semibold md:flex"
     >
       <PackageX size={15} aria-hidden />
       {ingredients.length === 1 ? `${ingredients[0]!.name} low` : `${String(ingredients.length)} items low`}

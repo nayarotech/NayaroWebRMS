@@ -13,6 +13,9 @@
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",
     "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource-variable/martian-mono": "5.3.1",
+    "@fontsource-variable/mona-sans": "5.3.1",
+    "@fontsource-variable/noto-sans-devanagari": "5.3.2",
     "@fontsource/ibm-plex-mono": "5.2.7",
     "@nayaro/shared": "*",
     "@tanstack/react-query": "5.102.8",

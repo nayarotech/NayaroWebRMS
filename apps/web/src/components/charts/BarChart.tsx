@@ -36,9 +36,9 @@ export function BarChart({
   const top = ticks[ticks.length - 1]!;
 
   return (
-    <figure aria-label={label} className="relative">
-      <div className="flex gap-2" style={{ height }}>
-        <div className="text-muted-3 flex w-12 shrink-0 flex-col-reverse justify-between pb-6 text-right font-mono text-[11px]">
+    <figure aria-label={label} tabIndex={0} className="relative overflow-x-auto">
+      <div className="flex gap-2" style={{ height, minWidth: data.length * 28 + 56 }}>
+        <div className="text-muted-3 flex w-12 shrink-0 flex-col-reverse justify-between pb-6 text-right text-[11px]">
           {ticks.map((tick) => (
             <span key={tick} className="leading-none">
               {formatAxis(tick)}
@@ -61,12 +61,12 @@ export function BarChart({
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(index)}
                 onBlur={() => setActive(null)}
-                className="group flex h-full min-w-0 flex-1 items-end outline-none"
+                className="group focus-visible:ring-accent flex h-full min-w-6 flex-1 items-end focus-visible:ring-2"
               >
                 <span
                   className={cn(
                     'block w-full rounded-t-[4px] transition-opacity',
-                    datum.highlight ? 'bg-accent' : 'bg-accent/55',
+                    datum.highlight ? 'bg-serial' : 'bg-accent/70',
                     active !== null && active !== index && 'opacity-45',
                   )}
                   style={{
@@ -78,7 +78,7 @@ export function BarChart({
           </div>
           <div className="text-muted-3 absolute inset-x-0 bottom-0 flex h-5 gap-[2px] text-[11px]">
             {data.map((datum, index) => (
-              <span key={datum.key} className="min-w-0 flex-1 truncate text-center">
+              <span key={datum.key} className="flex min-w-0 flex-1 justify-center overflow-visible text-center whitespace-nowrap">
                 {index % labelEvery === 0 ? datum.label : ''}
               </span>
             ))}
@@ -92,7 +92,7 @@ export function BarChart({
                 transform: `translateX(${active > data.length / 2 ? '-100%' : '0'})`,
               }}
             >
-              <p className="font-bold">{data[active].title}</p>
+              <p className="font-semibold">{data[active].title}</p>
               <p className="text-muted">{data[active].detail}</p>
             </div>
           )}
@@ -133,15 +133,15 @@ export function RankedBars({
       {rows.map((row) => (
         <li key={row.key} title={`${row.label}: ${formatValue(row.value)}`}>
           <div className="mb-1 flex items-baseline gap-3 text-body">
-            <span className="min-w-0 flex-1 truncate font-semibold">{row.label}</span>
+            <span className="min-w-0 flex-1 truncate font-medium">{row.label}</span>
             {row.note !== undefined && <span className="text-muted text-caption">{row.note}</span>}
-            <span className={cn('text-caption font-semibold tabular-nums', !quiet && 'font-mono')}>
+            <span className={cn('text-caption font-medium', !quiet && 'font-mono')}>
               {formatValue(row.value)}
             </span>
           </div>
-          <div className={cn('bg-neutral-tint rounded-full', quiet ? 'h-1' : 'h-2')}>
+          <div className={cn('bg-neutral-tint rounded-[2px]', quiet ? 'h-1' : 'h-1.5')}>
             <div
-              className={cn('rounded-full', quiet ? 'bg-text-3/40 h-1' : 'bg-accent h-2')}
+              className={cn('rounded-[2px]', quiet ? 'bg-text-3/40 h-1' : 'bg-accent h-1.5')}
               style={{ width: `${(row.value / max) * 100}%` }}
             />
           </div>

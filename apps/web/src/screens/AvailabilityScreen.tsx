@@ -113,9 +113,9 @@ export function AvailabilityScreen(): JSX.Element {
                       setReason(quick);
                     }}
                     className={cn(
-                      'rounded-full border px-2.5 py-1 text-caption font-semibold transition-colors',
+                      'rounded-full border px-2.5 py-1 text-caption font-medium transition-colors',
                       reason === quick
-                        ? 'border-accent bg-accent-soft text-accent-hover'
+                        ? 'border-accent bg-accent-soft text-accent-text'
                         : 'border-border-2 text-muted hover:border-border-4 hover:text-text-2',
                     )}
                   >
@@ -153,7 +153,7 @@ export function AvailabilityScreen(): JSX.Element {
                   aria-pressed={filter === value}
                   onClick={() => setFilter(value)}
                   className={cn(
-                    'h-10 rounded-full border px-4 text-caption font-bold transition-colors',
+                    'h-10 rounded-full border px-4 text-caption font-semibold transition-colors',
                     filter === value
                       ? 'border-accent bg-accent text-white'
                       : 'border-border-2 bg-surface text-text-2 hover:border-border-4',
@@ -181,7 +181,7 @@ export function AvailabilityScreen(): JSX.Element {
         ) : (
           groups.map(([category, rows]) => (
             <section key={category}>
-              <h2 className="text-muted mb-2.5 flex items-center gap-2 text-overline font-bold tracking-wider uppercase">
+              <h2 className="text-muted mb-2.5 flex items-center gap-2 text-caption font-semibold">
                 {category}
                 <span className="bg-neutral-tint rounded-full px-1.5">{rows.length}</span>
               </h2>
@@ -199,9 +199,9 @@ export function AvailabilityScreen(): JSX.Element {
                       <span
                         aria-hidden
                         className={cn(
-                          'grid size-10 shrink-0 place-items-center rounded-control text-body font-extrabold',
+                          'grid size-10 shrink-0 place-items-center rounded-control text-body font-bold',
                           state === 'on'
-                            ? 'bg-accent-soft text-accent-hover'
+                            ? 'bg-accent-soft text-accent-text'
                             : state === 'off'
                               ? 'bg-danger/10 text-danger-fg'
                               : 'bg-warn/14 text-warn-fg',
@@ -210,7 +210,7 @@ export function AvailabilityScreen(): JSX.Element {
                         {row.name.charAt(0)}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-bold">{row.name}</p>
+                        <p className="truncate font-semibold">{row.name}</p>
                         <div className="mt-1">
                           {state === 'on' ? (
                             <Badge tone="success" dot>

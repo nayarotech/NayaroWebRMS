@@ -195,6 +195,7 @@ export async function verifyRegistration(
     { ...payload, owner: { ...owner, password: '' } },
     passwordHash,
     email,
+    { trialAbuseCheck: true },
   );
   // Gone once used, so the same code can never create a second restaurant.
   await prisma.pendingRegistration.delete({ where: { email } }).catch(() => undefined);

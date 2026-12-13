@@ -68,10 +68,10 @@ export function SalesCard({ report }: { readonly report: DailyReportResponse }):
             muted={expenses.totalPaisa === 0}
           />
           <div className="border-border mt-1 flex items-baseline border-t pt-2.5">
-            <span className="flex-1 text-body font-bold">Left after refunds and expenses</span>
+            <span className="flex-1 text-body font-semibold">Left after refunds and expenses</span>
             <span
               className={cn(
-                'text-heading font-extrabold tabular-nums',
+                'text-heading font-bold',
                 kept < 0 && 'text-danger-fg',
               )}
             >
@@ -138,7 +138,7 @@ export function PaymentsCard({ report }: { readonly report: DailyReportResponse 
                 <li key={row.id} className="flex items-start gap-3 py-2 text-body">
                   <Undo2 size={15} aria-hidden className="text-danger-fg mt-1 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold">
+                    <p className="font-medium">
                       {METHOD_LABEL[row.method]} refund
                       <span className="text-muted-2 ml-1.5 text-caption font-medium">
                         {row.staff.name} · {formatTime(row.createdAt)}
@@ -146,7 +146,7 @@ export function PaymentsCard({ report }: { readonly report: DailyReportResponse 
                     </p>
                     <p className="text-muted truncate text-caption">“{row.reason}”</p>
                   </div>
-                  <span className="text-danger-fg tabular-nums">
+                  <span className="text-danger-fg">
                     {formatPaisa(-row.amountPaisa)}
                   </span>
                 </li>

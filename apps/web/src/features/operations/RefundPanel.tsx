@@ -18,15 +18,15 @@ export function RefundPanel({ invoice, mayRefund }: { invoice: InvoiceDto; mayRe
   const refunds = invoice.settlement.payments.flatMap((row) => row.refunds);
   if (invoice.status !== 'ACTIVE' || invoice.settlement.remainingPaisa !== 0) return null;
   return (
-    <div className="border-border-2 mt-4 rounded-xl border p-4">
-      <h3 className="font-bold">Refunds</h3>
+    <div className="border-border-2 mt-4 rounded-card border p-4">
+      <h3 className="font-semibold">Refunds</h3>
       {refunds.length === 0 && <p className="text-muted text-sm">No refunds recorded.</p>}
       {refunds.map((row) => (
         <div key={row.id} className="my-2 text-sm">
           {formatPaisa(row.amountPaisa)} · {row.method} · {row.staff.name} ·{' '}
           {new Date(row.createdAt).toLocaleString()}
           <p>{row.reason}</p>
-          <button className="text-accent-hover underline" onClick={() => setPrinting(row)}>
+          <button className="text-accent-text underline" onClick={() => setPrinting(row)}>
             Print refund receipt
           </button>
         </div>
@@ -93,7 +93,7 @@ export function RefundPanel({ invoice, mayRefund }: { invoice: InvoiceDto; mayRe
           </label>
           <button
             type="button"
-            className="text-accent-hover text-left text-sm underline"
+            className="text-accent-text text-left text-sm underline"
             disabled={!payment}
             onClick={() => setAmount((available / 100).toFixed(2))}
           >

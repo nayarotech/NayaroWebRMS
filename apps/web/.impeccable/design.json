@@ -1,0 +1,694 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T22:10:43.918725Z",
+  "title": "Design System: Nayaro RMS",
+  "extensions": {
+    "colorMeta": {
+      "vermilion": {
+        "role": "primary",
+        "displayName": "Vermilion",
+        "canonical": "#c93a1b",
+        "tonalRamp": [
+          "oklch(15% 0.0554 33.54)",
+          "oklch(25% 0.1108 33.54)",
+          "oklch(35% 0.1570 33.54)",
+          "oklch(45% 0.1847 33.54)",
+          "oklch(60% 0.1847 33.54)",
+          "oklch(75% 0.1385 33.54)",
+          "oklch(88% 0.0646 33.54)",
+          "oklch(95% 0.0277 33.54)"
+        ]
+      },
+      "vermilion-hover": {
+        "role": "primary",
+        "displayName": "Vermilion Hover",
+        "canonical": "#b0310f",
+        "tonalRamp": [
+          "oklch(15% 0.0506 34.68)",
+          "oklch(25% 0.1013 34.68)",
+          "oklch(35% 0.1435 34.68)",
+          "oklch(45% 0.1688 34.68)",
+          "oklch(60% 0.1688 34.68)",
+          "oklch(75% 0.1266 34.68)",
+          "oklch(88% 0.0591 34.68)",
+          "oklch(95% 0.0253 34.68)"
+        ]
+      },
+      "vermilion-strong": {
+        "role": "primary",
+        "displayName": "Vermilion Strong",
+        "canonical": "#a82f13",
+        "tonalRamp": [
+          "oklch(15% 0.0486 33.92)",
+          "oklch(25% 0.0971 33.92)",
+          "oklch(35% 0.1376 33.92)",
+          "oklch(45% 0.1619 33.92)",
+          "oklch(60% 0.1619 33.92)",
+          "oklch(75% 0.1214 33.92)",
+          "oklch(88% 0.0566 33.92)",
+          "oklch(95% 0.0243 33.92)"
+        ]
+      },
+      "vermilion-text": {
+        "role": "primary",
+        "displayName": "Vermilion Text",
+        "canonical": "#b8361a",
+        "tonalRamp": [
+          "oklch(15% 0.0514 33.56)",
+          "oklch(25% 0.1027 33.56)",
+          "oklch(35% 0.1455 33.56)",
+          "oklch(45% 0.1712 33.56)",
+          "oklch(60% 0.1712 33.56)",
+          "oklch(75% 0.1284 33.56)",
+          "oklch(88% 0.0599 33.56)",
+          "oklch(95% 0.0257 33.56)"
+        ]
+      },
+      "courtyard": {
+        "role": "neutral",
+        "displayName": "Courtyard",
+        "canonical": "#faf9f6",
+        "tonalRamp": [
+          "oklch(15% 0.0012 91.45)",
+          "oklch(25% 0.0025 91.45)",
+          "oklch(35% 0.0035 91.45)",
+          "oklch(45% 0.0041 91.45)",
+          "oklch(60% 0.0041 91.45)",
+          "oklch(75% 0.0031 91.45)",
+          "oklch(88% 0.0014 91.45)",
+          "oklch(95% 0.0006 91.45)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(25% 0.0000 89.88)",
+          "oklch(35% 0.0000 89.88)",
+          "oklch(45% 0.0000 89.88)",
+          "oklch(60% 0.0000 89.88)",
+          "oklch(75% 0.0000 89.88)",
+          "oklch(88% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "surface-quiet": {
+        "role": "neutral",
+        "displayName": "Surface Quiet",
+        "canonical": "#f5f4f0",
+        "tonalRamp": [
+          "oklch(15% 0.0016 95.10)",
+          "oklch(25% 0.0032 95.10)",
+          "oklch(35% 0.0046 95.10)",
+          "oklch(45% 0.0054 95.10)",
+          "oklch(60% 0.0054 95.10)",
+          "oklch(75% 0.0041 95.10)",
+          "oklch(88% 0.0019 95.10)",
+          "oklch(95% 0.0008 95.10)"
+        ]
+      },
+      "neutral-tint": {
+        "role": "neutral",
+        "displayName": "Neutral Tint",
+        "canonical": "#ebe8e2",
+        "tonalRamp": [
+          "oklch(15% 0.0026 84.57)",
+          "oklch(25% 0.0052 84.57)",
+          "oklch(35% 0.0074 84.57)",
+          "oklch(45% 0.0087 84.57)",
+          "oklch(60% 0.0087 84.57)",
+          "oklch(75% 0.0065 84.57)",
+          "oklch(88% 0.0030 84.57)",
+          "oklch(95% 0.0013 84.57)"
+        ]
+      },
+      "charcoal": {
+        "role": "neutral",
+        "displayName": "Charcoal",
+        "canonical": "#1c1a17",
+        "tonalRamp": [
+          "oklch(15% 0.0020 78.18)",
+          "oklch(25% 0.0039 78.18)",
+          "oklch(35% 0.0055 78.18)",
+          "oklch(45% 0.0065 78.18)",
+          "oklch(60% 0.0065 78.18)",
+          "oklch(75% 0.0049 78.18)",
+          "oklch(88% 0.0023 78.18)",
+          "oklch(95% 0.0010 78.18)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "canonical": "#2a2723",
+        "tonalRamp": [
+          "oklch(15% 0.0025 75.24)",
+          "oklch(25% 0.0051 75.24)",
+          "oklch(35% 0.0072 75.24)",
+          "oklch(45% 0.0085 75.24)",
+          "oklch(60% 0.0085 75.24)",
+          "oklch(75% 0.0064 75.24)",
+          "oklch(88% 0.0030 75.24)",
+          "oklch(95% 0.0013 75.24)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#5f5951",
+        "tonalRamp": [
+          "oklch(15% 0.0045 75.23)",
+          "oklch(25% 0.0089 75.23)",
+          "oklch(35% 0.0126 75.23)",
+          "oklch(45% 0.0148 75.23)",
+          "oklch(60% 0.0148 75.23)",
+          "oklch(75% 0.0111 75.23)",
+          "oklch(88% 0.0052 75.23)",
+          "oklch(95% 0.0022 75.23)"
+        ]
+      },
+      "muted-secondary": {
+        "role": "neutral",
+        "displayName": "Muted Secondary",
+        "canonical": "#67615a",
+        "tonalRamp": [
+          "oklch(15% 0.0040 71.76)",
+          "oklch(25% 0.0080 71.76)",
+          "oklch(35% 0.0113 71.76)",
+          "oklch(45% 0.0134 71.76)",
+          "oklch(60% 0.0134 71.76)",
+          "oklch(75% 0.0100 71.76)",
+          "oklch(88% 0.0047 71.76)",
+          "oklch(95% 0.0020 71.76)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e8e5df",
+        "tonalRamp": [
+          "oklch(15% 0.0026 84.57)",
+          "oklch(25% 0.0052 84.57)",
+          "oklch(35% 0.0074 84.57)",
+          "oklch(45% 0.0087 84.57)",
+          "oklch(60% 0.0087 84.57)",
+          "oklch(75% 0.0065 84.57)",
+          "oklch(88% 0.0030 84.57)",
+          "oklch(95% 0.0013 84.57)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "canonical": "#c9c3b9",
+        "tonalRamp": [
+          "oklch(15% 0.0046 80.70)",
+          "oklch(25% 0.0092 80.70)",
+          "oklch(35% 0.0130 80.70)",
+          "oklch(45% 0.0153 80.70)",
+          "oklch(60% 0.0153 80.70)",
+          "oklch(75% 0.0115 80.70)",
+          "oklch(88% 0.0054 80.70)",
+          "oklch(95% 0.0023 80.70)"
+        ]
+      },
+      "control-border-hover": {
+        "role": "neutral",
+        "displayName": "Control Border Hover",
+        "canonical": "#a9a297",
+        "tonalRamp": [
+          "oklch(15% 0.0053 79.32)",
+          "oklch(25% 0.0106 79.32)",
+          "oklch(35% 0.0150 79.32)",
+          "oklch(45% 0.0176 79.32)",
+          "oklch(60% 0.0176 79.32)",
+          "oklch(75% 0.0132 79.32)",
+          "oklch(88% 0.0062 79.32)",
+          "oklch(95% 0.0026 79.32)"
+        ]
+      },
+      "status-available": {
+        "role": "status",
+        "displayName": "Status Available",
+        "canonical": "#6f6961",
+        "tonalRamp": [
+          "oklch(15% 0.0043 75.26)",
+          "oklch(25% 0.0087 75.26)",
+          "oklch(35% 0.0123 75.26)",
+          "oklch(45% 0.0144 75.26)",
+          "oklch(60% 0.0144 75.26)",
+          "oklch(75% 0.0108 75.26)",
+          "oklch(88% 0.0051 75.26)",
+          "oklch(95% 0.0022 75.26)"
+        ]
+      },
+      "status-occupied": {
+        "role": "status",
+        "displayName": "Status Occupied",
+        "canonical": "#2d5da8",
+        "tonalRamp": [
+          "oklch(15% 0.0394 259.10)",
+          "oklch(25% 0.0788 259.10)",
+          "oklch(35% 0.1117 259.10)",
+          "oklch(45% 0.1314 259.10)",
+          "oklch(60% 0.1314 259.10)",
+          "oklch(75% 0.0985 259.10)",
+          "oklch(88% 0.0460 259.10)",
+          "oklch(95% 0.0197 259.10)"
+        ]
+      },
+      "status-preparing": {
+        "role": "status",
+        "displayName": "Status Preparing",
+        "canonical": "#a35c00",
+        "tonalRamp": [
+          "oklch(15% 0.0378 61.65)",
+          "oklch(25% 0.0755 61.65)",
+          "oklch(35% 0.1070 61.65)",
+          "oklch(45% 0.1259 61.65)",
+          "oklch(60% 0.1259 61.65)",
+          "oklch(75% 0.0944 61.65)",
+          "oklch(88% 0.0441 61.65)",
+          "oklch(95% 0.0189 61.65)"
+        ]
+      },
+      "status-ready": {
+        "role": "status",
+        "displayName": "Status Ready",
+        "canonical": "#1e7a4c",
+        "tonalRamp": [
+          "oklch(15% 0.0335 156.41)",
+          "oklch(25% 0.0669 156.41)",
+          "oklch(35% 0.0948 156.41)",
+          "oklch(45% 0.1115 156.41)",
+          "oklch(60% 0.1115 156.41)",
+          "oklch(75% 0.0837 156.41)",
+          "oklch(88% 0.0390 156.41)",
+          "oklch(95% 0.0167 156.41)"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "oklch(15% 0.0546 29.51)",
+          "oklch(25% 0.1092 29.51)",
+          "oklch(35% 0.1547 29.51)",
+          "oklch(45% 0.1821 29.51)",
+          "oklch(60% 0.1821 29.51)",
+          "oklch(75% 0.1365 29.51)",
+          "oklch(88% 0.0637 29.51)",
+          "oklch(95% 0.0273 29.51)"
+        ]
+      },
+      "dark-courtyard": {
+        "role": "neutral",
+        "displayName": "Dark Courtyard",
+        "canonical": "#141311",
+        "tonalRamp": [
+          "oklch(15% 0.0013 84.59)",
+          "oklch(25% 0.0026 84.59)",
+          "oklch(35% 0.0037 84.59)",
+          "oklch(45% 0.0043 84.59)",
+          "oklch(60% 0.0043 84.59)",
+          "oklch(75% 0.0032 84.59)",
+          "oklch(88% 0.0015 84.59)",
+          "oklch(95% 0.0006 84.59)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "canonical": "#1c1a18",
+        "tonalRamp": [
+          "oklch(15% 0.0015 67.57)",
+          "oklch(25% 0.0030 67.57)",
+          "oklch(35% 0.0042 67.57)",
+          "oklch(45% 0.0050 67.57)",
+          "oklch(60% 0.0050 67.57)",
+          "oklch(75% 0.0037 67.57)",
+          "oklch(88% 0.0017 67.57)",
+          "oklch(95% 0.0007 67.57)"
+        ]
+      },
+      "dark-surface-quiet": {
+        "role": "neutral",
+        "displayName": "Dark Surface Quiet",
+        "canonical": "#191715",
+        "tonalRamp": [
+          "oklch(15% 0.0015 67.54)",
+          "oklch(25% 0.0030 67.54)",
+          "oklch(35% 0.0043 67.54)",
+          "oklch(45% 0.0050 67.54)",
+          "oklch(60% 0.0050 67.54)",
+          "oklch(75% 0.0038 67.54)",
+          "oklch(88% 0.0018 67.54)",
+          "oklch(95% 0.0008 67.54)"
+        ]
+      },
+      "dark-charcoal": {
+        "role": "neutral",
+        "displayName": "Dark Charcoal",
+        "canonical": "#f3f1ec",
+        "tonalRamp": [
+          "oklch(15% 0.0021 88.64)",
+          "oklch(25% 0.0042 88.64)",
+          "oklch(35% 0.0059 88.64)",
+          "oklch(45% 0.0070 88.64)",
+          "oklch(60% 0.0070 88.64)",
+          "oklch(75% 0.0052 88.64)",
+          "oklch(88% 0.0024 88.64)",
+          "oklch(95% 0.0010 88.64)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted",
+        "canonical": "#aaa399",
+        "tonalRamp": [
+          "oklch(15% 0.0049 77.03)",
+          "oklch(25% 0.0098 77.03)",
+          "oklch(35% 0.0139 77.03)",
+          "oklch(45% 0.0164 77.03)",
+          "oklch(60% 0.0164 77.03)",
+          "oklch(75% 0.0123 77.03)",
+          "oklch(88% 0.0057 77.03)",
+          "oklch(95% 0.0025 77.03)"
+        ]
+      },
+      "dark-hairline": {
+        "role": "neutral",
+        "displayName": "Dark Hairline",
+        "canonical": "#2c2925",
+        "tonalRamp": [
+          "oklch(15% 0.0025 75.24)",
+          "oklch(25% 0.0051 75.24)",
+          "oklch(35% 0.0072 75.24)",
+          "oklch(45% 0.0084 75.24)",
+          "oklch(60% 0.0084 75.24)",
+          "oklch(75% 0.0063 75.24)",
+          "oklch(88% 0.0029 75.24)",
+          "oklch(95% 0.0013 75.24)"
+        ]
+      },
+      "dark-control-border": {
+        "role": "neutral",
+        "displayName": "Dark Control Border",
+        "canonical": "#48433c",
+        "tonalRamp": [
+          "oklch(15% 0.0040 76.44)",
+          "oklch(25% 0.0081 76.44)",
+          "oklch(35% 0.0114 76.44)",
+          "oklch(45% 0.0134 76.44)",
+          "oklch(60% 0.0134 76.44)",
+          "oklch(75% 0.0101 76.44)",
+          "oklch(88% 0.0047 76.44)",
+          "oklch(95% 0.0020 76.44)"
+        ]
+      },
+      "dark-selected": {
+        "role": "neutral",
+        "displayName": "Dark Selected",
+        "canonical": "#ece6dc",
+        "tonalRamp": [
+          "oklch(15% 0.0045 80.71)",
+          "oklch(25% 0.0089 80.71)",
+          "oklch(35% 0.0127 80.71)",
+          "oklch(45% 0.0149 80.71)",
+          "oklch(60% 0.0149 80.71)",
+          "oklch(75% 0.0112 80.71)",
+          "oklch(88% 0.0052 80.71)",
+          "oklch(95% 0.0022 80.71)"
+        ]
+      },
+      "dark-vermilion-text": {
+        "role": "primary",
+        "displayName": "Dark Vermilion Text",
+        "canonical": "#ff8a63",
+        "tonalRamp": [
+          "oklch(15% 0.0456 39.04)",
+          "oklch(25% 0.0912 39.04)",
+          "oklch(35% 0.1292 39.04)",
+          "oklch(45% 0.1520 39.04)",
+          "oklch(60% 0.1520 39.04)",
+          "oklch(75% 0.1140 39.04)",
+          "oklch(88% 0.0532 39.04)",
+          "oklch(95% 0.0228 39.04)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Operational display typography."
+      },
+      "marketing-display": {
+        "displayName": "Marketing Display",
+        "purpose": "Marketing headlines."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Operational title typography."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Operational heading typography."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Operational body typography."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Operational caption typography."
+      },
+      "serial": {
+        "displayName": "Serial",
+        "purpose": "Operational serial typography."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 0 var(--ny-shadow-1)",
+        "purpose": "Minimal surface separation."
+      },
+      {
+        "name": "raised",
+        "value": "0 1px 2px var(--ny-shadow-1), 0 4px 12px -6px var(--ny-shadow-2)",
+        "purpose": "Menus and floating controls."
+      },
+      {
+        "name": "overlay",
+        "value": "0 24px 48px -16px var(--ny-shadow-2), 0 2px 6px var(--ny-shadow-1)",
+        "purpose": "Dialogs and drawers."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Short state transitions."
+      },
+      {
+        "name": "default-duration",
+        "value": "150ms",
+        "purpose": "Control transitions."
+      },
+      {
+        "name": "rise",
+        "value": "200ms",
+        "purpose": "Short entry of overlays."
+      },
+      {
+        "name": "slide-in",
+        "value": "220ms",
+        "purpose": "Drawer entry."
+      },
+      {
+        "name": "committed-state",
+        "value": "280ms",
+        "purpose": "Optional status confirmation, no rotation."
+      },
+      {
+        "name": "reduced-motion-feedback",
+        "value": "120ms color, background-color, border-color, box-shadow",
+        "purpose": "Entry/status motion is disabled; nonspatial control feedback remains."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ],
+    "focus": {
+      "value": "2px solid var(--ny-text); outline-offset: 2px",
+      "purpose": "Global visible keyboard focus."
+    },
+    "source": "DESIGN.md; src/styles/globals.css; src/screens/LandingScreen.tsx; src/components/ui/Button.tsx; src/components/ui/Field.tsx; src/components/ui/Modal.tsx; src/features/billing/components/Checkout.tsx; src/screens/KitchenScreen.tsx; src/assets/product/checkout.webp.json",
+    "darkTheme": "Semantic --ny-* overrides under [data-theme=dark]; use component roles in either theme.",
+    "imagery": {
+      "hero": {
+        "dominant": "src/assets/product/pos.webp",
+        "supporting": [
+          "src/assets/product/kitchen.webp",
+          "src/assets/product/checkout.webp"
+        ],
+        "presentation": "Static layered composition of actual application captures. Demo restaurant and sample data are disclosed; restaurant photography appears lower on the page."
+      },
+      "checkoutProvenance": {
+        "source": "Actual locally running Nayaro RMS checkout; disposable acceptance database; synthetic demo data",
+        "capturedAt": "2026-12-13T22:00:37.302Z",
+        "theme": "light",
+        "manipulation": "Browser element capture; WebP format conversion only. Exact tender plus Rs 500 selected; no settlement performed.",
+        "sidecar": "src/assets/product/checkout.webp.json"
+      }
+    },
+    "sourceFingerprints": {
+      "DESIGN.md": "f337addd2f36fba6dbdd7a27beb78382fa8b39a707d3e1dda7505c84bc1bd53b",
+      "src/styles/globals.css": "f2f7843517e40be7775f4019963cf1a062bc052e06355a290d7440f4cdaf2ea5",
+      "src/screens/LandingScreen.tsx": "4f8b3bc114e87902b787e9fb4d662438c5331457f5063bb1d736a2e5b6d7df73",
+      "src/components/ui/Button.tsx": "fb0926a01880a8e3f0a47d0b4a7e8ec3d9cb1a0606df13c4277edf6169e685a6",
+      "src/components/ui/Field.tsx": "d5620b3d905ba008b2a2c74af5487b0d38e237a6ad4341f37150261ad1bed7f4",
+      "src/components/ui/Modal.tsx": "0e20553460e6ae3da9c930306d45bfe8660c222aae3e1213c4190a0e7e9b1381",
+      "src/features/billing/components/Checkout.tsx": "fe19aa4bbadd81817da99380ea331f3a696437db69ff1ec9d54aa71d1c07f655",
+      "src/screens/KitchenScreen.tsx": "cf69f61d01ca15ab9810113d329be3bb3104261aa5b1a0555427517bdd22ccff",
+      "src/assets/product/checkout.webp.json": "81fbf5e171e278cb41e896620505f5ca2a5c1e80693e6fdbe75f738e122b3d73"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The primary task on a surface.",
+      "html": "<button class=\"ds-primary\">Send to kitchen</button>",
+      "css": ".ds-primary{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;height:40px;padding:0 14px;border:0;border-radius:4px;background:var(--ny-accent,#c93a1b);color:#fff;font-weight:600;cursor:pointer}.ds-primary:hover{background:var(--ny-accent-strong,#a82f13)}.ds-primary:focus-visible{outline:2px solid var(--ny-text,#1c1a17);outline-offset:2px;}.ds-primary:active{transform:translateY(1px)}.ds-primary:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A secondary operation.",
+      "html": "<button class=\"ds-secondary\">Print bill</button>",
+      "css": ".ds-secondary{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;height:40px;padding:0 14px;border:1px solid var(--ny-border-3,#c9c3b9);border-radius:4px;background:var(--ny-surface,#fff);color:var(--ny-text-2,#2a2723);font-weight:600}.ds-secondary:hover{background:var(--ny-surface-2,#f5f4f0);border-color:var(--ny-border-4,#a9a297)}.ds-secondary:focus-visible{outline:2px solid var(--ny-text,#1c1a17);outline-offset:2px;}.ds-secondary:active{background:var(--ny-neutral-tint,#ebe8e2)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "A labeled operational input.",
+      "html": "<label class=\"ds-field\">Payment reference<input class=\"ds-input\" placeholder=\"Transaction ID\" /></label>",
+      "css": ".ds-field{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;display:grid;gap:6px;color:var(--ny-text-2,#2a2723);font-size:12px;font-weight:600}.ds-input{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;box-sizing:border-box;height:40px;padding:0 12px;border:1px solid var(--ny-border-3,#c9c3b9);border-radius:4px;color:var(--ny-text,#1c1a17);background:var(--ny-field,#fff)}.ds-input:hover{border-color:var(--ny-border-4,#a9a297)}.ds-input:focus-visible{outline:2px solid var(--ny-text,#1c1a17);outline-offset:2px;border-color:var(--ny-accent,#c93a1b)}.ds-input:active{border-color:var(--ny-accent,#c93a1b)}"
+    },
+    {
+      "name": "Active Navigation",
+      "kind": "nav",
+      "refersTo": "rail-item-active",
+      "description": "An active destination in the quiet operations rail.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Main\"><a class=\"ds-nav\" href=\"#\" aria-current=\"page\">Tables</a></nav>",
+      "css": ".ds-rail{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;padding:12px;background:var(--ny-sidebar,#f5f4f0)}.ds-nav{display:block;padding:10px 12px;border-radius:4px;background:var(--ny-rail-active,#fff);color:var(--ny-rail-active-text,#1c1a17);text-decoration:none;font-weight:600}.ds-nav:hover{background:var(--ny-neutral-tint,#ebe8e2)}.ds-nav:focus-visible{outline:2px solid var(--ny-text,#1c1a17);outline-offset:2px;}.ds-nav:active{background:var(--ny-surface-3,#f0eee9)}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "A compact textual status indicator.",
+      "html": "<span class=\"ds-badge\">Trial</span>",
+      "css": ".ds-badge{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;display:inline-flex;align-items:center;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600;background:var(--ny-neutral-tint,#ebe8e2);color:var(--ny-muted,#5f5951)}.ds-badge:hover{background:var(--ny-surface-3,#f0eee9)}.ds-badge:focus-visible{outline:2px solid var(--ny-text,#1c1a17);outline-offset:2px;}.ds-badge:active{background:var(--ny-neutral-tint,#ebe8e2)}"
+    },
+    {
+      "name": "Working Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A bounded back-office working surface.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-card-title\">Payments to Nayaro</h2><p class=\"ds-card-copy\">No subscription payments yet.</p></section>",
+      "css": ".ds-card{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;padding:16px 20px 20px;border:1px solid var(--ny-border,#e8e5df);border-radius:6px;background:var(--ny-surface,#fff);color:var(--ny-text,#1c1a17)}.ds-card-title{margin:0;font-size:16px;line-height:22px;font-weight:600}.ds-card-copy{margin:8px 0 0;color:var(--ny-muted,#5f5951)}.ds-card:hover{border-color:var(--ny-border-2,#dcd8d0)}.ds-card:focus-visible{outline:2px solid var(--ny-text,#1c1a17);outline-offset:2px;}.ds-card:active{border-color:var(--ny-border-3,#c9c3b9)}"
+    },
+    {
+      "name": "Menu Tile",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "A bilingual dish with its price and selected quantity.",
+      "html": "<button class=\"ds-menu\"><span class=\"ds-menu-name\">Chicken Momo</span><span class=\"ds-menu-nepali\">चिकन मोमो</span><span class=\"ds-menu-price\">Rs 220.00</span></button>",
+      "css": ".ds-menu{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;display:flex;min-width:150px;min-height:112px;flex-direction:column;align-items:flex-start;padding:12px;border:1px solid var(--ny-border-3,#c9c3b9);border-radius:4px;background:var(--ny-surface,#fff);color:var(--ny-text,#1c1a17);text-align:left}.ds-menu-name,.ds-menu-price{font-weight:600}.ds-menu-nepali{font-size:12px;color:var(--ny-muted,#5f5951)}.ds-menu-price{margin-top:auto;padding-top:20px}.ds-menu:hover{border-color:var(--ny-accent,#c93a1b)}.ds-menu:focus-visible{outline:2px solid var(--ny-text,#1c1a17);outline-offset:2px;}.ds-menu:active{background:var(--ny-accent-soft,rgba(201,58,27,.08))}"
+    },
+    {
+      "name": "Payment Tile",
+      "kind": "custom",
+      "refersTo": "payment-tile-selected",
+      "description": "Selected tender method, with an explicit text label.",
+      "html": "<button class=\"ds-payment\" role=\"radio\" aria-checked=\"true\"><span class=\"ds-payment-name\">Cash</span><span class=\"ds-payment-hint\">Change worked out</span></button>",
+      "css": ".ds-payment{font-family:'Archivo Variable','Noto Sans Devanagari Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.3125rem;display:flex;min-height:64px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 12px;border:1px solid var(--ny-selected,#1c1a17);border-radius:6px;background:var(--ny-selected,#1c1a17);color:var(--ny-on-selected,#fff)}.ds-payment-name{font-size:15px;font-weight:600}.ds-payment-hint{font-size:12px;opacity:.75}.ds-payment:hover{filter:brightness(.96)}.ds-payment:focus-visible{outline:2px solid var(--ny-text,#1c1a17);outline-offset:2px;}.ds-payment:active{transform:translateY(1px)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Modern Courtyard",
+    "overview": "Modern Courtyard is a warm, precise restaurant workspace: white working surfaces open onto a quiet warm-white ground, with charcoal type and a single vermilion action. Swiss-grid discipline supplies alignment and rhythm; Nepal appears in rupees, fiscal-year references and bilingual dish names. The identity is independent of Nayaro Technology’s corporate palette.\n\nMarketing persuades with confident Archivo typography and actual product screens. Operational surfaces prioritize the current order, ticket, bill and task. The user-approved merge retains bilingual content, clear statuses, accessible controls and honest financial presentation while retiring the banknote imagery, ornamental serials, specimen stamps and rotated seals of the previous direction.",
+    "keyCharacteristics": [
+      "Warm neutrals, charcoal text and restrained vermilion emphasis.",
+      "One Archivo family, Noto Sans Devanagari fallback and tabular operational figures.",
+      "Compact operational layouts, hairline separation and restrained 4/6/8px radii.",
+      "Actual application captures as product proof, with sample-data captions.",
+      "Text and icons carry operational status alongside color."
+    ],
+    "rules": [
+      {
+        "name": "The One Live Action Rule",
+        "body": "Use vermilion for the primary action and operational emphasis; selection uses charcoal on light surfaces and warm paper on dark surfaces.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mark-and-Word Rule",
+        "body": "Operational status must remain understandable through its text and icon, without color alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Use Archivo for marketing, controls, figures and document identifiers; render Nepali with Noto Sans Devanagari in the same stack.",
+        "section": "typography"
+      },
+      {
+        "name": "The Working Surface Rule",
+        "body": "Separate work through alignment, tonal layers and hairlines; reserve substantial elevation for overlays and the product composition.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the shared semantic tokens so light and dark themes follow the same component roles.",
+      "Do show the Nepali name beside the English name wherever that content exists.",
+      "Do keep money, quantities and timers tabular, and take subscription prices from the database-backed catalogue.",
+      "Do name operational states and pair them with meaningful icons where the status component supports them.",
+      "Do use actual product screens and a plain demo-data caption when showing sample operations.",
+      "Do provide visible keyboard focus, labeled inputs, clear errors and responsive operational actions."
+    ],
+    "donts": [
+      "Don’t reintroduce banknote ornaments, guilloche, microprint, specimen stamps or rotated seals.",
+      "Don’t replace the Modern Courtyard identity with corporate blue, purple gradients, gradient text or decorative glass.",
+      "Don’t use a side stripe as the selection treatment; use the established complete border or tonal selected surface.",
+      "Don’t use monospace as an operational costume; code and keyboard notation remain semantic exceptions.",
+      "Don’t invent prices, integrations, customer claims, testimonials, certification or regulatory approval.",
+      "Don’t turn compact operational screens into repetitive marketing cards or delay service with decorative motion."
+    ]
+  }
+}

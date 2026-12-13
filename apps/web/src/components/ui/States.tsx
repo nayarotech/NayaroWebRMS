@@ -53,10 +53,8 @@ export function EmptyState({
 }: EmptyStateProps): JSX.Element {
   return (
     <div className={cn('flex flex-col items-center px-6 py-14 text-center', className)}>
-      <span className="bg-accent-soft text-accent-hover grid size-12 place-items-center rounded-card">
-        <Icon aria-hidden size={22} strokeWidth={2} />
-      </span>
-      <h3 className="mt-4 text-heading font-extrabold tracking-tight">{title}</h3>
+      <Icon aria-hidden size={28} strokeWidth={1.6} className="text-muted-3" />
+      <h3 className="mt-3 text-heading font-semibold tracking-[-0.01em]">{title}</h3>
       {description !== undefined && (
         <p className="text-muted mt-1.5 max-w-md text-body">{description}</p>
       )}
@@ -118,7 +116,7 @@ export function InlineAlert({
   const tones = {
     danger: 'border-danger/30 bg-danger/8 text-danger-fg',
     warning: 'border-warn/30 bg-warn/10 text-warn-fg',
-    info: 'border-accent/25 bg-accent-soft text-accent-hover',
+    info: 'border-accent/25 bg-accent-soft text-accent-text',
     success: 'border-ok/30 bg-ok/10 text-ok-fg',
   } as const;
   return (

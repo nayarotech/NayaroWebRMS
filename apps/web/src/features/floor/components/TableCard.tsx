@@ -1,9 +1,8 @@
 import type { JSX } from 'react';
-import { Pencil } from 'lucide-react';
+import { Pencil, Users } from 'lucide-react';
 import type { FloorTable } from '@nayaro/shared';
 import { cn } from '@/lib/utils';
 import { TABLE_STATUS_PRESENTATION } from '../tableStatus';
-import { TableStatusBadge } from './TableStatusBadge';
 
 export interface TableCardProps {
   readonly table: FloorTable;
@@ -50,32 +49,42 @@ export function TableCard({ table, areaName, onOpen, onBill, onEdit }: TableCard
   const billable = onBill !== undefined && table.isActive && table.status !== 'AVAILABLE';
   const awaitingPayment = table.status === 'AWAITING_PAYMENT';
 
+  const StatusIcon = presentation.icon;
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-2 px-3.5 pt-3">
         <div className="min-w-0">
-          <h3 className="truncate text-[17px] font-extrabold tracking-tight">{table.name}</h3>
+          <h3 className="font-display truncate text-[24px] leading-none font-bold tracking-[-0.01em]">
+            {table.name}
+          </h3>
           {areaName !== undefined && (
-            <p className="text-muted-2 truncate text-[11.5px] font-semibold">{areaName}</p>
+            <p className="text-muted-2 mt-1 truncate text-[11.5px]">{areaName}</p>
           )}
         </div>
-        <span className="text-muted-2 shrink-0 font-mono text-[11px] font-semibold">
-          {table.capacity} seats
+        <span className="text-muted-2 flex shrink-0 items-center gap-1 text-[11.5px]">
+          <Users size={12} aria-hidden />
+          {table.capacity}
         </span>
       </div>
 
-      <div className="mt-auto pt-3">
-        <TableStatusBadge status={table.status} />
-        <p className="text-muted-2 mt-1 text-[11.5px] leading-snug">
-          {table.isActive ? presentation.action : 'Out of service'}
-        </p>
-      </div>
+      <p className="text-muted mt-auto px-3.5 pt-2 pb-2 text-[11.5px] leading-snug">
+        {table.isActive ? presentation.action : 'Out of service'}
+      </p>
+      <span
+        className={cn(
+          'flex h-8 items-center gap-1.5 px-3.5 text-[12.5px] font-semibold',
+          table.isActive ? presentation.strip : 'bg-neutral-tint text-muted',
+        )}
+      >
+        <StatusIcon aria-hidden size={14} strokeWidth={2.4} />
+        {presentation.label}
+      </span>
     </>
   );
 
   const shell = cn(
-    'flex min-h-[132px] w-full flex-col rounded-card border p-4 text-left transition-colors',
-    presentation.card,
+    'flex min-h-[128px] w-full flex-col overflow-hidden rounded-card border text-left transition-[border-color,transform] duration-100',
+    table.status === 'AVAILABLE' ? 'border-border-2 bg-surface' : presentation.card,
     !table.isActive && 'opacity-55',
   );
   const label = `${table.name}, ${presentation.label.toLowerCase()}, seats ${String(table.capacity)}`;
@@ -96,13 +105,13 @@ export function TableCard({ table, areaName, onOpen, onBill, onEdit }: TableCard
         onBill(table);
       }}
       className={cn(
-        'w-full rounded-xl border px-3 py-2 text-[12.5px] font-bold transition-colors',
-        'focus-visible:ring-accent-hover/50 outline-none focus-visible:ring-2',
+        'h-10 w-full rounded-control border px-3 text-[13px] font-semibold transition-colors',
+        'focus-visible:ring-accent/50 outline-none focus-visible:ring-2',
         awaitingPayment
           ? // The bill is already issued and money is owed. This is the most
             // urgent thing on the floor, so it is the loudest control on it.
-            'border-status-payment bg-status-payment text-white'
-          : 'border-border-3 hover:border-accent text-muted hover:text-accent',
+            'border-status-payment bg-status-payment text-on-status hover:brightness-95'
+          : 'border-border-3 bg-surface hover:border-accent text-text-2 hover:text-accent',
       )}
     >
       {awaitingPayment ? 'Take payment →' : 'Bill'}
@@ -119,9 +128,9 @@ export function TableCard({ table, areaName, onOpen, onBill, onEdit }: TableCard
           onEdit(table);
         }}
         className={cn(
-          'border-border-3 text-muted hover:border-accent hover:text-accent grid shrink-0 place-items-center rounded-xl border px-2.5 py-2 transition-colors',
+          'border-border-3 bg-surface text-muted hover:border-accent hover:text-accent grid h-10 shrink-0 place-items-center rounded-control border px-3 transition-colors',
           'focus-visible:ring-accent-hover/50 outline-none focus-visible:ring-2',
-          billStrip === null && 'flex w-full items-center justify-center gap-1.5 text-[12.5px] font-bold',
+          billStrip === null && 'flex w-full items-center justify-center gap-1.5 text-[12.5px] font-semibold',
         )}
       >
         <Pencil size={14} aria-hidden />
@@ -157,7 +166,7 @@ export function TableCard({ table, areaName, onOpen, onBill, onEdit }: TableCard
         }}
         className={cn(
           shell,
-          'hover:border-accent cursor-pointer',
+          'hover:border-accent cursor-pointer active:scale-[0.98]',
           'focus-visible:ring-accent-hover/50 outline-none focus-visible:ring-2',
         )}
       >

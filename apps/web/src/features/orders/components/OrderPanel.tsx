@@ -9,6 +9,28 @@ import { CorrectionDialog } from '@/features/corrections/components/CorrectionDi
 import { useCorrections, useMayCorrect } from '@/features/corrections/hooks/useCorrections';
 import type { OrderEditor } from '../hooks/useOrder';
 import { NoteEditor } from './NoteEditor';
+import { Serial, Stamp, type StampTone } from '@/components/ui/Marks';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { Printer } from 'lucide-react';
+import { KotPrint } from './KotPrint';
+
+const ORDER_STAMP: Record<OrderDto['status'], { label: string; tone: StampTone }> = {
+  DRAFT: { label: 'Draft', tone: 'neutral' },
+  OPEN: { label: 'In kitchen', tone: 'sent' },
+  BILLED: { label: 'Billed', tone: 'warning' },
+  PAID: { label: 'Paid', tone: 'paid' },
+  VOID: { label: 'Void', tone: 'void' },
+};
+
+/** The order's state as a stamp; the line under it says what it means. */
+function OrderStamp({ status }: { status: OrderDto['status'] }): JSX.Element {
+  const stamp = ORDER_STAMP[status];
+  return (
+    <Stamp key={status} tone={stamp.tone} size="sm" animate>
+      {stamp.label}
+    </Stamp>
+  );
+}
 
 export interface OrderPanelProps {
   readonly order: OrderDto | null;
@@ -35,18 +57,19 @@ export function OrderPanel({ order, heading, editor }: OrderPanelProps): JSX.Ele
   const readOnly = order !== null && order.status !== 'DRAFT' && order.status !== 'OPEN';
 
   return (
-    <aside id="order-panel" className="w-full shrink-0 scroll-mt-20 md:sticky md:top-6 md:w-[320px] lg:w-[380px] xl:w-[420px]">
-      <div className="border-border-2 bg-surface flex md:max-h-[calc(100dvh-8.5rem)] flex-col overflow-hidden rounded-card border">
-        <header className="border-border bg-surface-2 border-b px-5 py-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="truncate text-[17px] font-extrabold tracking-tight">{heading}</h2>
-            {order !== null && (
-              <span className="text-muted-2 shrink-0 font-mono text-[11.5px] font-semibold">
-                Order #{order.orderNumber}
-              </span>
-            )}
+    <aside
+      id="order-panel"
+      aria-label="Current order"
+      className="border-border w-full shrink-0 scroll-mt-4 border-t md:h-full md:w-[340px] md:border-t-0 md:border-l lg:w-[360px] xl:w-[400px]"
+    >
+      <div className="bg-surface flex flex-col md:h-full">
+        <header className="border-border border-b px-5 pt-4 pb-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="truncate text-[17px] font-semibold tracking-[-0.01em]">{heading}</h2>
+            {order !== null && <OrderStamp status={order.status} />}
           </div>
-          <p className="text-muted mt-0.5 text-[12px] font-semibold">
+          {order !== null && <Serial prefix="Order" className="mt-1">{order.orderNumber}</Serial>}
+          <p className="text-muted mt-1 text-[12px]">
             {order === null
               ? 'Not started'
               : order.status === 'DRAFT'
@@ -65,7 +88,7 @@ export function OrderPanel({ order, heading, editor }: OrderPanelProps): JSX.Ele
         {editor.notice !== null && (
           <p
             role="status"
-            className="border-warn/40 bg-warn/10 text-warn-fg m-4 mb-0 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-semibold"
+            className="border-warn/40 bg-warn/10 text-warn-fg m-4 mb-0 rounded-card border px-3.5 py-2.5 text-[12.5px] font-medium"
           >
             {editor.notice}
             <button
@@ -101,11 +124,11 @@ export function OrderPanel({ order, heading, editor }: OrderPanelProps): JSX.Ele
 
           {order !== null && (order.tableTransfers ?? []).length > 0 && (
             <section className="border-border-2 mb-4 border-t pt-3" aria-label="Table moves">
-              <h3 className="text-muted mb-2 text-xs font-bold">Table moves</h3>
+              <h3 className="text-muted mb-2 text-xs font-semibold">Table moves</h3>
               <ul className="text-muted space-y-2 text-xs">
                 {(order.tableTransfers ?? []).map((move) => (
                   <li key={move.id}>
-                    <span className="text-text font-semibold">
+                    <span className="text-text font-medium">
                       {move.from.name} → {move.to.name}
                     </span>
                     <br />
@@ -125,10 +148,10 @@ export function OrderPanel({ order, heading, editor }: OrderPanelProps): JSX.Ele
           )}
         </div>
 
-        <footer className="border-border bg-surface-2 border-t px-5 py-4">
+        <footer className="border-border bg-surface-2 border-t px-5 pt-3.5 pb-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-[13.5px] font-bold">Subtotal</span>
-            <span className="font-mono text-[19px] font-extrabold tracking-tight">
+            <span className="text-muted text-[13px] font-medium">Subtotal</span>
+            <span className="text-[24px] font-bold tracking-[-0.02em]">
               {formatPaisa(order?.subtotalPaisa ?? 0)}
             </span>
           </div>
@@ -151,12 +174,12 @@ export function OrderPanel({ order, heading, editor }: OrderPanelProps): JSX.Ele
            */}
           {order !== null && (order.status === 'OPEN' || order.status === 'BILLED') && (
             <Button
-              variant="secondary"
+              variant={order.items.some((item) => item.undispatchedQuantity > 0) ? 'secondary' : 'primary'}
               size="lg"
               className="mt-2 w-full"
               onClick={() => void navigate(`/billing/${order.id}`)}
             >
-              Generate Bill
+              Make the bill
             </Button>
           )}
         </footer>
@@ -191,7 +214,7 @@ function OrderLine({
     <li className="border-border/70 border-b py-2.5 last:border-b-0">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[14px] leading-tight font-bold">{item.name}</p>
+          <p className="line-clamp-2 text-[14px] leading-tight font-semibold break-words">{item.name}</p>
           {(item.components?.length ?? 0) > 0 && (
             <span className="text-muted-2 block text-xs">
               {item.components!.map((part) => `${part.quantity} × ${part.name}`).join(', ')}
@@ -228,7 +251,7 @@ function OrderLine({
           >
             −
           </StepButton>
-          <span className="w-7 text-center font-mono text-[14px] font-bold">{item.quantity}</span>
+          <span className="w-7 text-center text-[15px] font-semibold">{item.quantity}</span>
           <StepButton
             label={`Add one ${item.name}`}
             disabled={readOnly || editor.isSaving}
@@ -239,10 +262,10 @@ function OrderLine({
           </StepButton>
         </div>
 
-        <span className="w-[86px] shrink-0 text-right font-mono text-[13.5px] font-bold">
+        <span className="w-[86px] shrink-0 text-right font-mono text-[13.5px] font-semibold">
           {formatPaisa(item.lineTotalPaisa)}
           {item.cancelledQuantity > 0 && (
-            <span className="text-muted-2 block text-[11px] font-semibold">
+            <span className="text-muted-2 block text-[11px] font-medium">
               Billing {item.billableQuantity} of {item.quantity}
             </span>
           )}
@@ -252,7 +275,7 @@ function OrderLine({
       <div className="mt-1 flex items-center gap-2">
         <DispatchState item={item} />
         {item.note !== null && (
-          <span className="bg-accent/10 text-accent-hover rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold">
+          <span className="bg-warn/12 text-warn-fg rounded-[4px] px-1.5 py-0.5 text-[11.5px] font-semibold">
             {item.note}
           </span>
         )}
@@ -262,7 +285,7 @@ function OrderLine({
           onClick={() => {
             setEditingNote((open) => !open);
           }}
-          className="text-muted-2 hover:text-accent-hover text-[11.5px] font-semibold"
+          className="text-muted-2 hover:text-accent-text text-[11.5px] font-medium"
         >
           {item.note === null ? 'Add note' : 'Edit note'}
         </button>
@@ -274,7 +297,7 @@ function OrderLine({
               setCancelQuantity(1);
               setCancelling(true);
             }}
-            className="text-muted-2 hover:text-danger ml-auto text-[11.5px] font-semibold disabled:opacity-50"
+            className="text-muted-2 hover:text-danger ml-auto text-[11.5px] font-medium disabled:opacity-50"
           >
             Cancel
           </button>
@@ -290,7 +313,7 @@ function OrderLine({
                   : undefined
             }
             onClick={() => void editor.removeItem(item.id)}
-            className="text-muted-2 hover:text-danger ml-auto text-[11.5px] font-semibold disabled:opacity-50"
+            className="text-muted-2 hover:text-danger ml-auto text-[11.5px] font-medium disabled:opacity-50"
           >
             Remove
           </button>
@@ -298,7 +321,7 @@ function OrderLine({
       </div>
 
       {item.cancellations.map((cancellation) => (
-        <p key={cancellation.id} className="text-danger mt-1 text-[11.5px] font-semibold">
+        <p key={cancellation.id} className="text-danger mt-1 text-[11.5px] font-medium">
           Cancelled {cancellation.quantity} — {cancellation.reason}
           <span className="text-muted-2 font-normal"> ({cancellation.cancelledBy.name})</span>
         </p>
@@ -324,14 +347,14 @@ function OrderLine({
         >
           {cancellable > 1 && (
             <label className="mt-3 block">
-              <span className="text-muted mb-1.5 block text-[12.5px] font-semibold">How many</span>
+              <span className="text-muted mb-1.5 block text-[12.5px] font-medium">How many</span>
               <select
                 aria-label="How many to cancel"
                 value={cancelQuantity}
                 onChange={(event) => {
                   setCancelQuantity(Number(event.target.value));
                 }}
-                className="bg-field text-text border-border-2 rounded-xl border px-3 py-2 text-[14px]"
+                className="bg-field text-text border-border-2 rounded-control border px-3 py-2 text-[14px]"
               >
                 {Array.from({ length: cancellable }, (_, index) => index + 1).map((n) => (
                   <option key={n} value={n}>
@@ -378,7 +401,7 @@ function KitchenLine({ kitchen }: { kitchen: OrderKitchenState }): JSX.Element |
   if (kitchen.servedCount > 0) parts.push(`${String(kitchen.servedCount)} served`);
 
   return (
-    <p className="text-muted-2 mt-1 text-[11.5px] font-semibold">
+    <p className="text-muted-2 mt-1 text-[11.5px] font-medium">
       <span className="text-muted">Kitchen</span> {parts.join(' · ')}
     </p>
   );
@@ -414,6 +437,15 @@ function SendButton({
         ? 'Everything sent'
         : 'Send to Kitchen';
 
+  // Once everything is with the kitchen there is nothing to press: say so, and let the bill lead.
+  if (pending === 0 && hasSentSomething && !editor.isSaving) {
+    return (
+      <p className="border-border-3 text-text-2 mt-4 rounded-control border px-3 py-2.5 text-center text-[13px] font-medium">
+        Everything is with the kitchen. Add a dish to send another ticket.
+      </p>
+    );
+  }
+
   return (
     <>
       <Button
@@ -428,11 +460,6 @@ function SendButton({
       {pending > 0 && !editor.isSaving && (
         <p className="text-muted-2 mt-2 text-center text-[11.5px]">
           {pending} {pending === 1 ? 'item' : 'items'} waiting to go
-        </p>
-      )}
-      {pending === 0 && hasSentSomething && (
-        <p className="text-muted-2 mt-2 text-center text-[11.5px]">
-          Add something to send another ticket.
         </p>
       )}
     </>
@@ -451,11 +478,11 @@ function DispatchState({ item }: { item: OrderItemDto }): JSX.Element | null {
   if (item.dispatchedQuantity === 0) return null;
 
   if (item.undispatchedQuantity === 0) {
-    return <span className="text-muted-3 text-[11.5px] font-semibold">Sent</span>;
+    return <span className="text-muted-3 text-[11.5px] font-medium">Sent</span>;
   }
 
   return (
-    <span className="text-accent-hover text-[11.5px] font-bold">
+    <span className="text-accent-text text-[11.5px] font-semibold">
       Sent {item.dispatchedQuantity} · To send {item.undispatchedQuantity}
     </span>
   );
@@ -482,8 +509,8 @@ function StepButton({
       {...(title === undefined ? {} : { title })}
       onClick={onClick}
       className={cn(
-        'border-border-2 bg-surface grid size-8 place-items-center rounded-lg border text-[15px] font-bold',
-        'hover:border-accent-hover hover:text-accent-hover transition-colors',
+        'border-border-3 bg-surface grid size-9 place-items-center rounded-control border text-[16px] font-semibold',
+        'hover:border-accent hover:text-accent active:bg-accent-soft transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-50',
       )}
     >
@@ -516,34 +543,33 @@ function TicketHistory({
   mayCorrect: boolean;
 }): JSX.Element {
   const [voiding, setVoiding] = useState<OrderTicketDto | null>(null);
+  const [printing, setPrinting] = useState<{ ticket: OrderTicketDto; reprint: boolean } | null>(null);
+  const { tenant } = useAuth();
 
   return (
     <section className="border-border mt-4 border-t pt-3">
-      <h3 className="text-muted mb-2 font-mono text-[10.5px] font-bold tracking-widest uppercase">
-        Kitchen tickets
-      </h3>
+      <h3 className="text-muted mb-2 text-caption font-semibold">Kitchen tickets</h3>
       <ul className="flex flex-col gap-1.5">
         {order.tickets.map((ticket) => (
           <li key={ticket.id} className="flex items-start gap-2">
-            <span
-              className={cn(
-                'shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold',
-                ticket.status === 'VOID' ? 'bg-danger/10 text-danger' : 'bg-surface-3 text-muted',
-              )}
+            <Serial
+              prefix="KOT"
+              tone={ticket.status === 'VOID' ? 'serial' : 'muted'}
+              className={cn('mt-px shrink-0', ticket.status === 'VOID' && 'line-through')}
             >
-              #{ticket.kotNumber}
-            </span>
+              {ticket.kotNumber}
+            </Serial>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[12px] font-semibold">
+              <p className="truncate text-[12px] font-medium">
                 {ticket.items.map((line) => `${line.name} x${String(line.quantity)}`).join(', ')}
               </p>
               {ticket.status === 'VOID' ? (
-                <p className="text-danger text-[11.5px] font-semibold">
+                <p className="text-danger text-[11.5px] font-medium">
                   Voided — {ticket.voidReason}
                   <span className="text-muted-2 font-normal"> ({ticket.voidedBy?.name})</span>
                 </p>
               ) : (
-                <p className="text-muted-2 text-[11.5px] font-semibold">
+                <p className="text-muted-2 text-[11.5px] font-medium">
                   {kitchenProgressLabel(ticket.status)}
                 </p>
               )}
@@ -553,6 +579,20 @@ function TicketHistory({
              * food has left the kitchen, so the dispatch is a fact. Correcting
              * the bill from there is a cancellation on the line above.
              */}
+            {ticket.status !== 'VOID' && (
+              <button
+                type="button"
+                aria-label={`Print KOT ${String(ticket.kotNumber)}`}
+                title="Print this kitchen ticket"
+                onClick={() => {
+                  setPrinting({ ticket, reprint: wasPrinted(ticket.id) });
+                }}
+                className="text-muted hover:text-text inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold"
+              >
+                <Printer size={13} aria-hidden />
+                {wasPrinted(ticket.id) ? 'Reprint' : 'Print'}
+              </button>
+            )}
             {mayCorrect && ticket.status !== 'VOID' && ticket.status !== 'SERVED' && (
               <button
                 type="button"
@@ -560,7 +600,7 @@ function TicketHistory({
                 onClick={() => {
                   setVoiding(ticket);
                 }}
-                className="text-muted-2 hover:text-danger shrink-0 text-[11.5px] font-semibold disabled:opacity-50"
+                className="text-muted-2 hover:text-danger shrink-0 text-[11.5px] font-medium disabled:opacity-50"
               >
                 Void
               </button>
@@ -568,6 +608,19 @@ function TicketHistory({
           </li>
         ))}
       </ul>
+
+      {printing !== null && (
+        <KotPrint
+          order={order}
+          ticket={printing.ticket}
+          restaurantName={tenant?.name ?? ''}
+          reprint={printing.reprint}
+          onDone={() => {
+            markPrinted(printing.ticket.id);
+            setPrinting(null);
+          }}
+        />
+      )}
 
       <CorrectionDialog
         open={voiding !== null}
@@ -597,4 +650,32 @@ function TicketHistory({
       />
     </section>
   );
+}
+
+/*
+ * Which tickets this device has printed, so a second print is marked REPRINT.
+ * Per device and per browser session: it is a courtesy for the cook, not a record.
+ */
+const PRINTED_KEY = 'nayaro.kot.printed';
+
+function printedIds(): Set<string> {
+  try {
+    return new Set(JSON.parse(sessionStorage.getItem(PRINTED_KEY) ?? '[]') as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+function wasPrinted(id: string): boolean {
+  return printedIds().has(id);
+}
+
+function markPrinted(id: string): void {
+  const ids = printedIds();
+  ids.add(id);
+  try {
+    sessionStorage.setItem(PRINTED_KEY, JSON.stringify([...ids].slice(-200)));
+  } catch {
+    // Storage full or blocked: the ticket still printed.
+  }
 }

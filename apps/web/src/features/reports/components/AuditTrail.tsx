@@ -119,10 +119,10 @@ export function AuditTrail({ report }: { readonly report: DailyReportResponse })
         actions={
           entries.length > 0 ? (
             <div className="text-right">
-              <p className="text-muted-2 text-overline font-bold tracking-wider uppercase">
+              <p className="text-muted-2 text-caption font-semibold">
                 Value at risk
               </p>
-              <p className="text-danger-fg text-heading font-extrabold tabular-nums">
+              <p className="text-danger-fg text-heading font-bold">
                 {formatPaisa(atRisk)}
               </p>
             </div>
@@ -177,14 +177,14 @@ export function AuditTrail({ report }: { readonly report: DailyReportResponse })
                       {SINGULAR[entry.kind]}
                     </Badge>
                     <div className="min-w-0 flex-1">
-                      <p className="text-body font-semibold">
+                      <p className="text-body font-medium">
                         {entry.orderId === undefined ? (
                           entry.what
                         ) : (
                           <button
                             type="button"
                             onClick={() => void navigate(`/billing/${entry.orderId!}`)}
-                            className="text-accent-hover underline-offset-2 hover:underline"
+                            className="text-accent-text underline-offset-2 hover:underline"
                           >
                             {entry.what}
                           </button>
@@ -199,7 +199,7 @@ export function AuditTrail({ report }: { readonly report: DailyReportResponse })
                       </p>
                     </div>
                     {entry.amountPaisa !== null && (
-                      <span className="text-body tabular-nums">
+                      <span className="text-body">
                         {formatPaisa(entry.amountPaisa)}
                       </span>
                     )}
@@ -239,11 +239,11 @@ function FilterTile({
         count === 0 && !selected && 'opacity-55',
       )}
     >
-      <p className="text-muted truncate text-caption font-semibold">{label}</p>
+      <p className="text-muted truncate text-caption font-medium">{label}</p>
       <p className="flex items-baseline gap-1.5">
-        <span className="text-heading font-extrabold tabular-nums">{count}</span>
+        <span className="text-heading font-bold">{count}</span>
         {amount !== undefined && amount > 0 && (
-          <span className="text-muted-2 truncate text-caption tabular-nums">
+          <span className="text-muted-2 truncate text-caption">
             {formatPaisa(amount)}
           </span>
         )}

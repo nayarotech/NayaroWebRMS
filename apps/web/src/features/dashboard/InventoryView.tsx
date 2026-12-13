@@ -57,7 +57,7 @@ export function InventoryView(): JSX.Element {
           <CardHeader
             title="Reorder soon"
             actions={
-              <Link to="/inventory" className="text-accent-hover text-caption font-bold hover:underline">
+              <Link to="/inventory" className="text-accent-text text-caption font-semibold hover:underline">
                 Manage stock
               </Link>
             }
@@ -72,7 +72,7 @@ export function InventoryView(): JSX.Element {
                   return (
                     <li key={row.id}>
                       <div className="mb-1 flex items-baseline justify-between gap-3">
-                        <span className="font-semibold">{row.name}</span>
+                        <span className="font-medium">{row.name}</span>
                         <span className="text-muted text-caption">
                           {formatStock(row.onHandMilli, row.unit)} left · reorder at {formatStock(row.lowStockMilli, row.unit)}
                         </span>
@@ -98,12 +98,12 @@ export function InventoryView(): JSX.Element {
             initialSort={{ key: 'name', direction: 'asc' }}
             empty={{ icon: Package, title: 'No ingredients tracked yet', description: 'Add ingredients in Inventory to track stock.' }}
             columns={[
-              { key: 'name', header: 'Ingredient', sortValue: (row) => row.name, cell: (row) => <span className="font-semibold">{row.name}</span> },
+              { key: 'name', header: 'Ingredient', sortValue: (row) => row.name, cell: (row) => <span className="font-medium">{row.name}</span> },
               {
                 key: 'onHand',
                 header: 'On hand',
                 align: 'right',
-                className: 'font-mono tabular-nums',
+                className: 'font-mono',
                 sortValue: (row) => row.onHandMilli,
                 cell: (row) => formatStock(row.onHandMilli, row.unit),
               },
@@ -112,7 +112,7 @@ export function InventoryView(): JSX.Element {
                 header: 'Reorder at',
                 align: 'right',
                 hideBelow: 'sm',
-                className: 'font-mono tabular-nums text-muted',
+                className: 'font-mono text-muted',
                 cell: (row) => formatStock(row.lowStockMilli, row.unit),
               },
               {

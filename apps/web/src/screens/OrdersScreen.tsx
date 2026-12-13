@@ -278,15 +278,15 @@ function OrderCard({
         <span
           className={cn(
             'grid size-10 shrink-0 place-items-center rounded-control',
-            order.type === 'TAKEAWAY' ? 'bg-neutral-tint text-muted' : 'bg-accent-soft text-accent-hover',
+            order.type === 'TAKEAWAY' ? 'bg-neutral-tint text-muted' : 'bg-accent-soft text-accent-text',
           )}
         >
           {order.type === 'TAKEAWAY' ? <ShoppingBag size={18} aria-hidden /> : <Grid3x3 size={18} aria-hidden />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-heading font-extrabold tracking-tight">
+          <p className="text-heading font-bold tracking-tight">
             {order.table?.name ?? 'Takeaway'}
-            <span className="text-muted-2 ml-2 font-mono text-caption font-semibold">#{order.orderNumber}</span>
+            <span className="text-muted-2 ml-2 font-mono text-caption font-medium">#{order.orderNumber}</span>
           </p>
           <p className="text-muted text-caption">
             {meta.hint}
@@ -301,7 +301,7 @@ function OrderCard({
       <ul className="border-border mt-3 flex-1 space-y-1 border-t pt-3 text-body">
         {items.slice(0, 4).map((item) => (
           <li key={item.id} className="flex gap-2">
-            <span className="text-muted-2 w-7 shrink-0 font-mono tabular-nums">{item.quantity}×</span>
+            <span className="text-muted-2 w-7 shrink-0 font-mono">{item.quantity}×</span>
             <span className="min-w-0 flex-1 truncate">{item.name}</span>
           </li>
         ))}
@@ -318,8 +318,8 @@ function OrderCard({
 
       <div className="border-border mt-3 flex items-center gap-2 border-t pt-3">
         <div className="mr-auto">
-          <p className="text-muted-2 text-overline font-bold tracking-wider uppercase">Subtotal</p>
-          <p className="font-mono text-body font-bold tabular-nums">{formatPaisa(order.subtotalPaisa)}</p>
+          <p className="text-muted-2 text-caption font-semibold">Subtotal</p>
+          <p className="font-mono text-body font-semibold">{formatPaisa(order.subtotalPaisa)}</p>
         </div>
         {onOpen !== undefined && order.status !== 'BILLED' && (
           <Button

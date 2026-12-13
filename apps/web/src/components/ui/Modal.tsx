@@ -62,7 +62,7 @@ export function Modal({
     >
       <div className="border-border flex items-start gap-4 border-b px-6 py-5">
         <div className="min-w-0">
-          <h2 className="text-heading font-extrabold tracking-tight">{title}</h2>
+          <h2 className="text-heading font-bold tracking-tight">{title}</h2>
           {description !== undefined && <p className="text-muted mt-0.5 text-caption">{description}</p>}
         </div>
         <Button variant="ghost" iconOnly icon={X} aria-label="Close" onClick={onClose} className="ml-auto" />

@@ -25,11 +25,11 @@ export function TenantStatusBadge({ status }: { readonly status: PlatformTenantR
 export function TrialLeft({ row }: { readonly row: Pick<PlatformTenantRow, 'daysLeft' | 'status'> }): JSX.Element {
   if (row.daysLeft === null) return <span className="text-muted">No end date</span>;
   if (row.daysLeft < 0) {
-    return <span className="text-danger-fg font-semibold">Ended {Math.abs(row.daysLeft)}d ago</span>;
+    return <span className="text-danger-fg font-medium">Ended {Math.abs(row.daysLeft)}d ago</span>;
   }
-  if (row.daysLeft === 0) return <span className="text-warn-fg font-semibold">Ends today</span>;
+  if (row.daysLeft === 0) return <span className="text-warn-fg font-medium">Ends today</span>;
   return (
-    <span className={row.daysLeft <= 3 ? 'text-warn-fg font-semibold' : undefined}>
+    <span className={row.daysLeft <= 3 ? 'text-warn-fg font-medium' : undefined}>
       {row.daysLeft} day{row.daysLeft === 1 ? '' : 's'} left
     </span>
   );
@@ -38,7 +38,7 @@ export function TrialLeft({ row }: { readonly row: Pick<PlatformTenantRow, 'days
 export function LastActive({ iso, online }: { readonly iso: string | null; readonly online: number }): JSX.Element {
   if (online > 0) {
     return (
-      <span className="text-ok-fg inline-flex items-center gap-1.5 font-semibold">
+      <span className="text-ok-fg inline-flex items-center gap-1.5 font-medium">
         <span aria-hidden className="bg-ok size-2 animate-pulse rounded-full" />
         {online} online
       </span>
@@ -93,7 +93,7 @@ export function ActivityRow({
       <div className="min-w-0 flex-1">
         <p className="text-body">
           {showRestaurant && (
-            <Link to={`/admin/restaurants/${entry.restaurant.id}`} className="font-bold hover:underline">
+            <Link to={`/admin/restaurants/${entry.restaurant.id}`} className="font-semibold hover:underline">
               {entry.restaurant.name}
             </Link>
           )}

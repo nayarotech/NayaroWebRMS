@@ -269,7 +269,7 @@ export function PlaceSearch({
             type="button"
             onClick={searchNow}
             disabled={busy || query.trim().length < 3}
-            className="bg-accent hover:bg-accent-hover inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-control px-4 text-body font-semibold text-white disabled:opacity-50"
+            className="bg-accent hover:bg-accent-strong inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-control px-4 text-body font-medium text-white disabled:opacity-50"
           >
             <Search size={17} aria-hidden /> Search
           </button>
@@ -279,7 +279,7 @@ export function PlaceSearch({
             type="button"
             onClick={locate}
             disabled={locating}
-            className="border-border-3 bg-surface text-text-2 hover:border-accent/50 hover:text-text inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-control border px-4 text-body font-semibold disabled:opacity-60"
+            className="border-border-3 bg-surface text-text-2 hover:border-accent/50 hover:text-text inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-control border px-4 text-body font-medium disabled:opacity-60"
           >
             {locating ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <LocateFixed size={17} aria-hidden />}
             Use my current location

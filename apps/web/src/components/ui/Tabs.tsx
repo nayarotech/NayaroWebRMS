@@ -42,7 +42,7 @@ export function Tabs<T extends string>({
               onChange(itemValue);
             }}
             className={cn(
-              '-mb-px flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-body font-bold whitespace-nowrap transition-colors',
+              '-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-body font-semibold whitespace-nowrap transition-colors',
               selected
                 ? 'border-accent text-text'
                 : 'text-muted hover:text-text-2 border-transparent',
@@ -53,7 +53,7 @@ export function Tabs<T extends string>({
             {count !== undefined && count > 0 && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 text-overline font-extrabold',
+                  'rounded-[4px] px-1.5 text-overline font-bold',
                   selected ? 'bg-accent text-white' : 'bg-neutral-tint text-muted',
                 )}
               >
@@ -91,7 +91,7 @@ export function Segmented<T extends string>({
             onChange(item.value);
           }}
           className={cn(
-            'rounded-[0.5rem] px-3 py-1.5 text-caption font-bold transition-colors',
+            'rounded-[4px] px-3 py-1.5 text-caption font-semibold transition-colors',
             item.value === value ? 'bg-surface text-text shadow-card' : 'text-muted hover:text-text-2',
           )}
         >

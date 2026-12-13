@@ -18,7 +18,7 @@ export function Page({
   readonly className?: string;
 }): JSX.Element {
   return (
-    <div className={cn('mx-auto w-full max-w-page px-4 py-5 sm:px-6 lg:px-8 lg:py-7', className)}>
+    <div className={cn('mx-auto w-full max-w-page px-4 py-5 sm:px-6 lg:px-8 lg:py-6', className)}>
       {children}
     </div>
   );
@@ -36,11 +36,11 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, back, children }: PageHeaderProps): JSX.Element {
   return (
-    <header className="mb-6">
+    <header className="mb-5">
       {back !== undefined && (
         <Link
           to={back.to}
-          className="text-muted hover:text-text-2 mb-2 inline-flex items-center gap-1 text-caption font-bold"
+          className="text-muted hover:text-text-2 mb-1.5 inline-flex items-center gap-1 text-caption font-medium"
         >
           <ChevronLeft size={15} aria-hidden />
           {back.label}
@@ -48,7 +48,7 @@ export function PageHeader({ title, description, actions, back, children }: Page
       )}
       <div className="flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="min-w-0 flex-1">
-          <h1 className="text-title font-extrabold tracking-tight sm:text-display">{title}</h1>
+          <h1 className="text-title font-semibold tracking-[-0.02em] sm:text-display">{title}</h1>
           {description !== undefined && <p className="text-muted mt-1 text-body">{description}</p>}
         </div>
         {actions !== undefined && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

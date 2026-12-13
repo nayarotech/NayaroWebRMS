@@ -61,7 +61,7 @@ export function TransferTableDialog({
       >
         <label
           htmlFor="transfer-destination"
-          className="text-muted mb-2 block text-sm font-semibold"
+          className="text-muted mb-2 block text-sm font-medium"
         >
           Available table
         </label>
@@ -71,7 +71,7 @@ export function TransferTableDialog({
           onChange={(event) => setDestination(event.target.value)}
           disabled={busy || loading || !allowed}
           required
-          className="bg-field border-border-3 mb-3 w-full rounded-xl border p-3 text-sm"
+          className="bg-field border-border-3 mb-3 w-full rounded-control border p-3 text-sm"
         >
           <option value="">{loading ? 'Refreshing tables…' : 'Choose a table'}</option>
           {tables.map((table) => (

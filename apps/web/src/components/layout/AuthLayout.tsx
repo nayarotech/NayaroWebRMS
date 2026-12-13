@@ -1,48 +1,63 @@
 import type { JSX, ReactNode } from 'react';
-import { BarChart3, ChefHat, ReceiptText, ShieldCheck } from 'lucide-react';
-import { NayaroAttribution, NayaroLogo } from './NayaroBrand';
+import { Link } from 'react-router';
+import { Check } from 'lucide-react';
+import { RmsWordmark } from '@/components/brand/Brand';
+import counterPhoto from '@/assets/photos/khaja-ghar-counter-kathmandu.jpg';
+import { NayaroAttribution } from './NayaroBrand';
 
-const HIGHLIGHTS = [
-  { icon: ReceiptText, text: 'Fast table and takeaway billing with VAT-ready invoices' },
-  { icon: ChefHat, text: 'Live kitchen tickets on any screen in the restaurant' },
-  { icon: BarChart3, text: 'Daily sales, stock and cash reports in one place' },
-  { icon: ShieldCheck, text: 'Each restaurant’s data kept private to its own team' },
+const PROMISES = [
+  'Orders reach the kitchen the moment you tap Send.',
+  'Bills carry VAT, service charge and PAN, numbered by fiscal year.',
+  'Every void, refund and discount is kept, with who and why.',
 ];
 
-/** Sign-in and registration: brand panel beside the form, stacked on small screens. */
+/**
+ * Sign-in and registration. The left column is the restaurant: a real
+ * Kathmandu counter, and three things the product does, set on the grid.
+ * The form sits on warm white. Below 1024px only the form is shown.
+ */
 export function AuthLayout({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
-    <div className="bg-base grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <aside className="bg-navy relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
-        <div className="relative">
-          <NayaroLogo className="h-auto w-[150px]" />
-          <h2 className="mt-14 max-w-md text-[2rem] leading-tight font-extrabold tracking-tight">
-            Run every shift from one place.
+    <div className="bg-base grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <aside className="bg-surface-2 border-border hidden border-r lg:flex lg:flex-col">
+        <div className="flex flex-1 flex-col px-10 pt-8 pb-10 xl:px-14">
+          <Link to="/" aria-label="Nayaro RMS home" className="w-fit">
+            <RmsWordmark size="lg" />
+          </Link>
+
+          <h2 className="font-display mt-auto max-w-md pt-10 text-[2.5rem] leading-[1.04] font-bold text-balance">
+            Every table, every ticket, every rupee: on the record.
           </h2>
-          <p className="mt-3 max-w-md text-body text-white/65">
-            Nayaro RMS brings the floor, the kitchen, the till and the back office together, in the
-            browser.
+          <p lang="ne" className="text-muted mt-3 max-w-md text-[15px]">
+            टेबलदेखि बिलसम्म, सबै काम एउटै ठाउँमा।
           </p>
-          <ul className="mt-10 space-y-4">
-            {HIGHLIGHTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-body text-white/80">
-                <span className="grid size-9 shrink-0 place-items-center rounded-control bg-white/8">
-                  <Icon size={18} aria-hidden />
-                </span>
+          <ul className="border-border-3 mt-8 max-w-md space-y-3 border-t pt-6">
+            {PROMISES.map((text) => (
+              <li key={text} className="text-text-2 flex gap-3 text-[14px]">
+                <Check aria-hidden size={16} strokeWidth={2.25} className="text-accent mt-0.5 shrink-0" />
                 {text}
               </li>
             ))}
           </ul>
         </div>
-        <NayaroAttribution className="relative text-caption text-white/45" />
+        <figure className="relative h-[38vh] min-h-56 overflow-hidden">
+          <img
+            src={counterPhoto}
+            alt="The counter of a khaja ghar in Kathmandu during service"
+            className="size-full object-cover"
+          />
+          <figcaption className="absolute right-4 bottom-3 rounded-control bg-black/55 px-2 py-1 text-[11px] text-white">
+            Kathmandu · photo by Dipesh Manandhar
+          </figcaption>
+        </figure>
+        <NayaroAttribution className="text-muted px-10 py-4 text-caption xl:px-14" />
       </aside>
 
       <main className="flex flex-col px-5 py-8 sm:px-10">
-        <div className="mb-8 lg:hidden">
-          <NayaroLogo tone="light" className="h-auto w-[130px] dark:hidden" />
-          <NayaroLogo className="hidden h-auto w-[130px] dark:block" />
-        </div>
-        <div className="mx-auto my-auto w-full max-w-[440px]">{children}</div>
+        <Link to="/" aria-label="Nayaro RMS home" className="mb-8 w-fit lg:hidden">
+          <RmsWordmark />
+        </Link>
+        <div className="mx-auto my-auto w-full max-w-[420px]">{children}</div>
       </main>
     </div>
   );

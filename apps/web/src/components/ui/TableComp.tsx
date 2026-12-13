@@ -20,7 +20,7 @@ export function DataTable<T extends object>({ columns, data, getRowKey }: DataTa
             {columns.map((column) => (
               <th
                 key={column.header}
-                className={`px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 ${
+                className={`px-5 py-4 text-left text-xs font-medium uppercase tracking-wider text-slate-500 ${
                   column.className ?? ''
                 }`}
               >

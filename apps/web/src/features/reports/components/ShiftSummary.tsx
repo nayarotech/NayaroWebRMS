@@ -18,10 +18,10 @@ export function ShiftSummary({ shift }: { readonly shift: ShiftDto }): JSX.Eleme
   return (
     <article className="border-border-2 rounded-card border p-4">
       <header className="flex flex-wrap items-center gap-2">
-        <p className="text-body font-bold">
+        <p className="text-body font-semibold">
           {formatTime(shift.openedAt)} – {close === null ? 'now' : formatTime(close.closedAt)}
         </p>
-        <span className="text-muted-2 min-w-0 flex-1 truncate text-caption font-semibold">
+        <span className="text-muted-2 min-w-0 flex-1 truncate text-caption font-medium">
           {shift.openedBy.name}
           {close !== null && close.closedBy.id !== shift.openedBy.id
             ? ` → ${close.closedBy.name}`
@@ -83,7 +83,7 @@ export function ShiftSummary({ shift }: { readonly shift: ShiftDto }): JSX.Eleme
                   <Icon size={13} aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1 truncate">
-                  <span className="font-semibold">{movement.reason}</span>
+                  <span className="font-medium">{movement.reason}</span>
                   <span className="text-muted-2"> · {movement.staff.name}</span>
                 </span>
                 <span className="tabular-nums">
@@ -115,8 +115,8 @@ function Figure({
 }): JSX.Element {
   return (
     <div className="bg-surface-2 rounded-control px-3 py-2.5">
-      <p className="text-muted-2 text-overline font-bold tracking-wider uppercase">{label}</p>
-      <p className={cn('mt-0.5 text-heading font-bold tabular-nums', className)}>{value}</p>
+      <p className="text-muted-2 text-caption font-semibold">{label}</p>
+      <p className={cn('mt-0.5 text-heading font-semibold', className)}>{value}</p>
     </div>
   );
 }

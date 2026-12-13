@@ -69,7 +69,7 @@ export function PrintableQr({
         justifyContent: 'center',
         gap: '18px',
         padding: '48px 32px',
-        fontFamily: 'Manrope, system-ui, sans-serif',
+        fontFamily: '"Archivo Variable", "Noto Sans Devanagari Variable", system-ui, sans-serif',
         textAlign: 'center',
       }}
     >

@@ -49,7 +49,7 @@ export function QrStudioPanel(): JSX.Element {
 
   return (
     <section className="border-border-2 bg-surface col-span-2 rounded-card border p-5">
-      <h2 className="text-[16px] font-extrabold tracking-tight">Make a QR code</h2>
+      <h2 className="text-[16px] font-bold tracking-tight">Make a QR code</h2>
       <p className="text-muted mt-0.5 mb-4 text-[12.5px] leading-relaxed">
         For your own walls and counters — guest wifi, a link to your menu, your takeaway number.
         Made in your browser and never sent anywhere, so your
@@ -65,7 +65,7 @@ export function QrStudioPanel(): JSX.Element {
               setPurpose(option);
             }}
             className={cn(
-              'rounded-lg border px-3 py-1.5 text-[12.5px] font-bold',
+              'rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold',
               option === purpose
                 ? 'border-accent bg-accent text-white'
                 : 'border-border-3 text-muted',
@@ -175,7 +175,7 @@ function WifiFields({
 
       <div className="flex items-end gap-2">
         <label className="min-w-0 flex-1">
-          <span className="text-muted mb-1 block text-[11.5px] font-semibold">Security</span>
+          <span className="text-muted mb-1 block text-[11.5px] font-medium">Security</span>
           <select
             value={wifi.security}
             onChange={(event) => {
@@ -199,7 +199,7 @@ function WifiFields({
             }}
             className="size-4"
           />
-          <span className="text-[12px] font-semibold">Hidden network</span>
+          <span className="text-[12px] font-medium">Hidden network</span>
         </label>
       </div>
     </>
@@ -230,7 +230,7 @@ function Field({
 
   return (
     <label className="block">
-      <span className="text-muted mb-1 block text-[11.5px] font-semibold">{label}</span>
+      <span className="text-muted mb-1 block text-[11.5px] font-medium">{label}</span>
       {multiline ? (
         <textarea
           aria-label={label}

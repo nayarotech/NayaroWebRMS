@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { ApiRequestError, apiClient } from '@/services/apiClient';
 import { ReceiptDocument } from './ReceiptDocument';
+import { Modal } from '@/components/ui/Modal';
 import { paperSpec, readPaperPreference, writePaperPreference } from './paperPreference';
 import type { RecordInvoicePrintResponse } from '@nayaro/shared';
 
@@ -93,7 +94,13 @@ export function PrintBillDialog({
         frames.push(
           requestAnimationFrame(() => {
             if (cancelled) return;
-            window.print();
+            try {
+              window.print();
+            } catch {
+              setPrinting(null);
+              setError('The browser could not open printing. Your payment is already saved. Check the printer and try again.');
+              return;
+            }
             // Chromium's print() returns when the dialog closes, whether the
             // user printed or cancelled. Either way this dialog is done.
             setPrinting(null);
@@ -136,26 +143,16 @@ export function PrintBillDialog({
 
   return (
     <>
-      <div
-        className="bg-overlay fixed inset-0 z-50 flex items-center justify-center p-8"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Print bill"
-        onClick={onClose}
-      >
+      <Modal open title="Print bill" onClose={onClose}>
         <div
-          className="border-border-2 bg-surface flex max-h-full w-full max-w-[860px] gap-6 overflow-hidden rounded-card border p-6"
-          onClick={(event) => {
-            event.stopPropagation();
-          }}
+          className="flex w-full min-w-0 flex-col gap-6 md:flex-row"
         >
-          <div className="flex w-[300px] shrink-0 flex-col">
-            <h2 className="text-[18px] font-extrabold tracking-tight">Print bill</h2>
+          <div className="flex w-full shrink-0 flex-col md:w-[280px]">
             <p className="text-muted mt-0.5 mb-4 text-[12.5px] leading-relaxed">
               Invoice #{invoice.invoiceNumber} · {invoice.fiscalYearLabel}
             </p>
 
-            <p className="text-muted mb-2 font-mono text-[10.5px] font-bold tracking-widest uppercase">
+            <p className="text-muted mb-2 text-caption font-semibold">
               Paper
             </p>
             <div className="flex flex-col gap-1.5">
@@ -167,20 +164,20 @@ export function PrintBillDialog({
                     setSize(option.id);
                   }}
                   className={cn(
-                    'rounded-xl border px-3.5 py-2.5 text-left',
+                    'rounded-card border px-3.5 py-2.5 text-left',
                     option.id === size
                       ? 'border-accent bg-accent/8'
                       : 'border-border-3 hover:border-border-4',
                   )}
                 >
-                  <span className="block text-[13.5px] font-bold">{option.label}</span>
+                  <span className="block text-[13.5px] font-semibold">{option.label}</span>
                   <span className="text-muted-2 block text-[11px] leading-snug">{option.hint}</span>
                 </button>
               ))}
             </div>
 
             {invoice.printCount > 0 && (
-              <p className="border-warn/40 bg-warn/8 text-warn mt-4 rounded-lg border px-3 py-2 text-[11.5px] font-semibold">
+              <p className="border-warn/40 bg-warn/8 text-warn mt-4 rounded-lg border px-3 py-2 text-[11.5px] font-medium">
                 Printed {invoice.printCount} {invoice.printCount === 1 ? 'time' : 'times'} already.
                 This one prints as &ldquo;copy #{nextCopy}&rdquo;.
               </p>
@@ -195,7 +192,7 @@ export function PrintBillDialog({
             {error !== null && (
               <p
                 role="alert"
-                className="border-danger/40 bg-danger/8 text-danger-fg mt-3 rounded-lg border px-3 py-2 text-[12px] font-semibold"
+                className="border-danger/40 bg-danger/8 text-danger-fg mt-3 rounded-lg border px-3 py-2 text-[12px] font-medium"
               >
                 {error}
               </p>
@@ -216,7 +213,7 @@ export function PrintBillDialog({
             is white regardless of the app's theme, and previewing a receipt on
             a dark surface tells the cashier nothing about what will come out.
           */}
-          <div className="border-border-2 bg-neutral-tint min-w-0 flex-1 overflow-auto rounded-xl border p-5">
+          <div className="border-border-2 bg-neutral-tint min-w-0 flex-1 overflow-auto rounded-card border p-5">
             <div className="mx-auto w-fit bg-white p-4 shadow-sm">
               <ReceiptDocument
                 invoice={invoice}
@@ -228,7 +225,7 @@ export function PrintBillDialog({
             </div>
           </div>
         </div>
-      </div>
+      </Modal>
 
       {/*
         The document that actually prints, portalled into #print-root - hidden

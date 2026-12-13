@@ -68,7 +68,7 @@ export function DrawerScreen(): JSX.Element {
       {actions.error !== null && (
         <p
           role="alert"
-          className="border-danger/40 bg-danger/8 text-danger-fg mb-4 rounded-xl border px-3.5 py-2.5 text-[13px] font-semibold"
+          className="border-danger/40 bg-danger/8 text-danger-fg mb-4 rounded-card border px-3.5 py-2.5 text-[13px] font-medium"
         >
           {actions.error}
           <button
@@ -135,7 +135,7 @@ export function DrawerScreen(): JSX.Element {
 
           <div className="grid gap-4 md:grid-cols-[1fr_1.4fr]">
             <section className="border-border bg-surface shadow-card rounded-card border">
-              <h2 className="border-border text-muted border-b px-4 py-2.5 font-mono text-[10.5px] font-semibold tracking-widest uppercase">
+              <h2 className="border-border text-muted border-b px-4 py-2.5 text-caption font-semibold">
                 Takings this shift
               </h2>
               {shift.takings.length === 0 ? (
@@ -147,11 +147,11 @@ export function DrawerScreen(): JSX.Element {
                       key={t.method}
                       className="border-border/70 flex items-baseline border-b px-4 py-2.5 text-[13.5px] last:border-b-0"
                     >
-                      <span className="font-semibold">{METHOD_LABEL[t.method]}</span>
+                      <span className="font-medium">{METHOD_LABEL[t.method]}</span>
                       <span className="text-muted-2 ml-2 text-[12px]">
                         {t.count} {t.count === 1 ? 'payment' : 'payments'}
                       </span>
-                      <span className="ml-auto font-mono font-bold">
+                      <span className="ml-auto font-mono font-semibold">
                         {formatPaisa(t.amountPaisa)}
                       </span>
                     </li>
@@ -164,7 +164,7 @@ export function DrawerScreen(): JSX.Element {
             </section>
 
             <section className="border-border bg-surface shadow-card rounded-card border">
-              <h2 className="border-border text-muted border-b px-4 py-2.5 font-mono text-[10.5px] font-semibold tracking-widest uppercase">
+              <h2 className="border-border text-muted border-b px-4 py-2.5 text-caption font-semibold">
                 Pay-ins &amp; pay-outs
               </h2>
               {shift.movements.length === 0 ? (
@@ -188,7 +188,7 @@ export function DrawerScreen(): JSX.Element {
                       </span>
                       <span
                         className={cn(
-                          'font-mono font-bold whitespace-nowrap',
+                          'font-mono font-semibold whitespace-nowrap',
                           m.type === 'PAY_IN' ? 'text-ok-fg' : 'text-danger-fg',
                         )}
                       >
@@ -256,7 +256,7 @@ function OpenDrawerForm({
       }}
     >
       <TextField
-        label="Opening float (₨)"
+        label="Opening float (Rs)"
         hint="Count the change in the drawer before the first sale. Enter 0 if it is empty."
         inputMode="decimal"
         value={float}
@@ -323,7 +323,7 @@ function MovementDialog({
       }
     >
       <TextField
-        label="Amount (₨)"
+        label="Amount (Rs)"
         inputMode="decimal"
         value={amount}
         onChange={(event) => {
@@ -383,7 +383,7 @@ function CloseDialog({
       }
     >
       <TextField
-        label="Cash counted (₨)"
+        label="Cash counted (Rs)"
         inputMode="decimal"
         value={counted}
         autoFocus
@@ -422,7 +422,7 @@ function ClosedSummary({
     <div className="border-border-2 bg-surface mb-5 rounded-card border px-5 py-4">
       <div className="flex items-start gap-3">
         <div>
-          <h2 className="text-[16px] font-extrabold">Drawer closed</h2>
+          <h2 className="text-[16px] font-bold">Drawer closed</h2>
           <p className="text-muted mt-1 text-[13.5px]">
             Expected {formatPaisa(close.expectedCashPaisa)}, counted{' '}
             {formatPaisa(close.countedCashPaisa)}.{' '}
@@ -432,7 +432,7 @@ function ClosedSummary({
         <button
           type="button"
           onClick={onDismiss}
-          className="text-muted ml-auto text-[12.5px] font-semibold underline-offset-2 hover:underline"
+          className="text-muted ml-auto text-[12.5px] font-medium underline-offset-2 hover:underline"
         >
           Dismiss
         </button>
@@ -443,9 +443,9 @@ function ClosedSummary({
 
 function VarianceText({ variancePaisa }: { variancePaisa: number }): JSX.Element {
   if (variancePaisa === 0)
-    return <span className="text-ok-fg font-bold">The drawer balances.</span>;
+    return <span className="text-ok-fg font-semibold">The drawer balances.</span>;
   return (
-    <span className={cn('font-bold', variancePaisa < 0 ? 'text-danger-fg' : 'text-warn-fg')}>
+    <span className={cn('font-semibold', variancePaisa < 0 ? 'text-danger-fg' : 'text-warn-fg')}>
       {variancePaisa < 0 ? 'Short' : 'Over'} by {formatPaisa(Math.abs(variancePaisa))}.
     </span>
   );
@@ -469,10 +469,10 @@ function Stat({
         strong ? 'border-accent/40 bg-accent/6' : 'border-border-2 bg-surface',
       )}
     >
-      <p className="text-muted font-mono text-[10.5px] font-semibold tracking-widest uppercase">
+      <p className="text-muted text-caption font-semibold">
         {label}
       </p>
-      <p className="mt-1 font-mono text-[17px] font-extrabold tracking-tight">
+      <p className="mt-1 font-mono text-[17px] font-bold tracking-tight">
         {sign !== undefined && <span className="text-muted-2 mr-0.5">{sign}</span>}
         {value}
       </p>
@@ -484,7 +484,7 @@ function Notice({ title, body }: { title: string; body: string }): JSX.Element {
   return (
     <Page>
       <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-        <h2 className="text-[18px] font-extrabold tracking-tight">{title}</h2>
+        <h2 className="text-[18px] font-bold tracking-tight">{title}</h2>
         <p className="text-muted mt-2 text-[14px]">{body}</p>
       </div>
     </Page>

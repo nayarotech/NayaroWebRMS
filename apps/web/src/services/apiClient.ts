@@ -58,6 +58,23 @@ type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
  */
 let readAuthToken: () => string | null = () => null;
 let onUnauthorized: ((code: string | null) => void) | null = null;
+let onEntitlementChanged: ((code: string) => void) | null = null;
+
+/** Error codes that mean the restaurant's plan, not the session, refused the request. */
+const ENTITLEMENT_CODES: ReadonlySet<string> = new Set([
+  'FEATURE_NOT_IN_PLAN',
+  'SUBSCRIPTION_EXPIRED',
+  'PLAN_LIMIT_REACHED',
+]);
+
+/**
+ * Called when the server refuses a request because of the restaurant's plan,
+ * so the shell can refresh what it believes the restaurant has. The session is
+ * kept: an expired subscription is read-only, never a sign-out.
+ */
+export function setEntitlementChangedHandler(handler: (code: string) => void): void {
+  onEntitlementChanged = handler;
+}
 
 export function setAuthTokenGetter(getter: () => string | null): void {
   readAuthToken = getter;
@@ -131,14 +148,15 @@ async function request<TResponse>(
   const errorCode = isApiErrorBody(parsed) ? parsed.error.code : null;
   if (
     token !== null &&
-    (response.status === 401 ||
-      errorCode === 'TENANT_SUSPENDED' ||
-      errorCode === 'SUBSCRIPTION_EXPIRED')
+    (response.status === 401 || errorCode === 'TENANT_SUSPENDED')
   ) {
-    // Our token was rejected: expired, revoked, the account was switched off
-    // or the restaurant can no longer operate. Drop the session so the router
-    // falls back to sign-in rather than leaving a half-authenticated UI.
+    // Our token was rejected: expired, revoked, or the account was switched
+    // off. Drop the session so the router falls back to sign-in rather than
+    // leaving a half-authenticated UI.
     onUnauthorized?.(errorCode);
+  }
+  if (token !== null && errorCode !== null && ENTITLEMENT_CODES.has(errorCode)) {
+    onEntitlementChanged?.(errorCode);
   }
 
   if (!response.ok) {

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type JSX } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { ApiRequestError } from '@/services/apiClient';
 import { useFloor } from '@/features/floor/hooks/useFloor';
@@ -14,9 +14,9 @@ import {
   type OrderTarget,
 } from '@/features/orders/hooks/useOrder';
 import { ErrorState, LoadingState } from '@/components/ui/States';
-import { Page, PageHeader } from '@/components/layout/Page';
+import { Page } from '@/components/layout/Page';
 import { formatPaisa } from '@/lib/money';
-import { ArrowRightLeft } from 'lucide-react';
+import { ArrowRightLeft, ChevronLeft } from 'lucide-react';
 
 /**
  * The POS: menu on the left, the order on the right.
@@ -36,6 +36,8 @@ export function OrderScreen({ mode }: { mode: 'table' | 'takeaway' | 'order' }):
   const params = useParams();
   const navigate = useNavigate();
   const [transferring, setTransferring] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const addInFlight = useRef(false);
 
   const target = useMemo((): OrderTarget => {
     if (mode === 'table') return { kind: 'TABLE', tableId: params['tableId'] ?? '' };
@@ -64,9 +66,17 @@ export function OrderScreen({ mode }: { mode: 'table' | 'takeaway' | 'order' }):
    */
   const handleAdd = useCallback(
     async (menuItemId: string): Promise<void> => {
-      const created = await editor.addItem(menuItemId);
-      if (created !== null && target.kind !== 'ORDER') {
-        void navigate(`/orders/${created.id}`, { replace: true });
+      if (addInFlight.current) return;
+      addInFlight.current = true;
+      setAdding(true);
+      try {
+        const created = await editor.addItem(menuItemId);
+        if (created !== null && target.kind !== 'ORDER') {
+          await navigate(`/orders/${created.id}`, { replace: true });
+        }
+      } finally {
+        addInFlight.current = false;
+        setAdding(false);
       }
     },
     [editor, target, navigate],
@@ -100,34 +110,44 @@ export function OrderScreen({ mode }: { mode: 'table' | 'takeaway' | 'order' }):
   const waitingForOrder =
     orderQuery.isPending || (mode === 'table' && !orderQuery.isFetchedAfterMount);
 
+  const inOrder = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of order?.items ?? []) {
+      // Cancelled units stay on the line as a record, but are not on the order.
+      const live = item.quantity - item.cancelledQuantity;
+      if (live > 0) counts.set(item.menuItemId, (counts.get(item.menuItemId) ?? 0) + live);
+    }
+    return counts;
+  }, [order]);
+
+  const areaName = useMemo((): string | null => {
+    const tableId = order?.table?.id ?? (target.kind === 'TABLE' ? target.tableId : null);
+    if (tableId === null || tableId === undefined) return null;
+    return floor.data?.areas.find((area) => area.tables.some((table) => table.id === tableId))?.name ?? null;
+  }, [order, target, floor.data]);
+
   if (orderQuery.isError && order === null) {
     return <OrderError error={orderQuery.error} onBack={() => void navigate('/tables')} />;
   }
 
   return (
-    <Page className="flex flex-col gap-6 md:flex-row md:items-start">
-      <div className="min-w-0 flex-1">
-        <PageHeader
-          back={{ to: '/tables', label: 'Tables' }}
-          title={heading}
-          description="Tap a dish to add it to the order."
-          actions={
-            order?.canTransferTable ? (
-              <Button
-                variant="secondary"
-                icon={ArrowRightLeft}
-                disabled={editor.isSaving || waitingForOrder || orderQuery.isError}
-                onClick={() => {
-                  editor.dismissNotice();
-                  setTransferring(true);
-                  void floor.refetch();
-                }}
-              >
-                Move table
-              </Button>
-            ) : undefined
-          }
-        />
+    <div className="flex min-h-full flex-col md:h-full md:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col md:overflow-y-auto">
+        <div className="bg-surface flex items-center gap-3 px-4 pt-3 sm:px-5">
+          <Link
+            to="/tables"
+            className="text-muted hover:text-text-2 hover:bg-neutral-tint -ml-2 flex h-9 items-center gap-1 rounded-control px-2 text-caption font-medium"
+          >
+            <ChevronLeft size={16} aria-hidden />
+            Tables
+          </Link>
+          <h1 className="flex min-w-0 items-baseline gap-2">
+            <span className="font-display truncate text-[22px] leading-none font-bold tracking-[-0.01em]">
+              {heading}
+            </span>
+            {areaName !== null && <span className="text-muted-2 truncate text-caption">{areaName}</span>}
+          </h1>
+        </div>
 
         {menu.isPending ? (
           <LoadingState label="Loading the menu…" />
@@ -136,13 +156,33 @@ export function OrderScreen({ mode }: { mode: 'table' | 'takeaway' | 'order' }):
         ) : (
           <MenuPanel
             categories={menu.data.categories}
+            inOrder={inOrder}
             busy={
               editor.isSaving ||
+              adding ||
               waitingForOrder ||
               orderQuery.isError ||
               (order !== null && order.status !== 'DRAFT' && order.status !== 'OPEN')
             }
             onAdd={(menuItemId) => void handleAdd(menuItemId)}
+            toolbar={
+              order?.canTransferTable ? (
+                <Button
+                  variant="secondary"
+                  icon={ArrowRightLeft}
+                  className="h-11"
+                  disabled={editor.isSaving || waitingForOrder || orderQuery.isError}
+                  onClick={() => {
+                    editor.dismissNotice();
+                    setTransferring(true);
+                    void floor.refetch();
+                  }}
+                >
+                  <span className="hidden sm:inline">Move table</span>
+                  <span className="sm:hidden">Move</span>
+                </Button>
+              ) : undefined
+            }
           />
         )}
       </div>
@@ -151,13 +191,13 @@ export function OrderScreen({ mode }: { mode: 'table' | 'takeaway' | 'order' }):
       {order !== null && order.items.length > 0 && (
         <a
           href="#order-panel"
-          className="bg-navy shadow-overlay fixed inset-x-4 bottom-4 z-20 flex items-center gap-3 rounded-card px-4 py-3 text-white md:hidden"
+          className="bg-navy shadow-overlay fixed inset-x-3 bottom-3 z-20 flex h-14 items-center gap-3 rounded-card px-4 text-white md:hidden"
         >
-          <span className="bg-accent grid size-8 place-items-center rounded-full text-caption font-extrabold">
+          <span className="grid h-7 min-w-7 place-items-center rounded-[4px] bg-white/15 px-1.5 text-caption font-bold">
             {order.items.reduce((sum, item) => sum + item.quantity, 0)}
           </span>
-          <span className="font-bold">View order</span>
-          <span className="ml-auto font-mono font-semibold">{formatPaisa(order.subtotalPaisa)}</span>
+          <span className="font-semibold">View order</span>
+          <span className="ml-auto font-semibold">{formatPaisa(order.subtotalPaisa)}</span>
         </a>
       )}
       {transferring && order && (
@@ -179,7 +219,7 @@ export function OrderScreen({ mode }: { mode: 'table' | 'takeaway' | 'order' }):
           }}
         />
       )}
-    </Page>
+    </div>
   );
 }
 
@@ -188,8 +228,8 @@ function OrderError({ error, onBack }: { error: Error; onBack: () => void }): JS
 
   return (
     <Page>
-      <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-        <h2 className="text-[18px] font-extrabold tracking-tight">
+      <div className="border-border bg-surface rounded-card border px-8 py-12 text-center">
+        <h2 className="text-[18px] font-bold tracking-tight">
           {forbidden ? 'Taking orders is not part of your role' : 'Could not open this order'}
         </h2>
         <p className="text-muted mt-2 text-[14px] leading-relaxed">

@@ -3,6 +3,8 @@ import type { StaffListResponse } from '@nayaro/shared';
 import { ApiError } from '../../utils/apiError';
 import { hashPassword, verifyPassword } from '../auth/password';
 import { revokeAllSessionsForStaff } from '../auth/session.service';
+import { resolveRestaurant } from '../subscription/subscription.service';
+import type { Transaction } from '../../utils/idempotency';
 import {
   changeOwnPasswordSchema,
   createStaffSchema,
@@ -91,16 +93,20 @@ export async function createStaff(
     );
   }
 
-  await prisma.staff.create({
+  const passwordHash = await hashPassword(input.password);
+  await prisma.$transaction(async (tx) => {
+  await assertStaffCapacity(tx, restaurantId);
+  await tx.staff.create({
     data: {
       restaurantId,
       name: input.name,
       username: input.username,
-      passwordHash: await hashPassword(input.password),
+      passwordHash,
       role: input.role,
       canTakeOrders: input.canTakeOrders ?? false,
       canManageKitchen: input.canManageKitchen ?? false,
     },
+  });
   });
   return listStaff(prisma, restaurantId, actor.id);
 }
@@ -142,7 +148,15 @@ export async function updateStaff(
     }
   }
 
-  await prisma.staff.update({
+  await prisma.$transaction(async (tx) => {
+  if (losingOwner && await tx.staff.count({ where: { restaurantId, role: 'OWNER', isActive: true, id: { not: staffId } } }) === 0) {
+    throw new ApiError(409, 'LAST_OWNER', 'This is the only owner account. Add another owner before changing it.');
+  }
+  if (input.isActive === true) {
+    const current = await tx.staff.findFirst({ where: { id: staffId, restaurantId }, select: { isActive: true } });
+    if (current && !current.isActive) await assertStaffCapacity(tx, restaurantId);
+  }
+  await tx.staff.update({
     where: { id: staffId },
     data: {
       ...(input.canTakeOrders === undefined ? {} : { canTakeOrders: input.canTakeOrders }),
@@ -151,6 +165,7 @@ export async function updateStaff(
       ...(input.role === undefined ? {} : { role: input.role }),
       ...(input.isActive === undefined ? {} : { isActive: input.isActive }),
     },
+  });
   });
 
   // Someone who has just been deactivated or demoted must not keep working on
@@ -168,6 +183,15 @@ export async function updateStaff(
   }
 
   return listStaff(prisma, restaurantId, actor.id);
+}
+
+/** Count and creation/reactivation share a serializable transaction. */
+async function assertStaffCapacity(tx: Transaction, restaurantId: string): Promise<void> {
+  const { resolution } = await resolveRestaurant(tx, restaurantId);
+  const limit = resolution.limits['staff.accounts'];
+  if (limit === undefined || limit === null) return;
+  const active = await tx.staff.count({ where: { restaurantId, isActive: true } });
+  if (active >= limit) throw new ApiError(403, 'PLAN_LIMIT_REACHED', `This plan includes ${String(limit)} active staff accounts. Deactivate one or choose a larger plan.`);
 }
 
 // ---------------------------------------------------------------------------

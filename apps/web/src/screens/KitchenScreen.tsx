@@ -1,10 +1,11 @@
 import { DEFAULT_NEW_TICKET_ALERT_MINUTES, hasServicePermission } from '@nayaro/shared';
-import type { JSX } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type JSX } from 'react';
 import type { KitchenTicket, KotStatus } from '@nayaro/shared';
 import { ApiRequestError } from '@/services/apiClient';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Button } from '@/components/ui/Button';
-import { TicketCard } from '@/features/kitchen/components/TicketCard';
+import { ServedRow, TicketCard } from '@/features/kitchen/components/TicketCard';
+import { readStorage, writeStorage } from '@/lib/storage';
 import { useReadyAlert } from '@/features/kitchen/hooks/useReadyAlert';
 import {
   useKitchenRealtime,
@@ -13,13 +14,15 @@ import {
   useNow,
   type KotTransitions,
 } from '@/features/kitchen/hooks/useKitchen';
-import { Page, PageHeader } from '@/components/layout/Page';
+import { Page } from '@/components/layout/Page';
+import { Bell, BellRing, CheckCheck, Flame, Inbox, Maximize2, Minimize2, Moon, Sun, WifiOff } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { LoadingState } from '@/components/ui/States';
 
 /**
  * The kitchen display.
  *
- * Four columns, in the order work moves through them, and a ticket carries at
+ * Three lanes in the order work moves through them, plus a narrow Served lane, and a ticket carries at
  * most one button: the single legal next step. The screen embodies the state
  * machine rather than describing it, so there is no way to express an illegal
  * move - which is why there is no status dropdown anywhere on it.
@@ -27,12 +30,14 @@ import { LoadingState } from '@/components/ui/States';
  * Authorized staff can work this board on the till or on their own phone.
  * This also supports a restaurant with only one computer.
  */
-const COLUMNS: ReadonlyArray<{ status: KotStatus; title: string; empty: string }> = [
+const LANES: ReadonlyArray<{ status: KotStatus; title: string; empty: string }> = [
   { status: 'NEW', title: 'New', empty: 'Nothing waiting.' },
   { status: 'PREPARING', title: 'Preparing', empty: 'Nothing on the stove.' },
   { status: 'READY', title: 'Ready', empty: 'Nothing waiting to go out.' },
-  { status: 'SERVED', title: 'Served', empty: 'Nothing served yet.' },
 ];
+
+const IMMERSIVE_KEY = 'nayaro.kitchen.immersive';
+const DARK_KEY = 'nayaro.kitchen.dark';
 
 export function KitchenScreen(): JSX.Element {
   const { staff } = useAuth();
@@ -43,6 +48,31 @@ export function KitchenScreen(): JSX.Element {
   const now = useNow();
 
   const canCook = staff !== null && hasServicePermission(staff, 'MANAGE_KITCHEN');
+  const [immersive, setImmersive] = useState(() => readStorage(IMMERSIVE_KEY) === 'true');
+  const [dark, setDark] = useState(() => readStorage(DARK_KEY) === 'true');
+  const [phoneLane, setPhoneLane] = useState<KotStatus>('NEW');
+  const toggleImmersive = useCallback(() => {
+    setImmersive((value) => {
+      writeStorage(IMMERSIVE_KEY, String(!value));
+      return !value;
+    });
+  }, []);
+  const toggleDark = useCallback(() => {
+    setDark((value) => {
+      writeStorage(DARK_KEY, String(!value));
+      return !value;
+    });
+  }, []);
+  useEffect(() => {
+    if (!immersive) return;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') toggleImmersive();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [immersive, toggleImmersive]);
 
   /*
    * The counter's alarm. Anyone who is NOT the kitchen wants to hear that food
@@ -64,8 +94,8 @@ export function KitchenScreen(): JSX.Element {
     const forbidden = tickets.error instanceof ApiRequestError && tickets.error.status === 403;
     return (
       <Page>
-        <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-          <h2 className="text-[18px] font-extrabold tracking-tight">
+        <div className="border-border bg-surface rounded-card border px-8 py-12 text-center">
+          <h2 className="text-[18px] font-bold tracking-tight">
             {forbidden
               ? 'The kitchen board is not part of your role'
               : 'Could not load the kitchen board'}
@@ -86,81 +116,130 @@ export function KitchenScreen(): JSX.Element {
   // out loud rather than left to look live.
   const isStale = tickets.errorUpdatedAt > tickets.dataUpdatedAt;
 
-  return (
-    <Page>
-      <PageHeader
-        title="Kitchen"
-        description={
-          <>
-            {all.length === 0
-              ? 'No tickets right now.'
-              : `${String(all.length)} ${all.length === 1 ? 'ticket' : 'tickets'} on the board.`}
-            {!canCook && ' The kitchen moves tickets; this screen watches them.'}
-          </>
-        }
-        actions={
-          <>
-            {/*
-             * Unavoidable, not an oversight: Chromium will not play a sound until
-             * somebody has interacted with the window, and a till left open all
-             * day may not have been clicked since it booted. An alarm that is
-             * silently off is worse than no alarm, so it says so until fixed.
-             */}
-            {!readyAlert.soundReady && (
-              <Button
-                variant="secondary"
-                className="ml-auto h-9 px-3 text-[12.5px]"
-                onClick={readyAlert.enableSound}
-              >
-                🔔 Turn on the &ldquo;food ready&rdquo; sound
-              </Button>
-            )}
-            {transitions.notice !== null && (
-              <p
-                role="status"
-                className="border-warn/40 bg-warn/10 text-warn-fg ml-auto rounded-xl border px-3.5 py-2 text-[12.5px] font-semibold"
-              >
-                {transitions.notice}
-                <button
-                  type="button"
-                  onClick={transitions.dismissNotice}
-                  className="ml-2 underline underline-offset-2"
-                >
-                  Dismiss
-                </button>
-              </p>
-            )}
-            {isStale && (
-              <span
-                role="status"
-                className="text-warn-fg border-warn/40 bg-warn/10 ml-auto rounded-xl border px-3 py-2 text-[12px] font-bold"
-              >
-                Not live — reconnecting
-              </span>
-            )}
-          </>
-        }
-      />
+  const lane = (status: KotStatus): KitchenTicket[] => all.filter((ticket) => ticket.status === status);
+  const served = lane('SERVED');
+  const alertMinutes = tickets.data?.newTicketAlertMinutes ?? DEFAULT_NEW_TICKET_ALERT_MINUTES;
 
-      <div className="grid grid-cols-4 gap-4">
-        {COLUMNS.map((column) => (
-          <Column
+  /*
+   * Light by default: the board is read under kitchen lighting, and warm white
+   * with charcoal type carries furthest. A wall screen in a dim pass can switch
+   * to the dark board; the choice is kept per device. Immersive mode covers
+   * the app's rail and header so the tickets get the whole screen.
+   */
+  return (
+    <div
+      data-theme={dark ? 'dark' : undefined}
+      className={cn(
+        'bg-base text-text flex flex-col',
+        immersive ? 'fixed inset-0 z-40 overflow-hidden' : 'min-h-full',
+      )}
+    >
+      <div className="border-border bg-surface flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2.5 sm:px-5">
+        <h1 className={cn('text-[20px] leading-none font-bold tracking-[-0.02em]', !immersive && 'sr-only')}>Kitchen</h1>
+        <p className="font-serial text-muted text-[15px] font-semibold" aria-label="Current time">
+          {new Date(now).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+        </p>
+        <p className="text-muted text-[14px]">
+          {all.length - served.length === 0
+            ? 'No tickets waiting.'
+            : `${String(all.length - served.length)} open ${all.length - served.length === 1 ? 'ticket' : 'tickets'}`}
+          {!canCook && ' · the kitchen moves tickets; this screen watches them'}
+        </p>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {transitions.notice !== null && (
+            <p
+              role="status"
+              className="border-warn/50 bg-warn/12 text-warn-fg rounded-control border px-3 py-1.5 text-[13px] font-medium"
+            >
+              {transitions.notice}
+              <button type="button" onClick={transitions.dismissNotice} className="ml-2 underline underline-offset-2">
+                Dismiss
+              </button>
+            </p>
+          )}
+          {isStale && (
+            <span
+              role="status"
+              className="text-warn-fg border-warn/50 bg-warn/12 flex items-center gap-1.5 rounded-control border px-3 py-1.5 text-[13px] font-semibold"
+            >
+              <WifiOff size={15} aria-hidden />
+              Not live — reconnecting
+            </span>
+          )}
+          {/* Browsers refuse to play sound until the page has been interacted with. */}
+          {!readyAlert.soundReady && (
+            <Button variant="secondary" icon={Bell} onClick={readyAlert.enableSound}>
+              Turn on the “food ready” sound
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            iconOnly
+            icon={dark ? Sun : Moon}
+            aria-label={dark ? 'Use the light board' : 'Use the dark board'}
+            title={dark ? 'Light board' : 'Dark board'}
+            onClick={toggleDark}
+          />
+          <Button
+            variant="secondary"
+            icon={immersive ? Minimize2 : Maximize2}
+            onClick={toggleImmersive}
+            aria-pressed={immersive}
+          >
+            {immersive ? 'Exit full screen' : 'Full screen'}
+          </Button>
+        </div>
+      </div>
+
+      <div role="group" aria-label="Kitchen lanes" className="border-border bg-surface sticky top-0 z-10 grid grid-cols-3 border-b md:hidden">
+        {LANES.map((column) => <button key={column.status} type="button" aria-pressed={phoneLane === column.status} onClick={() => setPhoneLane(column.status)} className={cn('min-h-11 px-2 text-[13px] font-semibold', phoneLane === column.status ? 'bg-selected text-on-selected' : 'text-muted')}>
+          {column.title} · {lane(column.status).length}
+        </button>)}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+        {LANES.map((column) => (
+          <Lane
             key={column.status}
+            status={column.status}
             title={column.title}
             empty={column.empty}
-            tickets={all.filter((ticket) => ticket.status === column.status)}
+            tickets={lane(column.status)}
             now={now}
             fetchedAt={tickets.dataUpdatedAt}
-            alertMinutes={tickets.data?.newTicketAlertMinutes ?? DEFAULT_NEW_TICKET_ALERT_MINUTES}
+            alertMinutes={alertMinutes}
+            phoneActive={phoneLane === column.status}
             {...(canCook ? { transitions } : {})}
           />
         ))}
+        <section aria-label="Served" className="border-border bg-surface-2 hidden min-h-0 w-60 shrink-0 flex-col border-l xl:flex">
+          <h2 className="text-muted flex items-center gap-2 px-4 pt-3 pb-2 text-[14px] font-semibold">
+            <CheckCheck size={16} aria-hidden /> Served <span className="text-text font-bold">{served.length}</span>
+          </h2>
+          {served.length === 0 ? (
+            <p className="text-muted px-4 text-[13px]">Nothing served yet.</p>
+          ) : (
+            <ul className="min-h-0 flex-1 overflow-y-auto px-4">
+              {served.map((ticket) => (
+                <ServedRow key={ticket.id} ticket={ticket} />
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
-    </Page>
+    </div>
   );
 }
 
-function Column({
+const LANE_MARK: Record<KotStatus, { icon: typeof Bell; tone: string }> = {
+  NEW: { icon: Inbox, tone: 'text-status-payment' },
+  PREPARING: { icon: Flame, tone: 'text-status-preparing' },
+  READY: { icon: BellRing, tone: 'text-status-ready' },
+  SERVED: { icon: CheckCheck, tone: 'text-muted' },
+  VOID: { icon: Inbox, tone: 'text-muted' },
+};
+
+function Lane({
+  status,
   title,
   empty,
   tickets,
@@ -168,7 +247,9 @@ function Column({
   fetchedAt,
   alertMinutes,
   transitions,
+  phoneActive,
 }: {
+  status: KotStatus;
   title: string;
   empty: string;
   tickets: readonly KitchenTicket[];
@@ -176,32 +257,44 @@ function Column({
   fetchedAt: number;
   alertMinutes: number;
   transitions?: KotTransitions;
+  phoneActive: boolean;
 }): JSX.Element {
+  const Mark = LANE_MARK[status].icon;
+  // A busy lane takes more of the screen; an empty one keeps enough to read its title.
+  const weight = Math.max(1, Math.min(tickets.length, 3));
   return (
-    <section aria-label={title} className="min-w-0">
-      <div className="mb-3 flex items-baseline gap-2">
-        <h2 className="text-[13px] font-extrabold tracking-tight">{title}</h2>
-        <span className="text-muted-2 font-mono text-[11px] font-semibold">{tickets.length}</span>
+    <section
+      aria-label={title}
+      // Lanes share the width equally on tablets and lean toward the busiest from lg.
+      style={{ '--lane-grow': weight } as CSSProperties}
+      className={cn('border-border min-w-0 shrink-0 basis-auto flex-col md:flex md:grow lg:grow-(--lane-grow) border-b md:min-h-0 md:min-w-[220px] md:shrink md:basis-0 md:border-b-0 md:border-l md:first:border-l-0 lg:min-w-[270px]', phoneActive ? 'flex' : 'hidden')}
+    >
+      <h2 className="flex items-center gap-2 px-4 pt-3 pb-2 text-[15px] font-semibold">
+        <Mark aria-hidden size={17} strokeWidth={2.4} className={LANE_MARK[status].tone} />
+        {title}
+        <span className="font-serial text-[15px] font-bold">{tickets.length}</span>
+      </h2>
+      <div className="min-h-0 flex-1 px-3 pb-3 md:overflow-y-auto">
+        {tickets.length === 0 ? (
+          <p className="border-border-3 text-muted rounded-card border border-dashed px-3 py-6 text-center text-[14px]">
+            {empty}
+          </p>
+        ) : (
+          // Cards flow into as many columns as the lane is wide: one on a tablet, two or three on a wall screen.
+          <div className="columns-[250px] gap-3">
+            {tickets.map((ticket) => (
+              <TicketCard
+                key={ticket.id}
+                ticket={ticket}
+                now={now}
+                fetchedAt={fetchedAt}
+                alertMinutes={alertMinutes}
+                {...(transitions === undefined ? {} : { transitions })}
+              />
+            ))}
+          </div>
+        )}
       </div>
-
-      {tickets.length === 0 ? (
-        <p className="border-border-2 text-muted-2 rounded-card border border-dashed px-3 py-6 text-center text-[12.5px]">
-          {empty}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {tickets.map((ticket) => (
-            <TicketCard
-              key={ticket.id}
-              ticket={ticket}
-              now={now}
-              fetchedAt={fetchedAt}
-              alertMinutes={alertMinutes}
-              {...(transitions === undefined ? {} : { transitions })}
-            />
-          ))}
-        </div>
-      )}
     </section>
   );
 }

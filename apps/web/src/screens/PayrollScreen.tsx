@@ -86,7 +86,7 @@ export function PayrollScreen(): JSX.Element {
                 min="2000-01"
                 max="2199-12"
                 onChange={(event) => setMonth(event.target.value)}
-                className="h-full bg-transparent pr-3 text-body font-semibold outline-none"
+                className="h-full bg-transparent pr-3 text-body font-medium outline-none"
               />
             </label>
             <Button
@@ -163,16 +163,16 @@ export function PayrollScreen(): JSX.Element {
                       >
                         <span
                           className={cn(
-                            'grid size-10 shrink-0 place-items-center rounded-full text-caption font-extrabold',
-                            row.isActive ? 'bg-accent text-white' : 'bg-neutral-tint text-muted',
+                            'grid size-10 shrink-0 place-items-center rounded-control text-caption font-bold',
+                            row.isActive ? 'bg-neutral-tint text-text-2' : 'bg-neutral-tint text-muted-2',
                           )}
                         >
                           {initials(row.name)}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-bold">
+                          <span className="block truncate font-semibold">
                             {row.name}
-                            {!row.isActive && <span className="text-muted font-semibold"> · inactive</span>}
+                            {!row.isActive && <span className="text-muted font-medium"> · inactive</span>}
                           </span>
                           <span className="text-muted font-mono text-caption">
                             {row.monthlySalaryPaisa === null ? 'No salary set' : `${formatPaisa(row.monthlySalaryPaisa)} / month`}

@@ -111,10 +111,10 @@ export function VerifyEmailStep({
 
   return (
     <div>
-      <span className="bg-accent-soft text-accent-hover grid size-12 place-items-center rounded-card">
+      <span className="bg-accent-soft text-accent-text grid size-12 place-items-center rounded-card">
         <MailCheck size={22} aria-hidden />
       </span>
-      <h1 className="text-display mt-5 font-extrabold tracking-tight">Check your email</h1>
+      <h1 className="text-display mt-5 font-bold tracking-tight">Check your email</h1>
       <p className="text-muted mt-1 text-body">
         We sent a 6-digit code to <strong className="text-text">{pending.email}</strong>. Enter it below to
         create your restaurant. It expires in 15 minutes.
@@ -162,7 +162,7 @@ export function VerifyEmailStep({
                   event.target.select();
                 }}
                 className={cn(
-                  'bg-field text-text h-14 w-full min-w-0 rounded-control border text-center font-mono text-2xl font-bold outline-none',
+                  'bg-field text-text h-14 w-full min-w-0 rounded-control border text-center font-mono text-2xl font-semibold outline-none',
                   'focus:border-accent-hover focus:ring-accent-hover/20 transition-colors focus:ring-3',
                   error === null ? 'border-border-3' : 'border-danger',
                 )}
@@ -193,7 +193,7 @@ export function VerifyEmailStep({
         <button
           type="button"
           onClick={onChangeEmail}
-          className="hover:text-text-2 inline-flex items-center gap-1.5 font-semibold"
+          className="hover:text-text-2 inline-flex items-center gap-1.5 font-medium"
         >
           <ArrowLeft size={15} aria-hidden />
           Use a different email
@@ -205,7 +205,7 @@ export function VerifyEmailStep({
             type="button"
             disabled={resending}
             onClick={() => void resend()}
-            className="text-accent-hover font-bold hover:underline disabled:opacity-60"
+            className="text-accent-text font-semibold hover:underline disabled:opacity-60"
           >
             {resending ? 'Sending…' : 'Resend code'}
           </button>

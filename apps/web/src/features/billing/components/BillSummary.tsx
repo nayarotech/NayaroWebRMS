@@ -73,8 +73,8 @@ export function BillSummary({
       )}
 
       <div className="border-border-2 mt-2 flex items-baseline justify-between border-t pt-2.5">
-        <dt className="text-[15px] font-extrabold">Grand total</dt>
-        <dd className="font-mono text-[22px] font-extrabold tracking-tight tabular-nums">
+        <dt className="text-[15px] font-bold">Grand total</dt>
+        <dd className="font-mono text-[22px] font-bold tracking-tight">
           {formatPaisa(grandTotalPaisa)}
         </dd>
       </div>
@@ -96,14 +96,14 @@ function Row({
       <dt
         className={cn(
           'text-[13px]',
-          tone === 'muted' ? 'text-muted-2' : 'text-text-2 font-semibold',
+          tone === 'muted' ? 'text-muted-2' : 'text-text-2 font-medium',
         )}
       >
         {label}
       </dt>
       <dd
         className={cn(
-          'font-mono text-[13.5px] font-semibold tabular-nums',
+          'font-mono text-[13.5px] font-medium',
           tone === 'discount' && 'text-ok-fg',
           tone === 'muted' && 'text-muted-2',
         )}

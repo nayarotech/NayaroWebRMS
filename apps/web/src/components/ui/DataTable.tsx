@@ -136,7 +136,7 @@ export function DataTable<Row>({
                     key={column.key}
                     scope="col"
                     className={cn(
-                      'text-muted px-4 py-2.5 text-overline font-bold tracking-wider uppercase whitespace-nowrap',
+                      'text-muted px-4 py-2.5 text-caption font-semibold whitespace-nowrap',
                       ALIGN[column.align ?? 'left'],
                       column.hideBelow !== undefined && HIDE_BELOW[column.hideBelow],
                     )}
@@ -149,7 +149,7 @@ export function DataTable<Row>({
                         onClick={() => {
                           toggleSort(column.key);
                         }}
-                        className="hover:text-text-2 inline-flex items-center gap-1 uppercase"
+                        className="hover:text-text-2 inline-flex items-center gap-1"
                       >
                         {column.header}
                         {sort?.key === column.key &&

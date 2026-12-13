@@ -14,6 +14,11 @@ import { createErrorHandler } from './middleware/errorHandler';
 import { createNotFoundHandler } from './middleware/notFound';
 import { createRequestLogger } from './middleware/requestLogger';
 import { createAuthenticationMiddleware } from './middleware/authentication';
+import { createEntitlementMiddleware } from './middleware/entitlements';
+import {
+  createPlatformSubscriptionRouter,
+  createSubscriptionRouter,
+} from './modules/subscription/subscription.routes';
 import { createLoyaltyRouter } from './modules/loyalty/loyalty.routes';
 import { createOffersRouter } from './modules/offers/offers.routes';
 import { createCustomerMenuRouter } from './modules/menu/customerMenu.routes';
@@ -85,6 +90,10 @@ export function createNayaroApp(deps: CreateNayaroAppDeps): Express {
   // Mounted BEFORE every router, so protected-by-default is structural rather
   // than a habit. Only the routes in PUBLIC_ROUTES get past it.
   app.use(createAuthenticationMiddleware({ prisma: deps.prisma }));
+  // --- subscription wall ----------------------------------------------------
+  // Right behind authentication, for the same reason: a plan rule that lives
+  // in one table cannot be forgotten on a new route (see routeFeatures.ts).
+  app.use(createEntitlementMiddleware({ prisma: deps.prisma, logger: deps.logger.child('entitlements') }));
 
   // --- routes -------------------------------------------------------------
   app.use(
@@ -107,6 +116,8 @@ export function createNayaroApp(deps: CreateNayaroAppDeps): Express {
     }),
   );
   app.use(createPlatformRouter({ prisma: deps.prisma, logger: deps.logger.child('platform') }));
+  app.use(createPlatformSubscriptionRouter({ prisma: deps.prisma, logger: deps.logger.child('platform') }));
+  app.use(createSubscriptionRouter({ prisma: deps.prisma, logger: deps.logger.child('subscription') }));
   app.use(createSiteAnalyticsRouter({ prisma: deps.prisma, logger: deps.logger.child('analytics') }));
   app.use(createEnquiriesRouter({ hub: deps.enquiryHub ?? null, logger: deps.logger.child('enquiries') }));
   app.use(createAuditRouter(deps.prisma));

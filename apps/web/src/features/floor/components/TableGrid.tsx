@@ -34,17 +34,17 @@ export function TableGrid({
   onAddTable,
 }: TableGridProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6">
       {areas.map((area) => (
         <section key={area.id} aria-label={area.name}>
           {showAreaNames && (
             <div className="mb-3 flex items-baseline gap-2.5">
-              <h2 className="text-[13px] font-extrabold tracking-tight">{area.name}</h2>
-              <span className="text-muted-2 font-mono text-[11px] font-semibold">
+              <h2 className="text-[14px] font-semibold">{area.name}</h2>
+              <span className="text-muted-2 text-[12px]">
                 {area.tables.length} {area.tables.length === 1 ? 'table' : 'tables'}
               </span>
               {!area.isActive && (
-                <span className="text-muted-2 border-border-2 rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold">
+                <span className="text-muted-2 border-border-2 rounded-md border px-1.5 py-0.5 text-[10.5px] font-semibold">
                   Hidden
                 </span>
               )}
@@ -56,7 +56,7 @@ export function TableGrid({
               No tables in {area.name} yet.
             </p>
           ) : (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(184px,1fr))] gap-3.5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
               {area.tables.map((table) => (
                 <TableCard
                   key={table.id}
@@ -73,11 +73,11 @@ export function TableGrid({
                   onClick={() => {
                     onAddTable(area);
                   }}
-                  className="border-border-3 text-muted hover:border-accent hover:text-accent hover:bg-accent-soft flex min-h-[132px] flex-col items-center justify-center gap-1.5 rounded-card border-2 border-dashed text-[13px] font-bold transition-colors"
+                  className="border-border-3 text-muted hover:border-accent hover:text-accent hover:bg-accent-soft flex min-h-[128px] flex-col items-center justify-center gap-1.5 rounded-card border border-dashed text-[13px] font-semibold transition-colors"
                 >
                   <Plus size={20} aria-hidden />
                   Add table
-                  <span className="text-muted-2 text-[11px] font-semibold">to {area.name}</span>
+                  <span className="text-muted-2 text-[11px] font-medium">to {area.name}</span>
                 </button>
               )}
             </div>

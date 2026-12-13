@@ -1,0 +1,11 @@
+{
+  "source": "Actual locally running Nayaro RMS checkout; disposable acceptance database; synthetic demo data",
+  "capturedAt": "2026-12-13T22:16:30.146Z",
+  "route": "/billing/cmxmec7ad001b1q1fipqv9zcu",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "light",
+  "manipulation": "Browser element capture; WebP format conversion only. Exact tender plus Rs 500 selected; no settlement performed."
+}

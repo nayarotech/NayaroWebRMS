@@ -26,7 +26,7 @@ export function AreaTabs({ areas, selected, onSelect }: AreaTabsProps): JSX.Elem
   const total = areas.reduce((count, area) => count + area.tables.length, 0);
 
   return (
-    <div role="tablist" aria-label="Areas" className="flex flex-wrap items-center gap-2">
+    <div role="tablist" aria-label="Areas" className="flex flex-wrap items-center gap-1">
       <Tab
         label="All areas"
         count={total}
@@ -71,19 +71,17 @@ function Tab({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-2 rounded-xl border px-3.5 py-2 text-[13px] font-bold transition-colors',
-        'focus-visible:ring-accent-hover/50 outline-none focus-visible:ring-2',
-        active
-          ? 'border-accent bg-accent text-white'
-          : 'border-border-2 bg-surface text-text-2 hover:border-accent-hover',
+        'flex h-10 items-center gap-2 rounded-control px-3.5 text-[13.5px] font-semibold transition-colors',
+        'focus-visible:ring-accent/50 outline-none focus-visible:ring-2',
+        active ? 'bg-selected text-on-selected' : 'text-text-2 hover:bg-neutral-tint',
         inactive && 'opacity-60',
       )}
     >
       <span className="truncate">{label}</span>
       <span
         className={cn(
-          'rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-semibold',
-          active ? 'bg-white/20' : 'bg-neutral-tint text-muted',
+          'text-[12px] font-medium',
+          active ? 'text-on-selected/70' : 'text-muted-2',
         )}
       >
         {count}

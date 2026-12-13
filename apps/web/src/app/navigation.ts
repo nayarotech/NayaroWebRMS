@@ -18,8 +18,14 @@ import {
   Grid3x3,
   ListChecks,
   Globe,
+  BadgeCheck,
 } from 'lucide-react';
-import { hasServicePermission, type AuthenticatedStaff, type StaffRole } from '@nayaro/shared';
+import {
+  hasServicePermission,
+  type AuthenticatedStaff,
+  type FeatureKey,
+  type StaffRole,
+} from '@nayaro/shared';
 
 export interface NavItem {
   readonly label: string;
@@ -28,6 +34,8 @@ export interface NavItem {
   /** Short context shown in the header and in tooltips when collapsed. */
   readonly description: string;
   readonly isAllowed: (staff: AuthenticatedStaff) => boolean;
+  /** The plan feature the screen needs. Items the plan leaves out are hidden, not shown locked. */
+  readonly feature?: FeatureKey;
 }
 
 export interface NavGroup {
@@ -73,6 +81,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: Grid3x3,
         description: 'Floor plan and table status',
         isAllowed: takesOrders,
+        feature: 'floor.tables',
       },
       {
         label: 'Orders',
@@ -80,6 +89,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: ListChecks,
         description: 'Every order in service: kitchen, ready, awaiting payment',
         isAllowed: takesOrders,
+        feature: 'pos.orders',
       },
       {
         label: 'Takeaway',
@@ -87,6 +97,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: ShoppingBag,
         description: 'Counter and takeaway orders',
         isAllowed: takesOrders,
+        feature: 'pos.orders',
       },
       {
         label: 'Kitchen',
@@ -94,6 +105,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: ChefHat,
         description: 'Tickets sent to the kitchen',
         isAllowed: anyone,
+        feature: 'kitchen.display',
       },
       {
         label: 'Dish availability',
@@ -101,6 +113,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: UtensilsCrossed,
         description: 'What the kitchen can serve today',
         isAllowed: anyone,
+        feature: 'menu.availability',
       },
     ],
   },
@@ -113,6 +126,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: ReceiptText,
         description: 'Issued invoices, reprints and refunds',
         isAllowed: BILLING,
+        feature: 'billing.invoices',
       },
       {
         label: 'Cash drawer',
@@ -120,6 +134,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: Wallet,
         description: 'Float, cash in and out, and counting up',
         isAllowed: BILLING,
+        feature: 'cash.drawer',
       },
       {
         label: 'Customers',
@@ -127,6 +142,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: HandCoins,
         description: 'Credit accounts, statements and loyalty',
         isAllowed: BILLING,
+        feature: 'customers.crm',
       },
       {
         label: 'End of day',
@@ -134,6 +150,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: BarChart3,
         description: 'Daily sales, payments and Z report',
         isAllowed: MANAGEMENT,
+        feature: 'reports.daily',
       },
     ],
   },
@@ -146,6 +163,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: Globe,
         description: 'Pickup and delivery orders, online menu, delivery area and hours',
         isAllowed: BILLING,
+        feature: 'online.ordering',
       },
     ],
   },
@@ -158,6 +176,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: BookOpen,
         description: 'Categories, dishes, set menus and offers',
         isAllowed: MANAGEMENT,
+        feature: 'menu.manage',
       },
       {
         label: 'Inventory',
@@ -165,6 +184,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: Package,
         description: 'Ingredients, recipes and stock movements',
         isAllowed: MANAGEMENT,
+        feature: 'inventory',
       },
       {
         label: 'Expenses',
@@ -172,6 +192,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: WalletCards,
         description: 'Spending, suppliers and receipts',
         isAllowed: MANAGEMENT,
+        feature: 'expenses',
       },
       {
         label: 'Staff',
@@ -179,12 +200,21 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: UsersRound,
         description: 'Accounts, roles and service duties',
         isAllowed: MANAGEMENT,
+        feature: 'staff.basic',
       },
       {
         label: 'Payroll',
         to: '/payroll',
         icon: ClipboardList,
         description: 'Monthly salaries, advances and payments',
+        isAllowed: roles('OWNER'),
+        feature: 'payroll',
+      },
+      {
+        label: 'Subscription',
+        to: '/subscription',
+        icon: BadgeCheck,
+        description: 'Your plan, trial, payments and invoices from Nayaro',
         isAllowed: roles('OWNER'),
       },
       {
@@ -193,6 +223,7 @@ export const NAVIGATION: readonly NavGroup[] = [
         icon: Settings,
         description: 'Restaurant, tax, operations and security',
         isAllowed: MANAGEMENT,
+        feature: 'settings.restaurant',
       },
     ],
   },
@@ -205,10 +236,21 @@ const FLOW_TITLES: readonly (readonly [string, { label: string; icon: LucideIcon
   ['/customers', { label: 'Customers', icon: HandCoins }],
 ];
 
-export function visibleNavigation(staff: AuthenticatedStaff): NavGroup[] {
+/**
+ * What this person sees. `features` is the plan's resolved feature list; while
+ * it is still loading (null) nothing is hidden for plan reasons.
+ */
+export function visibleNavigation(
+  staff: AuthenticatedStaff,
+  features: readonly FeatureKey[] | null = null,
+): NavGroup[] {
   return NAVIGATION.map((group) => ({
     ...group,
-    items: group.items.filter((item) => item.isAllowed(staff)),
+    items: group.items.filter(
+      (item) =>
+        item.isAllowed(staff) &&
+        (features === null || item.feature === undefined || features.includes(item.feature)),
+    ),
   })).filter((group) => group.items.length > 0);
 }
 

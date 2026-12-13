@@ -37,7 +37,7 @@ export function TableBillRoute(): JSX.Element {
   return (
     <Page>
       <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-        <h2 className="text-[18px] font-extrabold tracking-tight">Nothing to bill on this table</h2>
+        <h2 className="text-[18px] font-bold tracking-tight">Nothing to bill on this table</h2>
         <p className="text-muted mt-2 text-[14px] leading-relaxed">
           {order.isError
             ? 'Nayaro RMS could not be reached. Check your internet connection and try again.'

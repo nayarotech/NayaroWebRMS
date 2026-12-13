@@ -4,6 +4,7 @@ import { ApiError } from '../../utils/apiError';
 import { getCustomerMenu } from './customerMenu.service';
 import { workspaceSchema } from '../tenant/tenant.schema';
 import { tenantBlock } from '../tenant/tenant.service';
+import { publicFeatureAvailable } from '../subscription/subscription.service';
 
 export function createCustomerMenuRouter(prisma: NayaroPrismaClient): Router {
   const router = Router();
@@ -18,7 +19,7 @@ export function createCustomerMenuRouter(prisma: NayaroPrismaClient): Router {
           select: { id: true, isActive: true, status: true, subscriptionEndsAt: true },
         })
       : null;
-    if (!restaurant || tenantBlock(restaurant) !== null) {
+    if (!restaurant || tenantBlock(restaurant) !== null || !(await publicFeatureAvailable(prisma, restaurant.id, 'qr.menu'))) {
       throw new ApiError(
         404,
         'MENU_UNAVAILABLE',

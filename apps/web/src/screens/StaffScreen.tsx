@@ -58,7 +58,7 @@ export function StaffScreen(): JSX.Element {
     return (
       <Page>
         <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-          <h2 className="text-[18px] font-extrabold tracking-tight">
+          <h2 className="text-[18px] font-bold tracking-tight">
             {forbidden ? 'Staff management is not part of your role' : 'Could not load the team'}
           </h2>
           <p className="text-muted mt-2 text-[14px]">
@@ -109,7 +109,7 @@ export function StaffScreen(): JSX.Element {
       {actions.error !== null && (
         <p
           role="alert"
-          className="border-danger/40 bg-danger/8 text-danger-fg mb-4 rounded-xl border px-3.5 py-2.5 text-[13px] font-semibold"
+          className="border-danger/40 bg-danger/8 text-danger-fg mb-4 rounded-card border px-3.5 py-2.5 text-[13px] font-medium"
         >
           {actions.error}
           <button
@@ -125,7 +125,7 @@ export function StaffScreen(): JSX.Element {
       <div className="border-border bg-surface shadow-card overflow-x-auto rounded-card border">
         <table className="w-full">
           <thead className="border-border bg-surface-2 border-b">
-            <tr className="text-muted text-overline font-bold tracking-wider uppercase">
+            <tr className="text-muted text-caption font-semibold">
               <th className="px-4 py-2.5 text-left">Staff member</th>
               <th className="px-2 py-2.5 text-left">Role</th>
               <th className="px-2 py-2.5 text-left">Service duties</th>
@@ -144,7 +144,7 @@ export function StaffScreen(): JSX.Element {
               >
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <span className="bg-accent grid size-10 shrink-0 place-items-center rounded-full text-caption font-extrabold text-white">
+                    <span className="bg-neutral-tint text-text-2 grid size-10 shrink-0 place-items-center rounded-control text-caption font-bold">
                       {person.name
                         .split(/\s+/)
                         .slice(0, 2)
@@ -152,7 +152,7 @@ export function StaffScreen(): JSX.Element {
                         .join('')}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-bold">
+                      <p className="font-semibold">
                         {person.name}
                         {person.isSelf && (
                           <Badge tone="accent" className="ml-2">
@@ -292,7 +292,7 @@ function RoleSelect({
   onChange: (role: StaffRole) => void;
 }): JSX.Element {
   if (!canEdit) {
-    return <span className="text-[13px] font-semibold">{roleLabel(person.role)}</span>;
+    return <span className="text-[13px] font-medium">{roleLabel(person.role)}</span>;
   }
   return (
     <select
@@ -338,7 +338,7 @@ function AddStaffForm({
 
   return (
     <div className="border-accent/40 bg-accent/5 mt-5 rounded-card border p-4">
-      <h3 className="mb-3 text-[14px] font-extrabold tracking-tight">Add a staff account</h3>
+      <h3 className="mb-3 text-[14px] font-bold tracking-tight">Add a staff account</h3>
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {
@@ -363,7 +363,7 @@ function AddStaffForm({
           secret
         />
         <label className="block">
-          <span className="text-muted mb-1 block text-[11px] font-semibold">Role</span>
+          <span className="text-muted mb-1 block text-[11px] font-medium">Role</span>
           <select
             aria-label="Role"
             value={role}
@@ -421,7 +421,7 @@ function PasswordForm({
 
   return (
     <div className="border-accent/40 bg-accent/5 mt-5 rounded-card border p-4">
-      <h3 className="mb-1 text-[14px] font-extrabold tracking-tight">{title}</h3>
+      <h3 className="mb-1 text-[14px] font-bold tracking-tight">{title}</h3>
       <p className="text-muted-2 mb-3 text-[12px]">{note}</p>
       <form
         className="flex flex-wrap items-end gap-2"
@@ -475,7 +475,7 @@ function Field({
 }): JSX.Element {
   return (
     <label className="block">
-      <span className="text-muted mb-1 block text-[11px] font-semibold">{label}</span>
+      <span className="text-muted mb-1 block text-[11px] font-medium">{label}</span>
       <input
         aria-label={label}
         type={secret ? 'password' : 'text'}
@@ -508,7 +508,7 @@ function MiniButton({
       type="button"
       disabled={busy}
       onClick={onClick}
-      className="border-border-2 text-muted hover:border-accent-hover hover:text-accent-hover ml-1.5 rounded-lg border px-2 py-1 text-[11.5px] font-bold transition-colors disabled:opacity-40"
+      className="border-border-2 text-muted hover:border-accent-hover hover:text-accent-text ml-1.5 rounded-lg border px-2 py-1 text-[11.5px] font-semibold transition-colors disabled:opacity-40"
     >
       {children}
     </button>

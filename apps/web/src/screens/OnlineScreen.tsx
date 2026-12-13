@@ -116,9 +116,9 @@ export function OnlineScreen(): JSX.Element {
               <section className="xl:order-2">
                 <Card className="xl:sticky xl:top-4">
                   <header className="border-border flex items-center gap-3 border-b px-5 py-4">
-                    <h2 className="flex-1 text-heading font-extrabold">Incoming orders</h2>
+                    <h2 className="flex-1 text-heading font-bold">Incoming orders</h2>
                     {(pending.data?.orders.length ?? 0) > 0 && (
-                      <span className="bg-danger grid min-w-7 place-items-center rounded-full px-2 py-0.5 text-body font-extrabold text-white">
+                      <span className="bg-danger grid min-w-7 place-items-center rounded-full px-2 py-0.5 text-body font-bold text-white">
                         {pending.data?.orders.length}
                       </span>
                     )}
@@ -149,7 +149,7 @@ export function OnlineScreen(): JSX.Element {
               <section className="xl:order-1">
                 <Card>
                   <header className="border-border border-b px-5 py-4">
-                    <h2 className="text-heading font-extrabold">Last 3 days</h2>
+                    <h2 className="text-heading font-bold">Last 3 days</h2>
                     <p className="text-muted text-caption">Accepted orders are in Takeaway and the kitchen like any other order.</p>
                   </header>
                   {recent.isPending ? (
@@ -167,8 +167,8 @@ export function OnlineScreen(): JSX.Element {
                           >
                             <FulfilmentIcon order={order} />
                             <div className="min-w-0 flex-1">
-                              <p className="text-heading font-extrabold">
-                                #{pad(order.number)} <span className="text-text-2 font-semibold">{order.customerName}</span>
+                              <p className="text-heading font-bold">
+                                #{pad(order.number)} <span className="text-text-2 font-medium">{order.customerName}</span>
                               </p>
                               <p className="text-muted truncate text-body">{summary(order)}</p>
                             </div>
@@ -176,7 +176,7 @@ export function OnlineScreen(): JSX.Element {
                               <StatusBadge order={order} />
                               <p className="text-muted-2 mt-1 text-caption">{formatRelative(order.createdAt)}</p>
                             </div>
-                            <span className="w-24 text-right font-mono text-heading font-bold tabular-nums">{formatPaisa(order.totalPaisa)}</span>
+                            <span className="w-24 text-right font-mono text-heading font-semibold">{formatPaisa(order.totalPaisa)}</span>
                           </button>
                         </li>
                       ))}
@@ -251,22 +251,22 @@ function IncomingCard({
     <article className="border-warn/40 bg-warn/5 animate-rise rounded-control border p-4">
       <button type="button" onClick={onOpen} className="block w-full text-left">
         <div className="flex items-center gap-2">
-          <p className="flex-1 text-title font-extrabold">#{pad(order.number)}</p>
-          <span className="bg-text text-surface rounded-full px-3 py-1 text-caption font-bold">
+          <p className="flex-1 text-title font-bold">#{pad(order.number)}</p>
+          <span className="bg-text text-surface rounded-full px-3 py-1 text-caption font-semibold">
             {order.fulfilment === 'DELIVERY' ? 'Delivery' : 'Pickup'}
           </span>
         </div>
-        <p className="mt-1 text-body font-semibold">{order.customerName}</p>
+        <p className="mt-1 text-body font-medium">{order.customerName}</p>
         <p className="text-text-2 mt-1 text-body">{summary(order)}</p>
         <div className="text-muted mt-2 flex items-center gap-2 text-body">
           <span className="flex-1">
             {order.distanceMeters !== null && `${(order.distanceMeters / 1000).toFixed(1)} km · `}
             {formatTime(order.createdAt)}
           </span>
-          <span className="text-text font-mono text-title font-extrabold tabular-nums">{formatPaisa(order.totalPaisa)}</span>
+          <span className="text-text font-mono text-title font-bold">{formatPaisa(order.totalPaisa)}</span>
         </div>
         {order.note && (
-          <p className="text-warn-fg mt-2 flex items-start gap-1.5 text-body font-semibold">
+          <p className="text-warn-fg mt-2 flex items-start gap-1.5 text-body font-medium">
             <StickyNote size={15} className="mt-0.5 shrink-0" aria-hidden /> {order.note}
           </p>
         )}
@@ -302,23 +302,23 @@ function OrderDetail({ order }: { order: OnlineOrderDto }): JSX.Element {
           <p className="flex-1 text-body">
             Takeaway <b>#{order.order.orderNumber}</b> · {order.order.status.toLowerCase()}
           </p>
-          <Link to={`/orders/${order.order.id}`} className="text-accent text-body font-bold hover:underline">
+          <Link to={`/orders/${order.order.id}`} className="text-accent text-body font-semibold hover:underline">
             Open order
           </Link>
-          <Link to={`/billing/${order.order.id}`} className="text-accent text-body font-bold hover:underline">
+          <Link to={`/billing/${order.order.id}`} className="text-accent text-body font-semibold hover:underline">
             Bill
           </Link>
         </div>
       )}
 
       <section>
-        <h3 className="text-muted mb-2 text-caption font-bold tracking-wide uppercase">Items</h3>
+        <h3 className="text-muted mb-2 text-caption font-semibold">Items</h3>
         <ul className="divide-border divide-y">
           {order.lines.map((line) => (
             <li key={line.menuItemId} className="flex items-center gap-3 py-2.5 text-heading">
-              <span className="w-10 font-mono font-extrabold">×{line.quantity}</span>
-              <span className="flex-1 font-semibold">{line.name}</span>
-              <span className="font-mono tabular-nums">{formatPaisa(line.quantity * line.unitPricePaisa)}</span>
+              <span className="w-10 font-mono font-bold">×{line.quantity}</span>
+              <span className="flex-1 font-medium">{line.name}</span>
+              <span className="font-mono">{formatPaisa(line.quantity * line.unitPricePaisa)}</span>
             </li>
           ))}
         </ul>
@@ -328,16 +328,16 @@ function OrderDetail({ order }: { order: OnlineOrderDto }): JSX.Element {
             <Row label="Delivery fee" value={order.deliveryFeePaisa === 0 ? 'Free' : formatPaisa(order.deliveryFeePaisa)} />
           )}
           <div className="flex items-baseline justify-between pt-1">
-            <span className="text-title font-extrabold">Total</span>
-            <span className="font-mono text-title font-extrabold tabular-nums">{formatPaisa(order.totalPaisa)}</span>
+            <span className="text-title font-bold">Total</span>
+            <span className="font-mono text-title font-bold">{formatPaisa(order.totalPaisa)}</span>
           </div>
         </div>
       </section>
 
       <section className="flex flex-col gap-2.5">
-        <h3 className="text-muted text-caption font-bold tracking-wide uppercase">Customer</h3>
-        <p className="text-heading font-bold">{order.customerName}</p>
-        <a href={`tel:${order.customerPhone}`} className="text-accent inline-flex items-center gap-2 text-heading font-bold">
+        <h3 className="text-muted text-caption font-semibold">Customer</h3>
+        <p className="text-heading font-semibold">{order.customerName}</p>
+        <a href={`tel:${order.customerPhone}`} className="text-accent inline-flex items-center gap-2 text-heading font-semibold">
           <Phone size={17} aria-hidden /> {order.customerPhone}
         </a>
         {order.deliveryAddress && (
@@ -350,19 +350,19 @@ function OrderDetail({ order }: { order: OnlineOrderDto }): JSX.Element {
           </p>
         )}
         {mapsLink && (
-          <a href={mapsLink} target="_blank" rel="noreferrer" className="text-accent inline-flex items-center gap-1.5 text-body font-bold hover:underline">
+          <a href={mapsLink} target="_blank" rel="noreferrer" className="text-accent inline-flex items-center gap-1.5 text-body font-semibold hover:underline">
             <ExternalLink size={15} aria-hidden /> Open the pin in Google Maps
           </a>
         )}
         {order.note && (
-          <p className="bg-warn/8 border-warn/30 text-warn-fg flex items-start gap-2 rounded-control border px-3 py-2 text-body font-semibold">
+          <p className="bg-warn/8 border-warn/30 text-warn-fg flex items-start gap-2 rounded-control border px-3 py-2 text-body font-medium">
             <StickyNote size={16} className="mt-0.5 shrink-0" aria-hidden /> {order.note}
           </p>
         )}
       </section>
 
       <section>
-        <h3 className="text-muted mb-1.5 text-caption font-bold tracking-wide uppercase">History</h3>
+        <h3 className="text-muted mb-1.5 text-caption font-semibold">History</h3>
         <p className="text-body">
           <Clock size={14} className="text-muted mr-1.5 inline" aria-hidden />
           {formatTime(order.createdAt)} · placed by the guest
@@ -426,7 +426,7 @@ function DeclineDialog({
             type="button"
             onClick={() => setReason(option)}
             className={cn(
-              'rounded-full border px-3.5 py-2 text-body font-semibold',
+              'rounded-full border px-3.5 py-2 text-body font-medium',
               reason === option ? 'border-accent bg-accent text-white' : 'border-border-2 hover:border-accent/50',
             )}
           >
@@ -460,7 +460,7 @@ function Row({ label, value }: { label: string; value: string }): JSX.Element {
   return (
     <div className="text-muted flex justify-between">
       <span>{label}</span>
-      <span className="font-mono tabular-nums">{value}</span>
+      <span className="font-mono">{value}</span>
     </div>
   );
 }

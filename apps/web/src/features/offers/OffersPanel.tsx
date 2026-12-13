@@ -34,7 +34,7 @@ export function OffersPanel({
   const [formKey, setFormKey] = useState(0);
   return (
     <details className="border-border-2 bg-surface mb-6 rounded-card border p-4">
-      <summary className="cursor-pointer text-[1rem] font-extrabold">Promotional offers</summary>
+      <summary className="cursor-pointer text-[1rem] font-bold">Promotional offers</summary>
       <p className="text-muted my-3 text-sm">
         Schedule percentage offers for dishes, categories or the whole menu. The best offer per dish
         wins. Manager-approved bill discounts apply afterwards. Prices lock when an order line is
@@ -69,10 +69,10 @@ export function OffersPanel({
             return (
               <li
                 key={offer.id}
-                className="border-border-2 flex flex-wrap items-center gap-3 rounded-xl border p-3"
+                className="border-border-2 flex flex-wrap items-center gap-3 rounded-card border p-3"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold">
+                  <p className="text-sm font-semibold">
                     {offer.name} · {offer.rateBp / 100}% off · {status}
                   </p>
                   <p className="text-muted mt-1 text-xs">
@@ -197,7 +197,7 @@ function OfferForm({
     'bg-field border-border-3 mt-1 block w-full rounded-lg border px-3 py-2 text-sm';
   return (
     <form
-      className="border-border-2 rounded-xl border p-4"
+      className="border-border-2 rounded-card border p-4"
       onSubmit={(event) => {
         event.preventDefault();
         const startsAt = new Date(start),
@@ -229,7 +229,7 @@ function OfferForm({
         });
       }}
     >
-      <h3 className="mb-3 text-sm font-bold">{editing ? 'Edit offer' : 'Create offer'}</h3>
+      <h3 className="mb-3 text-sm font-semibold">{editing ? 'Edit offer' : 'Create offer'}</h3>
       <fieldset disabled={busy} className="grid grid-cols-2 gap-3 disabled:opacity-60">
         <label className="text-sm">
           Offer name

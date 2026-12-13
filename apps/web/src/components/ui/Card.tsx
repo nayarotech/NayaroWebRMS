@@ -5,7 +5,7 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLElement>): JSX.E
   return (
     <section
       {...rest}
-      className={cn('border-border bg-surface shadow-card rounded-card border', className)}
+      className={cn('border-border bg-surface rounded-card border', className)}
     />
   );
 }
@@ -19,9 +19,9 @@ export interface CardHeaderProps {
 
 export function CardHeader({ title, description, actions, className }: CardHeaderProps): JSX.Element {
   return (
-    <header className={cn('flex flex-wrap items-start gap-3 px-5 pt-5 pb-3', className)}>
+    <header className={cn('flex flex-wrap items-start gap-3 px-5 pt-4 pb-3', className)}>
       <div className="min-w-0 flex-1">
-        <h2 className="text-heading font-extrabold tracking-tight">{title}</h2>
+        <h2 className="text-heading font-semibold tracking-[-0.01em]">{title}</h2>
         {description !== undefined && (
           <p className="text-muted mt-0.5 text-caption">{description}</p>
         )}

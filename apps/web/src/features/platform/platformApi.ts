@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 import type {
+  PlatformCatalogue,
+  PlatformPaymentRow,
+  PlatformSubscriptionMetrics,
+  PlatformSubscriptionRow,
+  PlatformTenantSubscription,
   PlatformActivityResponse,
   PlatformAdminDto,
   PlatformImpersonationResponse,
@@ -47,7 +52,7 @@ export const usePlatformStore = create<PlatformState>((set) => ({
   },
 }));
 
-async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown, requestKey?: string): Promise<T> {
   const token = usePlatformStore.getState().token;
   let response: Response;
   try {
@@ -56,6 +61,7 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown):
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
+        ...(requestKey === undefined ? {} : { 'Idempotency-Key': requestKey }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
@@ -92,6 +98,35 @@ export const platformApi = {
       'GET',
       `/platform/site-analytics?range=${range}&tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
     ),
+  subscriptions: (status?: string, q?: string) => {
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    if (q) params.set('q', q);
+    const query = params.toString();
+    return request<{ rows: PlatformSubscriptionRow[] }>('GET', `/platform/subscriptions${query ? `?${query}` : ''}`);
+  },
+  subscriptionMetrics: () => request<PlatformSubscriptionMetrics>('GET', '/platform/subscriptions/metrics'),
+  subscriptionPayments: (status?: string) =>
+    request<{ payments: PlatformPaymentRow[] }>(
+      'GET',
+      `/platform/subscriptions/payments${status ? `?status=${encodeURIComponent(status)}` : ''}`,
+    ),
+  verifyPayment: (id: string) =>
+    request<{ payments: PlatformPaymentRow[] }>('POST', `/platform/subscriptions/payments/${encodeURIComponent(id)}/verify`, {}),
+  rejectPayment: (id: string, reason: string) =>
+    request<{ payments: PlatformPaymentRow[] }>('POST', `/platform/subscriptions/payments/${encodeURIComponent(id)}/reject`, { reason }),
+  tenantSubscription: (id: string) =>
+    request<PlatformTenantSubscription>('GET', `/platform/tenants/${encodeURIComponent(id)}/subscription`),
+  /** `requestKey` makes a retried or double-clicked change apply once. */
+  tenantSubscriptionAction: (id: string, action: Record<string, unknown>, requestKey: string) =>
+    request<PlatformTenantSubscription>(
+      'POST',
+      `/platform/tenants/${encodeURIComponent(id)}/subscription/actions`,
+      action,
+      requestKey,
+    ),
+  catalogue: () => request<PlatformCatalogue>('GET', '/platform/catalogue'),
+  catalogueAction: (action: Record<string, unknown>) => request<PlatformCatalogue>('POST', '/platform/catalogue/actions', action),
   signups: () => request<{ signups: PlatformPendingSignup[] }>('GET', '/platform/signups'),
   activity: (before?: string) =>
     request<PlatformActivityResponse>(

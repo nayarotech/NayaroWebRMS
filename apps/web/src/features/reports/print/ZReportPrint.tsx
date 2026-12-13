@@ -218,7 +218,7 @@ function Row({
     <div style={{ display: 'flex', gap: '2mm', fontWeight: bold ? 700 : 400 }}>
       <span style={{ flex: 1, overflow: 'hidden' }}>{label}</span>
       <span style={{ whiteSpace: 'nowrap' }}>
-        {value !== undefined ? formatPaisa(value).replace('₨ ', '') : String(count ?? 0)}
+        {value !== undefined ? formatPaisa(value).replace('Rs\u00a0', '') : String(count ?? 0)}
       </span>
     </div>
   );

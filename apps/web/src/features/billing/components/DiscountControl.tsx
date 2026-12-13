@@ -37,112 +37,91 @@ export function DiscountControl({
 
   if (!canEdit) {
     return (
-      <div className="border-border-2 bg-surface-3 rounded-xl border px-3.5 py-3">
-        <p className="text-muted font-mono text-[11px] font-semibold tracking-widest uppercase">
-          Discount
-        </p>
-        <p className="mt-1 text-[13.5px] font-bold">
-          {discount.amountPaisa === 0 ? 'None' : formatPaisa(discount.amountPaisa)}
-        </p>
-        <p className="text-muted-2 mt-0.5 text-[11.5px]">
-          Only an owner or manager can change a discount.
-        </p>
+      <div className="flex items-baseline justify-between gap-3 text-[14px]">
+        <span className="font-semibold">Discount</span>
+        <span className="text-muted text-[13px]">
+          {discount.amountPaisa === 0 ? 'None' : formatPaisa(discount.amountPaisa)} · only an owner or manager can change it
+        </span>
       </div>
     );
   }
 
   const parsed = Number(raw);
   const valid = raw.trim().length > 0 && Number.isFinite(parsed) && parsed >= 0;
-  // Percent is capped at 100; a fixed amount is capped at the subtotal, because
-  // a bill cannot go negative and the server would clamp it anyway.
+  // Percent is capped at 100; a fixed amount at the subtotal, because a bill cannot go negative.
   const withinRange = mode === 'PERCENT' ? parsed <= 100 : parsed * 100 <= subtotalPaisa;
 
   return (
-    <div className="border-border-2 bg-surface-3 rounded-xl border px-3.5 py-3">
-      <p className="text-muted mb-2 font-mono text-[11px] font-semibold tracking-widest uppercase">
-        Discount
-      </p>
-
-      <p className="text-muted-2 mb-2 text-xs">Applies after any promotional item prices.</p>
-      <div role="group" aria-label="Discount type" className="mb-2.5 flex gap-1.5">
-        {(
-          [
-            ['NONE', 'None'],
-            ['PERCENT', 'Percentage'],
-            ['FIXED', 'Fixed amount'],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={mode === value}
-            disabled={busy}
-            onClick={() => {
-              setMode(value);
-              if (value === 'NONE') onApply('NONE', 0);
-            }}
-            className={cn(
-              'flex-1 rounded-lg border px-2 py-1.5 text-[12px] font-bold transition-colors',
-              mode === value
-                ? 'border-accent bg-accent text-white'
-                : 'border-border-2 bg-surface text-text-2 hover:border-accent-hover',
-              busy && 'opacity-60',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {mode !== 'NONE' && (
-        <form
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!valid || !withinRange) return;
-            // Percent -> basis points; rupees -> paisa. Integers on the wire.
-            onApply(mode, mode === 'PERCENT' ? Math.round(parsed * 100) : Math.round(parsed * 100));
-          }}
-        >
-          <div className="relative flex-1">
-            <input
-              aria-label={mode === 'PERCENT' ? 'Discount percentage' : 'Discount amount in rupees'}
-              inputMode="decimal"
-              value={raw}
-              onChange={(event) => {
-                setRaw(event.target.value);
+    <div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-auto text-[14px] font-semibold">Discount</span>
+        <div role="radiogroup" aria-label="Discount type" className="border-border-3 bg-surface inline-flex rounded-control border p-0.5">
+          {(
+            [
+              ['NONE', 'None'],
+              ['PERCENT', '%'],
+              ['FIXED', 'Rs'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={mode === value}
+              aria-label={value === 'NONE' ? 'No discount' : value === 'PERCENT' ? 'Percentage discount' : 'Discount in rupees'}
+              disabled={busy}
+              onClick={() => {
+                setMode(value);
+                if (value === 'NONE' && discount.type !== 'NONE') onApply('NONE', 0);
               }}
-              placeholder={mode === 'PERCENT' ? '10' : '100'}
-              className="bg-field border-border-3 focus:border-accent-hover w-full rounded-lg border py-1.5 pr-8 pl-2.5 text-[13.5px] outline-none"
-            />
-            <span className="text-muted-2 absolute top-1/2 right-2.5 -translate-y-1/2 text-[12px] font-semibold">
-              {mode === 'PERCENT' ? '%' : '₨'}
-            </span>
-          </div>
-          <Button
-            type="submit"
-            variant="secondary"
-            disabled={busy || !valid || !withinRange}
-            className="h-9 px-3 text-[13px]"
+              className={cn(
+                'h-8 min-w-11 rounded-[3px] px-3 text-[13px] font-semibold transition-colors disabled:opacity-60',
+                mode === value ? 'bg-selected text-on-selected' : 'text-muted hover:text-text',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {mode !== 'NONE' && (
+          <form
+            className="flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!valid || !withinRange) return;
+              // Percent -> basis points; rupees -> paisa. Integers on the wire.
+              onApply(mode, Math.round(parsed * 100));
+            }}
           >
-            Apply
-          </Button>
-        </form>
-      )}
-
+            <span className="relative">
+              <input
+                aria-label={mode === 'PERCENT' ? 'Discount percentage' : 'Discount amount in rupees'}
+                inputMode="decimal"
+                value={raw}
+                onChange={(event) => {
+                  setRaw(event.target.value);
+                }}
+                placeholder={mode === 'PERCENT' ? '10' : '100'}
+                className="bg-field border-border-3 focus:border-accent font-serial h-9 w-24 rounded-control border py-1.5 pr-8 pl-2.5 text-[14px] outline-none"
+              />
+              <span className="text-muted absolute top-1/2 right-2.5 -translate-y-1/2 text-[12.5px] font-medium">
+                {mode === 'PERCENT' ? '%' : 'Rs'}
+              </span>
+            </span>
+            <Button type="submit" variant="secondary" disabled={busy || !valid || !withinRange} className="h-9 px-3">
+              Apply
+            </Button>
+          </form>
+        )}
+      </div>
       {mode !== 'NONE' && !withinRange && valid && (
-        <p className="text-danger mt-1.5 text-[11.5px] font-semibold">
-          {mode === 'PERCENT'
-            ? 'A discount cannot be more than 100%.'
-            : 'A discount cannot be more than the subtotal.'}
+        <p className="text-danger mt-1.5 text-[12.5px] font-medium">
+          {mode === 'PERCENT' ? 'A discount cannot be more than 100%.' : 'A discount cannot be more than the subtotal.'}
         </p>
       )}
-
-      {discount.amountPaisa > 0 && (
-        <p className="text-muted-2 mt-1.5 text-[11.5px]">
-          Applied: {formatPaisa(discount.amountPaisa)}
-        </p>
-      )}
+      <p className="text-muted mt-1.5 text-[12.5px]">
+        {discount.amountPaisa > 0 ? `Applied: ${formatPaisa(discount.amountPaisa)}. ` : ''}Applies after any offer prices.
+      </p>
     </div>
   );
 }

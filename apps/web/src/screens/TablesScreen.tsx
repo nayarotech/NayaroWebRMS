@@ -1,6 +1,6 @@
 import { hasServicePermission } from '@nayaro/shared';
-import { ChefHat, CreditCard, Grid3x3, Utensils } from 'lucide-react';
-import { StatCard } from '@/components/ui/StatCard';
+import { ShoppingBag } from 'lucide-react';
+import { Serial } from '@/components/ui/Marks';
 import { useCallback, useMemo, useState, type JSX } from 'react';
 import { useNavigate } from 'react-router';
 import type { FloorArea, FloorTable, OrderDto, TableStatus } from '@nayaro/shared';
@@ -98,13 +98,19 @@ export function TablesScreen(): JSX.Element {
   return (
     <Page>
       <PageHeader
-        title="Floor plan"
+        title="Floor"
         description={
-          <>
-            {totalTables === 0
-              ? 'No tables yet.'
-              : `${String(totalTables)} ${totalTables === 1 ? 'table' : 'tables'} across ${String(areas.length)} ${areas.length === 1 ? 'area' : 'areas'}.`}
-          </>
+          totalTables === 0 ? (
+            'No tables yet.'
+          ) : (
+            <>
+              <span className="text-text font-semibold">
+                {totalTables - counts.AVAILABLE} of {totalTables}
+              </span>{' '}
+              tables in use · {counts.AVAILABLE} free to seat across {areas.length}{' '}
+              {areas.length === 1 ? 'area' : 'areas'}
+            </>
+          )
         }
         actions={
           <>
@@ -112,19 +118,19 @@ export function TablesScreen(): JSX.Element {
               {isStale && (
                 <span
                   role="status"
-                  className="text-warn-fg border-warn/40 bg-warn/10 rounded-xl border px-3 py-2 text-[12px] font-bold"
+                  className="text-warn-fg border-warn/40 bg-warn/10 rounded-control border px-3 py-2 text-[12px] font-semibold"
                 >
                   Not live — reconnecting
                 </span>
               )}
               {canTakeOrders && (
                 <Button
-                  variant="secondary"
+                  icon={ShoppingBag}
                   onClick={() => {
                     void navigate('/orders/takeaway');
                   }}
                 >
-                  + Takeaway
+                  New takeaway
                 </Button>
               )}
               {canConfigure && areas.length > 0 && (
@@ -151,39 +157,7 @@ export function TablesScreen(): JSX.Element {
         />
       ) : (
         <>
-          <div className="mb-5 grid grid-cols-2 gap-4 xl:grid-cols-4">
-            <StatCard
-              label="Tables in use"
-              icon={Grid3x3}
-              tone="accent"
-              value={
-                <>
-                  {totalTables - counts.AVAILABLE}
-                  <span className="text-muted-3 text-heading"> / {totalTables}</span>
-                </>
-              }
-              detail={`${String(counts.AVAILABLE)} free to seat`}
-            />
-            <StatCard
-              label="With the kitchen"
-              icon={ChefHat}
-              tone={counts.PREPARING > 0 ? 'warning' : 'default'}
-              value={counts.PREPARING}
-            />
-            <StatCard
-              label="Ready to serve"
-              icon={Utensils}
-              tone={counts.READY > 0 ? 'warning' : 'default'}
-              value={counts.READY}
-            />
-            <StatCard
-              label="Awaiting payment"
-              icon={CreditCard}
-              tone={counts.AWAITING_PAYMENT > 0 ? 'danger' : 'default'}
-              value={counts.AWAITING_PAYMENT}
-            />
-          </div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="border-border mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b pb-3">
             <AreaTabs areas={areas} selected={selection} onSelect={setSelection} />
             <StatusLegend counts={counts} />
           </div>
@@ -255,13 +229,11 @@ function TakeawayStrip({
 
   return (
     <section aria-label="Open takeaways" className="mb-6">
-      <div className="mb-2.5 flex items-baseline gap-2.5">
-        <h2 className="text-[13px] font-extrabold tracking-tight">Takeaway</h2>
-        <span className="text-muted-2 font-mono text-[11px] font-semibold">
-          {orders.length} open
-        </span>
+      <div className="mb-2 flex items-baseline gap-2">
+        <h2 className="text-[14px] font-semibold">Takeaway</h2>
+        <span className="text-muted-2 text-[12px]">{orders.length} open</span>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {orders.map((order) => (
           <button
             key={order.id}
@@ -271,19 +243,20 @@ function TakeawayStrip({
               onOpen(order.id);
             }}
             className={cn(
-              'border-border-2 bg-surface min-w-[168px] rounded-card border p-3.5 text-left',
-              'hover:border-accent focus-visible:ring-accent-hover/50 transition-colors outline-none focus-visible:ring-2',
+              'border-border-2 bg-surface w-[150px] shrink-0 rounded-card border px-3 py-2.5 text-left',
+              order.status === 'BILLED' && 'border-status-payment/50 bg-status-payment/[0.06]',
+              'hover:border-accent focus-visible:ring-accent/50 transition-colors outline-none focus-visible:ring-2',
             )}
           >
-            <p className="text-[15px] font-extrabold tracking-tight">Order #{order.orderNumber}</p>
-            <p className="text-muted-2 text-[11.5px] font-semibold">
+            <Serial prefix="Order">{order.orderNumber}</Serial>
+            <p className="text-muted mt-0.5 text-[11.5px]">
               {order.status === 'DRAFT'
                 ? 'Not sent yet'
                 : order.status === 'OPEN'
-                  ? 'With the kitchen'
+                  ? 'Sent to kitchen'
                   : 'Awaiting payment'}
             </p>
-            <p className="mt-1.5 font-mono text-[13px] font-bold">
+            <p className="mt-1 text-[14px] font-semibold">
               {formatPaisa(order.subtotalPaisa)}
             </p>
           </button>
@@ -301,22 +274,18 @@ function TakeawayStrip({
  */
 function StatusLegend({ counts }: { counts: Record<TableStatus, number> }): JSX.Element {
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+    <ul aria-label="Tables by status" className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
       {TABLE_STATUS_ORDER.map((status) => {
         const presentation = TABLE_STATUS_PRESENTATION[status];
         const count = counts[status];
         return (
-          <li key={status} className="flex items-center gap-1.5">
-            <span aria-hidden className={cn('size-2 rounded-full', presentation.dot)} />
-            <span
-              className={cn(
-                'text-[12px] font-bold',
-                count === 0 ? 'text-muted-3' : presentation.text,
-              )}
-            >
-              {presentation.label}
-            </span>
-            <span className="text-muted-2 font-mono text-[11px] font-semibold">{count}</span>
+          <li
+            key={status}
+            className={cn('flex items-center gap-1.5', count === 0 ? 'text-muted-3' : presentation.text)}
+          >
+            <presentation.icon aria-hidden size={14} strokeWidth={2.4} />
+            <span className="text-[12.5px] font-semibold">{presentation.label}</span>
+            <span className="text-[12.5px] font-bold">{count}</span>
           </li>
         );
       })}
@@ -331,8 +300,8 @@ function FloorError({ error, canConfigure }: { error: Error; canConfigure: boole
 
   return (
     <Page>
-      <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-        <h2 className="text-[18px] font-extrabold tracking-tight">
+      <div className="border-border bg-surface rounded-card border px-8 py-12 text-center">
+        <h2 className="text-[18px] font-bold tracking-tight">
           {forbidden ? 'The floor plan is not part of your role' : 'Could not load the floor plan'}
         </h2>
         <p className="text-muted mt-2 text-[14px] leading-relaxed">

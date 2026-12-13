@@ -73,7 +73,7 @@ export function FloorSettingsDialog({ open, onClose }: FloorSettingsDialogProps)
       {error !== null && (
         <p
           role="alert"
-          className="border-danger/40 bg-danger/8 text-danger-fg mb-4 rounded-xl border px-3.5 py-2.5 text-[13px] font-semibold"
+          className="border-danger/40 bg-danger/8 text-danger-fg mb-4 rounded-card border px-3.5 py-2.5 text-[13px] font-medium"
         >
           {error}
         </p>
@@ -91,9 +91,9 @@ export function FloorSettingsDialog({ open, onClose }: FloorSettingsDialogProps)
                   setSelectedAreaId(area.id);
                 }}
                 className={cn(
-                  'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-[13.5px] font-bold transition-colors',
+                  'flex items-center gap-2 rounded-card border px-3 py-2.5 text-left text-[13.5px] font-semibold transition-colors',
                   selectedArea?.id === area.id
-                    ? 'border-accent bg-accent/10 text-accent-hover'
+                    ? 'border-accent bg-accent/10 text-accent-text'
                     : 'border-border-2 bg-surface hover:border-accent-hover',
                 )}
               >
@@ -156,7 +156,7 @@ export function FloorSettingsDialog({ open, onClose }: FloorSettingsDialogProps)
                   />
                 ))}
                 {selectedArea.tables.length === 0 && (
-                  <li className="text-muted-2 border-border-2 rounded-xl border border-dashed px-3.5 py-4 text-[13px]">
+                  <li className="text-muted-2 border-border-2 rounded-card border border-dashed px-3.5 py-4 text-[13px]">
                     No tables here yet.
                   </li>
                 )}
@@ -180,7 +180,7 @@ export function FloorSettingsDialog({ open, onClose }: FloorSettingsDialogProps)
 
 function SectionHeading({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <h3 className="text-muted flex items-center gap-2 font-mono text-[11px] font-semibold tracking-widest uppercase">
+    <h3 className="text-muted flex items-center gap-2 text-caption font-semibold">
       {children}
     </h3>
   );
@@ -188,7 +188,7 @@ function SectionHeading({ children }: { children: ReactNode }): JSX.Element {
 
 function HiddenTag(): JSX.Element {
   return (
-    <span className="text-muted-2 border-border-2 shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold">
+    <span className="text-muted-2 border-border-2 shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold">
       Hidden
     </span>
   );
@@ -230,7 +230,7 @@ function AddRow({
         onChange={(event) => {
           setValue(event.target.value);
         }}
-        className="bg-field border-border-3 focus:ring-accent-hover/25 focus:border-accent-hover min-w-0 flex-1 rounded-xl border px-3 py-2.5 text-[13.5px] outline-none focus:ring-3"
+        className="bg-field border-border-3 focus:ring-accent/18 focus:border-accent min-w-0 flex-1 rounded-control border px-3 py-2.5 text-[13.5px] outline-none focus:ring-3"
       />
       <Button type="submit" variant="secondary" disabled={trimmed.length === 0 || busy}>
         Add
@@ -274,11 +274,11 @@ function TableRow({
   return (
     <li
       className={cn(
-        'border-border-2 bg-surface flex items-center gap-2 rounded-xl border px-3.5 py-2.5',
+        'border-border-2 bg-surface flex items-center gap-2 rounded-card border px-3.5 py-2.5',
         !table.isActive && 'opacity-60',
       )}
     >
-      <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold">{table.name}</span>
+      <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">{table.name}</span>
       <span className="text-muted-2 shrink-0 font-mono text-[10.5px]">{table.capacity} seats</span>
       {!table.isActive && <HiddenTag />}
       <RenameButton current={table.name} busy={busy} onRename={onRename} />
@@ -372,7 +372,7 @@ function MiniButton({
       type={type}
       disabled={busy}
       {...(onClick === undefined ? {} : { onClick })}
-      className="border-border-2 text-muted hover:border-accent-hover hover:text-accent-hover shrink-0 rounded-lg border px-2 py-1 text-[11.5px] font-bold transition-colors disabled:opacity-50"
+      className="border-border-2 text-muted hover:border-accent-hover hover:text-accent-text shrink-0 rounded-lg border px-2 py-1 text-[11.5px] font-semibold transition-colors disabled:opacity-50"
     >
       {children}
     </button>

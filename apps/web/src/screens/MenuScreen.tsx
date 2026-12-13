@@ -14,6 +14,7 @@ import {
 } from '@/features/management/hooks/useManagement';
 import { Page, PageHeader } from '@/components/layout/Page';
 import { LoadingState } from '@/components/ui/States';
+import { useHasFeature } from '@/features/subscription/hooks/useSubscription';
 
 /**
  * Menu management.
@@ -27,6 +28,7 @@ import { LoadingState } from '@/components/ui/States';
  * itself as a single tap. Everything else lives behind an edit action.
  */
 export function MenuScreen(): JSX.Element {
+  const bundlesAllowed = useHasFeature('menu.offers');
   const menu = useManagedMenu();
   useMenuRealtime();
   const actions = useManagementActions([MANAGED_MENU_KEY, ['menu']]);
@@ -55,7 +57,7 @@ export function MenuScreen(): JSX.Element {
     return (
       <Page>
         <div className="border-border bg-surface shadow-card rounded-card border px-8 py-12 text-center">
-          <h2 className="text-[18px] font-extrabold tracking-tight">
+          <h2 className="text-[18px] font-bold tracking-tight">
             {forbidden ? 'Menu management is not part of your role' : 'Could not load the menu'}
           </h2>
           <p className="text-muted mt-2 text-[14px]">
@@ -97,7 +99,7 @@ export function MenuScreen(): JSX.Element {
                     setAddingItem(true);
                   }}
                 >
-                  Add item / set menu
+                  {bundlesAllowed ? 'Add item / set menu' : 'Add item'}
                 </Button>
               )}
             </div>
@@ -110,7 +112,7 @@ export function MenuScreen(): JSX.Element {
       {actions.error !== null && (
         <p
           role="alert"
-          className="border-danger/40 bg-danger/8 text-danger-fg mb-4 rounded-xl border px-3.5 py-2.5 text-[13px] font-semibold"
+          className="border-danger/40 bg-danger/8 text-danger-fg mb-4 rounded-card border px-3.5 py-2.5 text-[13px] font-medium"
         >
           {actions.error}
           <button
@@ -197,18 +199,18 @@ export function MenuScreen(): JSX.Element {
 
       {addingItem && selected !== undefined && (
         <AddDialog
-          title={`Add an item or set menu to ${selected.name}`}
+          title={`Add ${bundlesAllowed ? 'an item or set menu' : 'an item'} to ${selected.name}`}
           extra={
-            <BundleFields
+            bundlesAllowed ? <BundleFields
               items={categories.flatMap((c) => c.items)}
               value={components}
               onChange={setComponents}
-            />
+            /> : undefined
           }
           fields={[
             { key: 'name', label: 'Name', placeholder: 'Chicken Momo' },
             { key: 'nameNp', label: 'Nepali name (optional)', placeholder: 'चिकन मोमो' },
-            { key: 'price', label: 'Price (₨)', placeholder: '220' },
+            { key: 'price', label: 'Price (Rs)', placeholder: '220' },
           ]}
           busy={actions.isSaving}
           onCancel={() => {
@@ -225,7 +227,7 @@ export function MenuScreen(): JSX.Element {
                 // Rupees in, paisa on the wire. Rounded, because 220.1 * 100
                 // is 22009.999... often enough to matter.
                 pricePaisa: Math.round(rupees * 100),
-                components,
+                ...(bundlesAllowed ? { components } : {}),
               }),
             );
             if (ok) setAddingItem(false);
@@ -239,7 +241,7 @@ export function MenuScreen(): JSX.Element {
 function EmptyMenu({ onAdd }: { onAdd: () => void }): JSX.Element {
   return (
     <div className="border-border-3 bg-surface rounded-card border border-dashed px-8 py-12 text-center">
-      <h2 className="text-[19px] font-extrabold tracking-tight">Your menu is empty</h2>
+      <h2 className="text-[19px] font-bold tracking-tight">Your menu is empty</h2>
       <p className="text-muted mx-auto mt-2 max-w-sm text-[14px] leading-relaxed">
         Start with a category — Momo, Chowmein, Drinks — then add the dishes that belong in it.
         Nothing can be sold until there is something on the menu.
@@ -272,7 +274,7 @@ function CategoryList({
 
   return (
     <section aria-label="Categories">
-      <h2 className="text-muted mb-2.5 font-mono text-[11px] font-semibold tracking-widest uppercase">
+      <h2 className="text-muted mb-2.5 text-caption font-semibold">
         Categories
       </h2>
       <div className="flex flex-col gap-1.5">
@@ -280,7 +282,7 @@ function CategoryList({
           <div
             key={category.id}
             className={cn(
-              'rounded-xl border px-3 py-2.5 transition-colors',
+              'rounded-card border px-3 py-2.5 transition-colors',
               selectedId === category.id
                 ? 'border-accent bg-accent/10'
                 : 'border-border-2 bg-surface',
@@ -340,7 +342,7 @@ function CategoryList({
                   }}
                   className="flex w-full items-center gap-2 text-left"
                 >
-                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold">
+                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
                     {category.name}
                     {category.nameNp !== null && (
                       <span className="text-muted-2 ml-1.5 text-[11.5px]">{category.nameNp}</span>
@@ -370,7 +372,7 @@ function CategoryList({
                     {category.isActive ? 'Hide' : 'Show'}
                   </MiniButton>
                   {!category.isActive && (
-                    <span className="text-muted-2 border-border-2 ml-auto rounded-md border px-1.5 py-0.5 text-[10px] font-bold">
+                    <span className="text-muted-2 border-border-2 ml-auto rounded-md border px-1.5 py-0.5 text-[10px] font-semibold">
                       Hidden
                     </span>
                   )}
@@ -405,7 +407,7 @@ function ItemTable({
 }): JSX.Element {
   return (
     <section aria-label="Items" className="min-w-0">
-      <h2 className="text-muted mb-2.5 font-mono text-[11px] font-semibold tracking-widest uppercase">
+      <h2 className="text-muted mb-2.5 text-caption font-semibold">
         {category.name}
       </h2>
 
@@ -417,7 +419,7 @@ function ItemTable({
         <div className="border-border-2 bg-surface overflow-hidden rounded-card border">
           <table className="w-full">
             <thead className="border-border bg-surface-2 border-b">
-              <tr className="text-muted font-mono text-[10.5px] font-semibold tracking-widest uppercase">
+              <tr className="text-muted text-caption font-semibold">
                 <th className="px-4 py-2.5 text-left">Item</th>
                 <th className="px-2 py-2.5 text-right">Price</th>
                 <th className="px-2 py-2.5 text-center">Available</th>
@@ -448,7 +450,7 @@ function ItemTable({
                   ) : (
                     <>
                       <td className="px-4 py-2.5">
-                        <span className="text-[14px] font-bold">{item.name}</span>
+                        <span className="text-[14px] font-semibold">{item.name}</span>
                         {item.components.length > 0 && (
                           <p className="text-muted text-xs">
                             Set menu ·{' '}
@@ -464,12 +466,12 @@ function ItemTable({
                           <span className="text-muted-2 ml-2 text-[12px]">{item.nameNp}</span>
                         )}
                         {!item.isActive && (
-                          <span className="text-muted-2 border-border-2 ml-2 rounded-md border px-1.5 py-0.5 text-[10px] font-bold">
+                          <span className="text-muted-2 border-border-2 ml-2 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold">
                             Off the menu
                           </span>
                         )}
                       </td>
-                      <td className="px-2 py-2.5 text-right font-mono text-[13.5px] font-bold tabular-nums">
+                      <td className="px-2 py-2.5 text-right font-mono text-[13.5px] font-semibold">
                         {formatPaisa(item.pricePaisa)}
                       </td>
                       <td className="px-2 py-2.5 text-center">
@@ -546,6 +548,7 @@ function EditRow({
   onCancel: () => void;
   onSave: (patch: Record<string, unknown>) => void;
 }): JSX.Element {
+  const bundlesAllowed = useHasFeature('menu.offers');
   const [components, setComponents] = useState(item.components);
   const [name, setName] = useState(item.name);
   const [nameNp, setNameNp] = useState(item.nameNp ?? '');
@@ -563,7 +566,7 @@ function EditRow({
             name: name.trim(),
             nameNp: nameNp.trim().length === 0 ? null : nameNp.trim(),
             pricePaisa: Math.round(rupees * 100),
-            components,
+            ...(bundlesAllowed ? { components } : {}),
           });
         }}
       >
@@ -590,7 +593,7 @@ function EditRow({
             className="bg-field border-border-3 focus:border-accent-hover w-40 rounded-lg border px-2 py-1.5 text-[13px] outline-none"
           />
         </Labelled>
-        <Labelled label="Price (₨)">
+        <Labelled label="Price (Rs)">
           <input
             aria-label="Item price"
             inputMode="decimal"
@@ -601,11 +604,11 @@ function EditRow({
             className="bg-field border-border-3 focus:border-accent-hover w-28 rounded-lg border px-2 py-1.5 text-right font-mono text-[13px] outline-none"
           />
         </Labelled>
-        <BundleFields
+        {bundlesAllowed && <BundleFields
           items={allItems.filter((dish) => dish.id !== item.id)}
           value={components}
           onChange={setComponents}
-        />
+        />}
         <Button type="submit" variant="secondary" disabled={busy} className="h-9 px-3 text-[13px]">
           Save
         </Button>
@@ -636,7 +639,7 @@ function AddDialog({
 
   return (
     <div className="border-accent/40 bg-accent/5 mt-5 rounded-card border p-4">
-      <h3 className="mb-3 text-[14px] font-extrabold tracking-tight">{title}</h3>
+      <h3 className="mb-3 text-[14px] font-bold tracking-tight">{title}</h3>
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {
@@ -678,7 +681,7 @@ function AddDialog({
 function Labelled({ label, children }: { label: string; children: JSX.Element }): JSX.Element {
   return (
     <label className="block">
-      <span className="text-muted mb-1 block text-[11px] font-semibold">{label}</span>
+      <span className="text-muted mb-1 block text-[11px] font-medium">{label}</span>
       {children}
     </label>
   );
@@ -700,7 +703,7 @@ function MiniButton({
       type={type}
       disabled={busy}
       {...(onClick === undefined ? {} : { onClick })}
-      className="border-border-2 text-muted hover:border-accent-hover hover:text-accent-hover ml-1 shrink-0 rounded-lg border px-2 py-1 text-[11.5px] font-bold transition-colors disabled:opacity-50"
+      className="border-border-2 text-muted hover:border-accent-hover hover:text-accent-text ml-1 shrink-0 rounded-lg border px-2 py-1 text-[11.5px] font-semibold transition-colors disabled:opacity-50"
     >
       {children}
     </button>
@@ -719,7 +722,7 @@ function BundleFields({
   const candidates = items.filter((item) => item.isActive && item.components.length === 0);
   return (
     <fieldset className="border-border-2 w-full rounded-lg border p-3">
-      <legend className="text-sm font-semibold">Combo / set menu dishes (optional)</legend>
+      <legend className="text-sm font-medium">Combo / set menu dishes (optional)</legend>
       <p className="text-muted mb-2 text-xs">
         Leave empty for a single dish. A set menu uses the price above and consumes each dish’s
         ingredients. Cancellations apply to the whole set.

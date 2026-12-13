@@ -86,7 +86,7 @@ export function QrCode({
     return (
       <div
         style={{ width: size, height: size }}
-        className={cn('border-border-3 rounded-xl border border-dashed', className)}
+        className={cn('border-border-3 rounded-card border border-dashed', className)}
       />
     );
   }
@@ -96,7 +96,7 @@ export function QrCode({
       <div
         style={{ width: size, height: size }}
         className={cn(
-          'border-border-3 text-muted-2 flex items-center justify-center rounded-xl border border-dashed p-4 text-center text-[11.5px] font-semibold',
+          'border-border-3 text-muted-2 flex items-center justify-center rounded-card border border-dashed p-4 text-center text-[11.5px] font-medium',
           className,
         )}
       >
@@ -113,7 +113,7 @@ export function QrCode({
       width={size}
       height={size}
       src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(settled.svg)}`}
-      className={cn('rounded-xl bg-white p-2', className)}
+      className={cn('rounded-card bg-white p-2', className)}
     />
   );
 }

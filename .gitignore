@@ -7,17 +7,37 @@ dist/
 .vite/
 .vercel/
 *.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
 
 # local data / secrets
 .env
 .env.local
+.env.*
+!.env.example
+!.env.*.example
 *.local
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
 
 # databases (never commit restaurant data)
 *.db
 *.db-journal
 *.sqlite
 *.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+/backups/
+/dumps/
+*.dump
 
 # logs
 *.log
@@ -26,6 +46,10 @@ npm-debug.log*
 # os
 .DS_Store
 Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
 
 # database: local data and generated Prisma client (never commit either)
 packages/database/.nayaro-dev/
@@ -33,3 +57,15 @@ packages/database/src/generated/
 packages/server/.nayaro-verify/
 packages/server/.data/
 packages/server/cpanel/
+
+# design review artifacts (screenshots, gallery): local only
+design-review/
+/HANDOVER.md
+
+# local Impeccable runtime and review artifacts; keep design.json and surfaces
+**/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+**/.impeccable/mocks/
+**/.impeccable/questions/
+**/.impeccable/review/

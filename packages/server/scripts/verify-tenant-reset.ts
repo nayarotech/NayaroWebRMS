@@ -321,6 +321,15 @@ try {
     'Offer',
     'MenuAvailabilityChange',
     'RecipeChange',
+    // The commercial account is not service data: a data reset never
+    // restarts a trial, forgets a payment or drops an operator's grant.
+    'Subscription',
+    'SubscriptionEvent',
+    'SubscriptionPayment',
+    'EntitlementOverride',
+    'FeatureUsage',
+    'TrialNotice',
+    'ComplianceActivation',
   ]);
   for (const [name, rows] of Object.entries(after)) {
     if (kept.has(name)) {

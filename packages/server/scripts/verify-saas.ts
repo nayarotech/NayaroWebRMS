@@ -330,9 +330,20 @@ async function verifyTenantLifecycle(a: RestaurantFixture): Promise<void> {
     status: 'TRIAL',
     subscriptionEndsAt: new Date(Date.now() - 60_000),
   });
-  const expired = await call('GET', '/menu', { token: live });
-  expectStatus(expired, 403, 'expired subscription');
+  // An ended subscription is read-only, not locked out: records stay
+  // readable and work in progress can finish, but new business cannot start.
+  expectStatus(await call('GET', '/menu', { token: live }), 200, 'expired subscription can still read');
+  const expired = await call('POST', '/orders/items', {
+    token: live,
+    body: { target: { kind: 'TAKEAWAY' }, menuItemId: a.itemId, quantity: 1 },
+  });
+  expectStatus(expired, 403, 'expired subscription cannot start an order');
   assert.equal(errorCode(expired), 'SUBSCRIPTION_EXPIRED');
+  expectStatus(
+    await call('POST', '/auth/login', { body: { workspace: 'alpha-kitchen', username: 'owner', password: PASSWORD } }),
+    200,
+    'expired subscription can still sign in',
+  );
 
   await setTenantStatus(handle!.prisma, 'alpha-kitchen', {
     status: 'ACTIVE',

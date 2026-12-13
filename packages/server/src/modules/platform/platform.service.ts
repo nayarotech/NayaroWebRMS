@@ -372,7 +372,9 @@ export async function applyTenantAction(
     await setTenantStatus(prisma, restaurant.slug, { status: 'SUSPENDED', reason: input.reason });
     return `Suspended: ${input.reason}`;
   }
-  const backTo = restaurant.subscriptionEndsAt === null ? 'ACTIVE' : 'TRIAL';
+  const sub = await prisma.subscription.findUnique({ where: { restaurantId }, select: { suspendedFromStatus: true, status: true } });
+  const before = sub?.status === 'SUSPENDED' ? sub.suspendedFromStatus : sub?.status;
+  const backTo = before === 'TRIALING' ? 'TRIAL' : 'ACTIVE';
   await setTenantStatus(prisma, restaurant.slug, { status: backTo });
   return `Reactivated (${backTo.toLowerCase()})`;
 }

@@ -1,9 +1,9 @@
 import { lazy, Suspense, type JSX, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
-import type { AuthenticatedStaff, StaffRole } from '@nayaro/shared';
+import type { AuthenticatedStaff, FeatureKey, StaffRole } from '@nayaro/shared';
 import { hasServicePermission } from '@nayaro/shared';
 import { AppShell } from '@/components/layout/AppShell';
-import { AuthenticatedRoute, PublicRoute, RoleRoute } from './routeGuards';
+import { AuthenticatedRoute, FeatureRoute, PublicRoute, RoleRoute } from './routeGuards';
 import { LoginScreen } from '@/screens/LoginScreen';
 
 /** Screens load on first visit, so signing in does not download the whole back office. */
@@ -79,6 +79,12 @@ const PlatformWebsiteScreen = lazy(() =>
 const PlatformSignupsScreen = lazy(() =>
   import('@/screens/platform/PlatformSignupsScreen').then((module) => ({ default: module.PlatformSignupsScreen })),
 );
+const PlatformSubscriptionsScreen = lazy(() =>
+  import('@/screens/platform/PlatformSubscriptionsScreen').then((module) => ({ default: module.PlatformSubscriptionsScreen })),
+);
+const PlatformPlansScreen = lazy(() =>
+  import('@/screens/platform/PlatformPlansScreen').then((module) => ({ default: module.PlatformPlansScreen })),
+);
 const PlatformActivityScreen = lazy(() =>
   import('@/screens/platform/PlatformActivityScreen').then((module) => ({ default: module.PlatformActivityScreen })),
 );
@@ -97,6 +103,13 @@ const TableBillRoute = lazy(() =>
   })),
 );
 
+const SubscriptionScreen = lazy(() =>
+  import('@/screens/SubscriptionScreen').then((module) => ({ default: module.SubscriptionScreen })),
+);
+const PricingScreen = lazy(() =>
+  import('@/screens/PricingScreen').then((module) => ({ default: module.PricingScreen })),
+);
+
 const OnlineScreen = lazy(() =>
   import('@/screens/OnlineScreen').then((module) => ({ default: module.OnlineScreen })),
 );
@@ -113,8 +126,19 @@ const BILLING = roles('OWNER', 'MANAGER', 'CASHIER');
 const TAKES_ORDERS = (staff: AuthenticatedStaff): boolean =>
   hasServicePermission(staff, 'TAKE_ORDERS');
 
-function guard(allow: (staff: AuthenticatedStaff) => boolean, element: ReactNode): JSX.Element {
-  return <RoleRoute allow={allow}>{element}</RoleRoute>;
+const anyone = (): boolean => true;
+
+/** Role first, then plan: the screen renders only for a role that may use it, on a plan that includes it. */
+function guard(
+  allow: (staff: AuthenticatedStaff) => boolean,
+  element: ReactNode,
+  feature?: FeatureKey,
+): JSX.Element {
+  return (
+    <RoleRoute allow={allow}>
+      {feature === undefined ? element : <FeatureRoute feature={feature}>{element}</FeatureRoute>}
+    </RoleRoute>
+  );
 }
 
 /**
@@ -123,6 +147,15 @@ function guard(allow: (staff: AuthenticatedStaff) => boolean, element: ReactNode
  */
 export const router = createBrowserRouter([
   { path: '/m/:workspace', element: <GuestMenuScreen /> },
+  // Pricing is public whether or not someone is signed in.
+  {
+    path: '/pricing',
+    element: (
+      <Suspense fallback={null}>
+        <PricingScreen />
+      </Suspense>
+    ),
+  },
   {
     path: '/order/:workspace',
     element: (
@@ -141,6 +174,8 @@ export const router = createBrowserRouter([
       { path: 'website', element: <PlatformWebsiteScreen /> },
       { path: 'restaurants', element: <PlatformTenantsScreen /> },
       { path: 'restaurants/:id', element: <PlatformTenantScreen /> },
+      { path: 'subscriptions', element: <PlatformSubscriptionsScreen /> },
+      { path: 'plans', element: <PlatformPlansScreen /> },
       { path: 'signups', element: <PlatformSignupsScreen /> },
       { path: 'activity', element: <PlatformActivityScreen /> },
     ],
@@ -161,22 +196,22 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { path: '/dashboard', element: guard(MANAGEMENT, <DashboardScreen />) },
-          { path: '/tables', element: guard(TAKES_ORDERS, <TablesScreen />) },
-          { path: '/kitchen', element: <KitchenScreen /> },
+          { path: '/tables', element: guard(TAKES_ORDERS, <TablesScreen />, 'floor.tables') },
+          { path: '/kitchen', element: guard(anyone, <KitchenScreen />, 'kitchen.display') },
           { path: '/billing/table/:tableId', element: guard(BILLING, <TableBillRoute />) },
           { path: '/billing/:orderId', element: guard(BILLING, <BillingScreen />) },
-          { path: '/customers', element: guard(BILLING, <CustomersScreen />) },
-          { path: '/customers/:customerId', element: guard(BILLING, <CustomersScreen />) },
-          { path: '/bills', element: guard(BILLING, <BillsScreen />) },
-          { path: '/drawer', element: guard(BILLING, <DrawerScreen />) },
-          { path: '/reports', element: guard(MANAGEMENT, <ReportsScreen />) },
-          { path: '/online', element: guard(BILLING, <OnlineScreen />) },
-          { path: '/expenses', element: guard(MANAGEMENT, <ExpensesScreen />) },
-          { path: '/inventory', element: guard(MANAGEMENT, <InventoryScreen />) },
+          { path: '/customers', element: guard(BILLING, <CustomersScreen />, 'customers.crm') },
+          { path: '/customers/:customerId', element: guard(BILLING, <CustomersScreen />, 'customers.crm') },
+          { path: '/bills', element: guard(BILLING, <BillsScreen />, 'billing.invoices') },
+          { path: '/drawer', element: guard(BILLING, <DrawerScreen />, 'cash.drawer') },
+          { path: '/reports', element: guard(MANAGEMENT, <ReportsScreen />, 'reports.daily') },
+          { path: '/online', element: guard(BILLING, <OnlineScreen />, 'online.ordering') },
+          { path: '/expenses', element: guard(MANAGEMENT, <ExpensesScreen />, 'expenses') },
+          { path: '/inventory', element: guard(MANAGEMENT, <InventoryScreen />, 'inventory') },
           { path: '/availability', element: <AvailabilityScreen /> },
-          { path: '/menu', element: guard(MANAGEMENT, <MenuScreen />) },
+          { path: '/menu', element: guard(MANAGEMENT, <MenuScreen />, 'menu.manage') },
           { path: '/staff', element: guard(MANAGEMENT, <StaffScreen />) },
-          { path: '/payroll', element: guard(roles('OWNER'), <PayrollScreen />) },
+          { path: '/payroll', element: guard(roles('OWNER'), <PayrollScreen />, 'payroll') },
           { path: '/orders', element: guard(TAKES_ORDERS, <OrdersScreen />) },
           {
             path: '/orders/table/:tableId',
@@ -188,6 +223,7 @@ export const router = createBrowserRouter([
           },
           { path: '/orders/:orderId', element: guard(TAKES_ORDERS, <OrderScreen mode="order" />) },
           { path: '/settings', element: guard(MANAGEMENT, <SettingsScreen />) },
+          { path: '/subscription', element: guard(roles('OWNER'), <SubscriptionScreen />) },
         ],
       },
     ],

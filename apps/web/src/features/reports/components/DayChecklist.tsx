@@ -61,7 +61,7 @@ export function DayChecklist({ report }: { readonly report: DailyReportResponse 
                 {index > 0 && ', '}
                 <Link
                   to={`/billing/${order.orderId}`}
-                  className="font-bold underline-offset-2 hover:underline"
+                  className="font-semibold underline-offset-2 hover:underline"
                 >
                   #{order.orderNumber}
                   {` ${order.tableName ?? 'Takeaway'}`}
@@ -82,7 +82,7 @@ export function DayChecklist({ report }: { readonly report: DailyReportResponse 
         ) : openShifts.length > 0 ? (
           <>
             Not counted yet.{' '}
-            <Link to="/drawer" className="font-bold underline-offset-2 hover:underline">
+            <Link to="/drawer" className="font-semibold underline-offset-2 hover:underline">
               Count the drawer
             </Link>
           </>
@@ -115,7 +115,7 @@ export function DayChecklist({ report }: { readonly report: DailyReportResponse 
           <CircleAlert size={22} aria-hidden className="text-warn-fg shrink-0" />
         )}
         <div>
-          <h2 className="text-heading font-extrabold tracking-tight">
+          <h2 className="text-heading font-bold tracking-tight">
             {left === 0
               ? 'Ready to close'
               : `${String(left)} thing${left === 1 ? '' : 's'} to finish before closing`}
@@ -137,7 +137,7 @@ export function DayChecklist({ report }: { readonly report: DailyReportResponse 
               className={cn('flex gap-3 rounded-control border px-4 py-3.5', style.tile)}
             >
               <div className="min-w-0 flex-1">
-                <p className="text-body font-bold">{check.title}</p>
+                <p className="text-body font-semibold">{check.title}</p>
                 <p className="text-muted mt-0.5 text-caption">{check.detail}</p>
               </div>
               <Mark

@@ -14,7 +14,7 @@ export function LoyaltySettingsPanel({ canEdit }: { canEdit: boolean }): JSX.Ele
   const actions = useManagementActions([['loyalty'], ['management', 'settings']]);
   return (
     <section className="border-border bg-surface shadow-card rounded-card border p-5">
-      <h2 className="text-[1rem] font-extrabold">Loyalty program</h2>
+      <h2 className="text-[1rem] font-bold">Loyalty program</h2>
       <p className="text-muted mt-1 mb-3 text-xs">
         Earn points on cash, QR and card payments after a bill settles. Credit purchases do not earn
         points. Rewards reduce future bills before tax.
@@ -80,7 +80,7 @@ function ProgramForm({
       }}
     >
       <fieldset disabled={disabled} className="space-y-3 disabled:opacity-60">
-        <label className="flex items-center gap-2 text-sm font-bold">
+        <label className="flex items-center gap-2 text-sm font-semibold">
           <input
             type="checkbox"
             aria-label="Enable loyalty program"
@@ -90,7 +90,7 @@ function ProgramForm({
           Enable loyalty program
         </label>
         <label className="block text-sm">
-          Spend (₨) to earn one point
+          Spend (Rs) to earn one point
           <input
             aria-label="Loyalty earning spend"
             type="number"
@@ -104,7 +104,7 @@ function ProgramForm({
           />
         </label>
         <label className="block text-sm">
-          Value (₨) of one redeemed point
+          Value (Rs) of one redeemed point
           <input
             aria-label="Loyalty point value"
             type="number"

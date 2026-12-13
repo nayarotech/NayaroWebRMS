@@ -1,5 +1,5 @@
 import { Plus, Search } from 'lucide-react';
-import { useMemo, useState, type JSX } from 'react';
+import { useMemo, useState, type JSX, type ReactNode } from 'react';
 import type { MenuCategorySummary } from '@nayaro/shared';
 import { cn } from '@/lib/utils';
 import { formatPaisa } from '@/lib/money';
@@ -8,18 +8,23 @@ export interface MenuPanelProps {
   readonly categories: readonly MenuCategorySummary[];
   readonly onAdd: (menuItemId: string) => void;
   readonly busy: boolean;
+  /** How many of each dish are already on this order, keyed by menu item id. */
+  readonly inOrder?: ReadonlyMap<string, number>;
+  /** Rendered at the right of the toolbar (e.g. Move table). */
+  readonly toolbar?: ReactNode;
 }
 
 /**
- * The left-hand half of the POS: categories, search, and a grid of dishes.
+ * The left-hand half of the POS: search, categories, and a grid of dishes.
  *
  * Built for speed above all else. One tap adds one plate - no confirmation
- * dialog, no quantity prompt, no "added to order" toast to dismiss. A cashier
- * taking an order at the table is holding a device in one hand and looking at
- * the customer; every extra interaction is a mistake waiting to happen. The
- * order panel on the right is the confirmation, and it updates as they tap.
+ * dialog, no quantity prompt, no "added to order" toast to dismiss. The order
+ * on the right is the confirmation, and each tile also shows how many of it
+ * are already on the order, so a second tap is a deliberate one.
+ *
+ * Search and categories stay pinned while the dishes scroll.
  */
-export function MenuPanel({ categories, onAdd, busy }: MenuPanelProps): JSX.Element {
+export function MenuPanel({ categories, onAdd, busy, inOrder, toolbar }: MenuPanelProps): JSX.Element {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
@@ -48,121 +53,147 @@ export function MenuPanel({ categories, onAdd, busy }: MenuPanelProps): JSX.Elem
   }, [categories, categoryId, query]);
 
   return (
-    <div className="min-w-0 flex-1">
-      <div className="relative mb-4 flex flex-wrap items-center gap-2">
-        <Search
-          aria-hidden
-          size={17}
-          className="text-muted-3 pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
-        />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-          }}
-          placeholder="Search the menu…"
-          aria-label="Search the menu"
-          className="bg-field border-border-3 focus:ring-accent-hover/20 focus:border-accent-hover h-11 w-full rounded-control border pr-3.5 pl-10 text-body outline-none focus:ring-3 sm:w-80"
-        />
-        {query.length > 0 && (
-          <span className="text-muted-2 text-[12px] font-semibold">Searching all categories</span>
-        )}
-      </div>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="border-border bg-surface sticky top-0 z-10 border-b">
+        <div className="flex items-center gap-2 px-4 pt-3 sm:px-5">
+          <div className="relative min-w-0 flex-1 sm:max-w-sm">
+            <Search
+              aria-hidden
+              size={17}
+              className="text-muted-3 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+              }}
+              placeholder="Search dishes, English or नेपाली"
+              aria-label="Search the menu"
+              className="bg-surface-2 border-border-2 focus:border-accent focus:ring-accent/18 h-11 w-full rounded-control border pr-3 pl-9.5 text-body outline-none focus:ring-3"
+            />
+          </div>
+          {query.length > 0 && (
+            <span className="text-muted-2 hidden text-caption sm:inline">Searching all categories</span>
+          )}
+          {toolbar !== undefined && <div className="ml-auto flex items-center gap-2">{toolbar}</div>}
+        </div>
 
-      <div
-        role="tablist"
-        aria-label="Menu categories"
-        className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1"
-      >
-        <CategoryTab
-          label="All"
-          active={categoryId === null}
-          onClick={() => {
-            setCategoryId(null);
-          }}
-        />
-        {categories.map((category) => (
+        <div
+          role="tablist"
+          aria-label="Menu categories"
+          className="flex gap-1 overflow-x-auto px-4 pt-2.5 pb-2.5 sm:px-5"
+        >
           <CategoryTab
-            key={category.id}
-            label={category.name}
-            sublabel={category.nameNp}
-            active={categoryId === category.id}
+            label="All"
+            active={categoryId === null}
             onClick={() => {
-              setCategoryId(category.id);
+              setCategoryId(null);
             }}
           />
-        ))}
-      </div>
-
-      {visible.length === 0 ? (
-        <p className="border-border-2 text-muted-2 rounded-card border border-dashed px-4 py-8 text-center text-[13px]">
-          {query.length > 0
-            ? `Nothing on the menu matches "${search.trim()}".`
-            : 'Nothing to sell here yet.'}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-6">
-          {visible.map((category) => (
-            <section key={category.id} aria-label={category.name}>
-              <h3 className="text-muted mb-2.5 font-mono text-[11px] font-semibold tracking-widest uppercase">
-                {category.name}
-              </h3>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
-                {category.items.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      onAdd(item.id);
-                    }}
-                    className={cn(
-                      'group border-border bg-surface shadow-card relative flex min-h-[96px] flex-col items-start rounded-card border p-3.5 text-left',
-                      'hover:border-accent hover:bg-accent-soft transition-[colors,transform] active:scale-[0.98]',
-                      'focus-visible:ring-accent-hover/50 outline-none focus-visible:ring-2',
-                      'disabled:cursor-not-allowed disabled:opacity-60',
-                    )}
-                  >
-                    <span className="text-[14px] leading-tight font-bold">{item.name}</span>
-                    {(item.components?.length ?? 0) > 0 && (
-                      <span className="text-muted-2 block text-xs">
-                        {item
-                          .components!.map((part) => `${part.quantity} × ${part.name}`)
-                          .join(', ')}
-                      </span>
-                    )}
-                    {item.promotion && (
-                      <span className="text-accent block text-xs">
-                        {item.promotion.name} · {item.promotion.rateBp / 100}% off{' '}
-                        <del className="text-muted-2">
-                          {formatPaisa(item.promotion.regularUnitPricePaisa)}
-                        </del>
-                      </span>
-                    )}
-                    {item.nameNp !== null && (
-                      <span className="text-muted-2 mt-0.5 text-[12px] leading-tight">
-                        {item.nameNp}
-                      </span>
-                    )}
-                    <span className="mt-auto flex w-full items-end justify-between gap-2 pt-2">
-                      <span className="text-text font-mono text-[13px] font-bold">
-                        {formatPaisa(item.pricePaisa)}
-                      </span>
-                      <span
-                        aria-hidden
-                        className="bg-accent-soft text-accent-hover group-hover:bg-accent grid size-7 place-items-center rounded-full transition-colors group-hover:text-white"
-                      >
-                        <Plus size={15} strokeWidth={2.5} />
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </section>
+          {categories.map((category) => (
+            <CategoryTab
+              key={category.id}
+              label={category.name}
+              sublabel={category.nameNp}
+              active={categoryId === category.id}
+              onClick={() => {
+                setCategoryId(category.id);
+              }}
+            />
           ))}
         </div>
-      )}
+      </div>
+
+      <div className="px-4 pt-4 pb-24 sm:px-5 md:pb-6">
+        {visible.length === 0 ? (
+          <p className="border-border-3 text-muted rounded-card border border-dashed px-4 py-10 text-center text-body">
+            {query.length > 0
+              ? `Nothing on the menu matches "${search.trim()}".`
+              : 'Nothing to sell here yet. Add dishes in Menu.'}
+          </p>
+        ) : (
+          <div className="flex flex-col gap-5">
+            {visible.map((category) => (
+              <section key={category.id} aria-label={category.name}>
+                <h3 className="mb-2 flex items-baseline gap-2 text-caption">
+                  <span className="text-text-2 font-semibold">{category.name}</span>
+                  {category.nameNp !== null && category.nameNp !== undefined && (
+                    <span className="text-muted-2">{category.nameNp}</span>
+                  )}
+                  <span className="text-muted-3">{category.items.length}</span>
+                </h3>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(138px,1fr))] gap-2">
+                  {category.items.map((item) => {
+                    const count = inOrder?.get(item.id) ?? 0;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          onAdd(item.id);
+                        }}
+                        aria-label={`Add ${item.name}, ${formatPaisa(item.pricePaisa)}${count > 0 ? `, ${String(count)} on the order` : ''}`}
+                        className={cn(
+                          'group bg-surface relative flex min-h-[92px] flex-col items-start rounded-card border p-3 text-left',
+                          'transition-[background-color,border-color,transform] duration-100 active:scale-[0.97]',
+                          'focus-visible:ring-accent/50 outline-none focus-visible:ring-2',
+                          'disabled:cursor-wait disabled:opacity-60',
+                          count > 0
+                            ? 'border-accent/60 bg-accent-soft'
+                            : 'border-border-2 hover:border-accent/60 hover:bg-surface-2',
+                        )}
+                      >
+                        {count > 0 && (
+                          <span
+                            aria-hidden
+                            className="bg-accent absolute top-2 right-2 grid h-5.5 min-w-5.5 place-items-center rounded-[4px] px-1 text-[12px] font-bold text-white"
+                          >
+                            {count}
+                          </span>
+                        )}
+                        <span className={cn('text-[14px] leading-snug font-semibold', count > 0 && 'pr-6')}>
+                          {item.name}
+                        </span>
+                        {item.nameNp !== null && (
+                          <span className="text-muted-2 text-[12px] leading-snug">{item.nameNp}</span>
+                        )}
+                        {(item.components?.length ?? 0) > 0 && (
+                          <span className="text-muted-2 mt-0.5 block text-[11.5px] leading-snug">
+                            {item
+                              .components!.map((part) => `${part.quantity} × ${part.name}`)
+                              .join(', ')}
+                          </span>
+                        )}
+                        <span className="mt-auto flex w-full items-baseline gap-2 pt-2">
+                          <span className="text-text text-[14px] font-semibold">
+                            {formatPaisa(item.pricePaisa)}
+                          </span>
+                          {item.promotion && (
+                            <span className="text-serial text-[11.5px] font-medium">
+                              {item.promotion.rateBp / 100}% off{' '}
+                              <del className="text-muted-2 font-normal">
+                                {formatPaisa(item.promotion.regularUnitPricePaisa)}
+                              </del>
+                            </span>
+                          )}
+                          <Plus
+                            aria-hidden
+                            size={16}
+                            strokeWidth={2.4}
+                            className="text-muted-3 group-hover:text-accent ml-auto shrink-0 transition-colors"
+                          />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -185,16 +216,14 @@ function CategoryTab({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        'shrink-0 rounded-full border px-4 py-2 text-[13px] font-bold whitespace-nowrap transition-colors',
-        'focus-visible:ring-accent-hover/50 outline-none focus-visible:ring-2',
-        active
-          ? 'border-accent bg-accent text-white'
-          : 'border-border-2 bg-surface text-text-2 hover:border-accent-hover',
+        'flex h-10 shrink-0 items-center gap-1.5 rounded-control px-3.5 text-[13.5px] font-semibold whitespace-nowrap transition-colors',
+        'focus-visible:ring-accent/50 outline-none focus-visible:ring-2',
+        active ? 'bg-selected text-on-selected' : 'text-text-2 hover:bg-neutral-tint',
       )}
     >
       {label}
       {sublabel !== undefined && sublabel !== null && (
-        <span className={cn('ml-1.5 text-[11px]', active ? 'text-white/70' : 'text-muted-2')}>
+        <span className={cn('text-[12px] font-normal', active ? 'text-on-selected/70' : 'text-muted-2')}>
           {sublabel}
         </span>
       )}

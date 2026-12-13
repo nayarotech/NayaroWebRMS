@@ -40,6 +40,7 @@ declare global {
  *   GET  /tenants/lookup     - the sign-in screen confirms a workspace code.
  *   POST /auth/login         - the only way to obtain a token.
  *   GET  /public/menu        - a restaurant's guest menu, only when enabled.
+ *   GET  /public/plans       - the plan catalogue the pricing page shows.
  *   GET  /public/online      - the online ordering page, only when enabled.
  *   POST /public/online/orders - a guest places a pickup/delivery order. Rate limited.
  *   GET  /public/online/order  - a guest follows their order by its random token.
@@ -55,6 +56,7 @@ export const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   'GET /tenants/lookup',
   'POST /auth/login',
   'GET /public/menu',
+  'GET /public/plans',
   'GET /public/online',
   'POST /public/online/orders',
   'GET /public/online/order',

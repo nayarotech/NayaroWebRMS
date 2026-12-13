@@ -55,7 +55,7 @@ export function SessionsPanel(): JSX.Element {
               sortValue: (row) => row.staff.name,
               cell: (row) => (
                 <div>
-                  <p className="font-bold">{row.staff.name}</p>
+                  <p className="font-semibold">{row.staff.name}</p>
                   <p className="text-muted text-caption">{row.staff.username}</p>
                 </div>
               ),

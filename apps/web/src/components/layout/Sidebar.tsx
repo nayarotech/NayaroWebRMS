@@ -3,86 +3,103 @@ import { NavLink } from 'react-router';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { visibleNavigation } from '@/app/navigation';
+import { RmsMark, RmsWordmark } from '@/components/brand/Brand';
+import { useSubscriptionSummary } from '@/features/subscription/hooks/useSubscription';
 import { cn } from '@/lib/utils';
-import { NayaroAttribution, NayaroLogo } from './NayaroBrand';
 
 export interface SidebarProps {
   readonly collapsed: boolean;
   readonly onToggle: () => void;
   /** Called after a link is followed, so the mobile drawer can close. */
   readonly onNavigate?: () => void;
+  /** Hide the collapse control (the rail is compact by force on tablets). */
+  readonly hideToggle?: boolean;
   readonly className?: string;
 }
 
-/** A pale panel in light mode, navy in dark (see --ny-sidebar). */
-export function Sidebar({ collapsed, onToggle, onNavigate, className }: SidebarProps): JSX.Element {
+/**
+ * The rail: a quiet warm-neutral column. The active item is lifted to white
+ * with a hairline, so where you are reads at a glance from across the
+ * counter. Items the plan leaves out are not shown at all.
+ */
+export function Sidebar({
+  collapsed,
+  onToggle,
+  onNavigate,
+  hideToggle = false,
+  className,
+}: SidebarProps): JSX.Element {
   const { staff, tenant } = useAuth();
-  const groups = staff === null ? [] : visibleNavigation(staff);
+  const { data: plan } = useSubscriptionSummary();
+  const accessible = plan === undefined ? null : [...plan.features, ...plan.blockedFeatures.filter((entry) => entry.reason === 'READ_ONLY').map((entry) => entry.key)];
+  const groups = staff === null ? [] : visibleNavigation(staff, accessible);
 
   return (
     <nav
       aria-label="Main"
       className={cn(
-        'bg-sidebar flex h-full shrink-0 flex-col border-r border-border text-text-2 transition-[width] duration-200',
+        'bg-sidebar text-rail-text border-rail-line flex h-full border-r shrink-0 flex-col transition-[width] duration-200',
         collapsed ? 'w-sidebar-collapsed' : 'w-sidebar',
         className,
       )}
     >
       <div
         className={cn(
-          'flex h-topbar shrink-0 items-center gap-2',
-          collapsed ? 'justify-center px-2' : 'px-5',
+          'flex h-topbar shrink-0 items-center',
+          collapsed ? 'justify-center px-2' : 'px-4',
         )}
       >
         {collapsed ? (
-          <NayaroLogo compact className="size-8" />
+          <RmsMark className="size-8" title="Nayaro RMS" />
         ) : (
-          <>
-            <NayaroLogo tone="light" className="h-auto w-[132px] dark:hidden" />
-            <NayaroLogo className="hidden h-auto w-[132px] dark:block" />
-          </>
-        )}
-        {!collapsed && (
-          <span className="rounded border border-accent/40 bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-widest text-accent">
-            RMS
-          </span>
+          <RmsWordmark />
         )}
       </div>
 
-      {!collapsed && tenant !== null && (
-        <div className="mx-3 mt-4 rounded-control bg-neutral-tint px-3 py-2.5">
-          <p className="truncate text-body font-bold text-text">{tenant.name}</p>
-          <p className="truncate font-mono text-[11px] text-muted-2">{tenant.workspace}</p>
-        </div>
-      )}
+      {tenant !== null &&
+        (collapsed ? (
+          <div
+            title={`${tenant.name} (${tenant.workspace})`}
+            className="border-rail-line mx-2.5 mb-1 grid h-9 place-items-center rounded-control border text-caption font-semibold"
+          >
+            {tenant.name.charAt(0).toUpperCase()}
+          </div>
+        ) : (
+          <div className="border-rail-line mx-3 mb-1 rounded-control border px-3 py-2">
+            <p className="truncate text-body font-semibold text-text">{tenant.name}</p>
+            <p className="text-rail-muted truncate font-serial text-[10.5px]">{tenant.workspace}</p>
+          </div>
+        ))}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+      <div className={cn('min-h-0 flex-1 overflow-y-auto py-3', collapsed ? 'px-2' : 'px-3')}>
         {groups.map((group) => (
-          <div key={group.label ?? 'home'} className="mb-4 last:mb-0">
-            {group.label !== null && !collapsed && (
-              <p className="mb-1.5 px-3 text-overline font-bold tracking-wider text-muted-3 uppercase">
-                {group.label}
-              </p>
-            )}
-            <ul className="space-y-0.5">
+          <div key={group.label ?? 'home'} className="mb-3 last:mb-0">
+            {group.label !== null &&
+              (collapsed ? (
+                <div aria-hidden className="bg-rail-line mx-2 mb-2 h-px" />
+              ) : (
+                <p className="text-rail-muted mb-1 px-2.5 text-[11px] font-medium">{group.label}</p>
+              ))}
+            <ul className="space-y-px">
               {group.items.map(({ to, label, icon: Icon, description }) => (
                 <li key={to}>
                   <NavLink
                     to={to}
                     end={to === '/orders/takeaway' || to === '/orders'}
                     onClick={onNavigate}
-                    title={collapsed ? `${label} – ${description}` : undefined}
+                    title={collapsed ? `${label}: ${description}` : undefined}
+                    aria-label={collapsed ? label : undefined}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-3 rounded-control border-l-[3px] px-3 py-2 text-body font-semibold transition-colors',
-                        collapsed && 'justify-center px-0',
+                        'flex items-center gap-2.5 rounded-control px-2.5 text-body font-medium transition-colors',
+                        collapsed ? 'h-10 justify-center px-0' : 'h-9',
                         isActive
-                          ? 'border-accent bg-accent-soft text-text'
-                          : 'border-transparent text-text-3 hover:bg-neutral-tint hover:text-text',
+                          ? 'bg-rail-active text-rail-active-text border-rail-line border font-semibold shadow-[0_1px_2px_rgb(28_26_23/6%)]'
+                          : 'text-rail-text/85 hover:bg-rail-hover hover:text-rail-text border border-transparent',
                       )
                     }
                   >
-                    <Icon aria-hidden size={18} strokeWidth={2} className="shrink-0" />
+                    <Icon aria-hidden size={collapsed ? 19 : 17} strokeWidth={2} className="shrink-0" />
                     {!collapsed && <span className="truncate">{label}</span>}
                   </NavLink>
                 </li>
@@ -92,18 +109,19 @@ export function Sidebar({ collapsed, onToggle, onNavigate, className }: SidebarP
         ))}
       </div>
 
-      <div className={cn('shrink-0 border-t border-border p-3', collapsed && 'flex justify-center')}>
-        <button
-          type="button"
-          onClick={onToggle}
-          title={collapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden items-center gap-2 rounded-control px-2 py-1.5 text-caption font-semibold text-muted hover:bg-neutral-tint hover:text-text lg:flex"
-        >
-          {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-          {!collapsed && 'Collapse'}
-        </button>
-        {!collapsed && <NayaroAttribution className="mt-2 px-2 text-[10.5px] leading-relaxed text-muted-3" />}
+      <div className={cn('border-rail-line shrink-0 border-t', collapsed ? 'flex justify-center p-2' : 'p-3')}>
+        {!hideToggle && (
+          <button
+            type="button"
+            onClick={onToggle}
+            title={collapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="text-rail-muted hover:bg-rail-hover hover:text-rail-text flex h-8 items-center gap-2 rounded-control px-2 text-caption font-medium"
+          >
+            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            {!collapsed && 'Collapse'}
+          </button>
+        )}
       </div>
     </nav>
   );

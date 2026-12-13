@@ -52,7 +52,7 @@ export function OnlineSettingsPanel(): JSX.Element {
       {/* Sticky save bar: always reachable, and it says when there is something to save. */}
       <div className="border-border bg-surface/95 shadow-overlay sticky bottom-0 z-20 -mx-4 -mb-5 border-t backdrop-blur sm:-mx-6 lg:-mx-8 lg:-mb-7">
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <p className="text-muted min-w-0 flex-1 text-body font-semibold">
+          <p className="text-muted min-w-0 flex-1 text-body font-medium">
             {error ? (
               <span className="text-danger-fg">{error}</span>
             ) : dirty ? (
@@ -154,7 +154,7 @@ function OrdersCard({ draft, set, link }: { draft: OnlineSettingsDto; set: Sette
             href={link}
             target="_blank"
             rel="noreferrer"
-            className="border-border-2 bg-surface text-text-2 hover:bg-surface-2 inline-flex h-12 items-center justify-center gap-2 rounded-control border px-5 text-[0.9375rem] font-semibold"
+            className="border-border-2 bg-surface text-text-2 hover:bg-surface-2 inline-flex h-12 items-center justify-center gap-2 rounded-control border px-5 text-[0.9375rem] font-medium"
           >
             <ExternalLink size={17} aria-hidden /> Open ordering page
           </a>
@@ -170,7 +170,7 @@ function OrdersCard({ draft, set, link }: { draft: OnlineSettingsDto; set: Sette
           />
         </div>
         <label className="mt-4 flex flex-col gap-1.5">
-          <span className="text-text-3 text-caption font-bold">Note shown at checkout (optional)</span>
+          <span className="text-text-3 text-caption font-semibold">Note shown at checkout (optional)</span>
           <Textarea
             value={draft.checkoutNote ?? ''}
             maxLength={500}
@@ -251,15 +251,15 @@ function MenuCard(): JSX.Element {
                 return (
                   <section key={group.id} className="border-border rounded-control border">
                     <header className="bg-surface-2 border-border flex items-center gap-3 border-b px-4 py-2.5">
-                      <p className="flex-1 text-body font-extrabold">
+                      <p className="flex-1 text-body font-bold">
                         {group.name}
-                        <span className="text-muted-2 ml-2 text-caption font-semibold">
+                        <span className="text-muted-2 ml-2 text-caption font-medium">
                           {shown}/{group.items.length} online
                         </span>
                       </p>
                       <button
                         type="button"
-                        className="text-accent text-caption font-bold hover:underline"
+                        className="text-accent text-caption font-semibold hover:underline"
                         onClick={() => toggle(group.items.map((item) => item.id), shown !== group.items.length)}
                       >
                         {shown === group.items.length ? 'Hide all' : 'Show all'}
@@ -275,11 +275,11 @@ function MenuCard(): JSX.Element {
                               onChange={(event) => toggle([item.id], event.target.checked)}
                               className="accent-accent size-5 shrink-0"
                             />
-                            <span className={cn('min-w-0 flex-1 text-body font-semibold', !item.onlineEnabled && 'text-muted-2')}>
+                            <span className={cn('min-w-0 flex-1 text-body font-medium', !item.onlineEnabled && 'text-muted-2')}>
                               {item.name}
-                              {!item.isAvailable && <span className="text-warn-fg ml-2 text-caption font-bold">Sold out today</span>}
+                              {!item.isAvailable && <span className="text-warn-fg ml-2 text-caption font-semibold">Sold out today</span>}
                             </span>
-                            <span className="text-muted font-mono text-body tabular-nums">{formatPaisa(item.pricePaisa)}</span>
+                            <span className="text-muted font-mono text-body">{formatPaisa(item.pricePaisa)}</span>
                           </label>
                         </li>
                       ))}
@@ -326,10 +326,10 @@ function HoursCard({
           const windows = hours.map((window, index) => ({ window, index })).filter(({ window }) => window.day === day);
           return (
             <div key={day} className="border-border flex flex-wrap items-center gap-3 border-b py-3 last:border-b-0">
-              <span className="w-12 text-heading font-extrabold">{DAYS[day]}</span>
+              <span className="w-12 text-heading font-bold">{DAYS[day]}</span>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 {windows.length === 0 ? (
-                  <span className="text-muted-2 text-body font-semibold">Closed</span>
+                  <span className="text-muted-2 text-body font-medium">Closed</span>
                 ) : (
                   windows.map(({ window, index }) => (
                     <div key={index} className="flex flex-wrap items-center gap-2">
@@ -339,7 +339,7 @@ function HoursCard({
                       <button
                         type="button"
                         onClick={() => onChange(hours.filter((_, i) => i !== index))}
-                        className="text-muted hover:text-danger ml-1 text-caption font-bold"
+                        className="text-muted hover:text-danger ml-1 text-caption font-semibold"
                       >
                         Remove
                       </button>
@@ -349,14 +349,14 @@ function HoursCard({
               </div>
               <div className="flex items-center gap-3">
                 {windows.length > 0 && (
-                  <button type="button" onClick={() => copyToAll(day)} className="text-muted hover:text-text text-caption font-bold">
+                  <button type="button" onClick={() => copyToAll(day)} className="text-muted hover:text-text text-caption font-semibold">
                     Copy to every day
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => onChange([...hours, { day, open: windows.length === 0 ? '10:00' : '17:00', close: windows.length === 0 ? '22:00' : '22:00' }])}
-                  className="text-accent inline-flex items-center gap-1 text-body font-bold hover:underline"
+                  className="text-accent inline-flex items-center gap-1 text-body font-semibold hover:underline"
                 >
                   <Plus size={15} aria-hidden /> Add hours
                 </button>
@@ -389,7 +389,7 @@ function TimeInput({ value, onChange, label, allowMidnight = false }: { value: s
       }}
       onBlur={() => setEditing(null)}
       className={cn(
-        'border-border-3 bg-field h-11 w-24 rounded-control border text-center font-mono text-heading tabular-nums outline-none',
+        'border-border-3 bg-field h-11 w-24 rounded-control border text-center font-mono text-heading outline-none',
         'focus:border-accent-hover focus:ring-accent-hover/20 focus:ring-3',
         !valid(text) && 'border-danger',
       )}
@@ -445,19 +445,19 @@ function DeliveryCard({ draft, set }: { draft: OnlineSettingsDto; set: Setter })
           </div>
 
           <div className="bg-accent-soft border-accent/20 flex items-baseline justify-between rounded-control border px-4 py-3">
-            <span className="text-body font-bold">Furthest you deliver</span>
-            <span className="font-mono text-[1.75rem] leading-9 font-extrabold tabular-nums">{maxKm > 0 ? `${String(maxKm)} km` : '—'}</span>
+            <span className="text-body font-semibold">Furthest you deliver</span>
+            <span className="font-mono text-[1.75rem] leading-9 font-bold">{maxKm > 0 ? `${String(maxKm)} km` : '—'}</span>
           </div>
 
           <div>
-            <p className="text-text-3 mb-2 text-caption font-bold">Delivery price by distance</p>
+            <p className="text-text-3 mb-2 text-caption font-semibold">Delivery price by distance</p>
             {tiers.length === 0 ? (
               <p className="text-muted bg-surface-2 border-border rounded-control border px-4 py-4 text-body">
                 No distances yet. Add one, e.g. “up to 3 km: Rs 50”.
               </p>
             ) : (
               <div className="border-border overflow-hidden rounded-control border">
-                <div className="bg-surface-2 border-border text-muted grid grid-cols-[1fr_1fr_1fr_auto] gap-2 border-b px-3 py-2 text-caption font-bold">
+                <div className="bg-surface-2 border-border text-muted grid grid-cols-[1fr_1fr_1fr_auto] gap-2 border-b px-3 py-2 text-caption font-semibold">
                   <span>Up to (km)</span>
                   <span>Fee (Rs)</span>
                   <span>Min. order (Rs)</span>
@@ -468,7 +468,7 @@ function DeliveryCard({ draft, set }: { draft: OnlineSettingsDto; set: Setter })
                     <SmallNumber value={tier.upToKm} step={0.5} onChange={(value) => setTier(index, { upToKm: value })} label="Up to km" />
                     <div>
                       <SmallNumber value={tier.feePaisa / 100} onChange={(value) => setTier(index, { feePaisa: Math.round(value * 100) })} label="Fee in rupees" />
-                      {tier.feePaisa === 0 && <span className="text-ok-fg text-caption font-bold">Free</span>}
+                      {tier.feePaisa === 0 && <span className="text-ok-fg text-caption font-semibold">Free</span>}
                     </div>
                     <SmallNumber value={tier.minOrderPaisa / 100} onChange={(value) => setTier(index, { minOrderPaisa: Math.round(value * 100) })} label="Minimum order in rupees" />
                     <button
@@ -483,7 +483,7 @@ function DeliveryCard({ draft, set }: { draft: OnlineSettingsDto; set: Setter })
                 ))}
               </div>
             )}
-            <button type="button" onClick={addTier} className="text-accent mt-2.5 inline-flex items-center gap-1 text-body font-bold hover:underline">
+            <button type="button" onClick={addTier} className="text-accent mt-2.5 inline-flex items-center gap-1 text-body font-semibold hover:underline">
               <Plus size={15} aria-hidden /> Add distance
             </button>
           </div>
@@ -527,7 +527,7 @@ function Switch({ label, hint, checked, onChange }: { label: string; hint: strin
         <span className={cn('size-6 rounded-full bg-white shadow-sm transition-transform', checked ? 'translate-x-7' : 'translate-x-0.5')} />
       </button>
       <div className="min-w-0">
-        <p className="text-heading font-bold">{label}</p>
+        <p className="text-heading font-semibold">{label}</p>
         <p className="text-muted text-body">{hint}</p>
       </div>
     </div>
@@ -537,13 +537,13 @@ function Switch({ label, hint, checked, onChange }: { label: string; hint: strin
 function NumberField({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }): JSX.Element {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-text-3 text-caption font-bold">{label}</span>
+      <span className="text-text-3 text-caption font-semibold">{label}</span>
       <Input
         type="number"
         min={0}
         value={Number.isFinite(value) ? value : 0}
         onChange={(event) => onChange(Math.max(0, Number(event.target.value) || 0))}
-        className="h-11 text-heading tabular-nums"
+        className="h-11 text-heading"
       />
     </label>
   );
@@ -558,7 +558,7 @@ function SmallNumber({ value, onChange, label, step = 1 }: { value: number; onCh
       aria-label={label}
       value={value}
       onChange={(event) => onChange(Math.max(0, Number(event.target.value) || 0))}
-      className="h-10 tabular-nums"
+      className="h-10"
     />
   );
 }
@@ -566,8 +566,8 @@ function SmallNumber({ value, onChange, label, step = 1 }: { value: number; onCh
 function ReadOnly({ label, value }: { label: string; value: ReactNode }): JSX.Element {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-text-3 text-caption font-bold">{label}</span>
-      <span className="border-border-3 bg-surface-2 flex h-11 items-center rounded-control border px-3 font-mono text-body tabular-nums">{value}</span>
+      <span className="text-text-3 text-caption font-semibold">{label}</span>
+      <span className="border-border-3 bg-surface-2 flex h-11 items-center rounded-control border px-3 font-mono text-body">{value}</span>
     </div>
   );
 }
