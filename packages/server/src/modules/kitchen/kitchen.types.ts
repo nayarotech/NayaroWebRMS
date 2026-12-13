@@ -12,6 +12,7 @@ export interface KitchenTicketItemRow {
     readonly nameSnapshot: string;
     readonly nameNpSnapshot: string | null;
     readonly createdAt: Date;
+    readonly menuItem: { readonly category: { readonly name: string; readonly isActive: boolean } };
   };
 }
 

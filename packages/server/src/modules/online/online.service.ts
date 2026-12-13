@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { ONLINE_FEE_CATEGORY, ONLINE_FEE_ITEM } from './online.constants';
 import type { NayaroPrismaClient } from '@nayaro/database';
 import type {
   DeliveryTier,
@@ -57,13 +58,8 @@ const DEFAULT_SETTINGS: OnlineSettingsDto = {
   checkoutNote: null,
 };
 
-/**
- * The dish that carries the delivery fee onto the bill. The dish itself is
- * active (kitchen dispatch requires it) but lives in an inactive category, so
- * it never appears on the till, the guest menu or the online page.
- */
-const FEE_CATEGORY = 'Online charges';
-const FEE_ITEM = 'Delivery charge';
+const FEE_CATEGORY = ONLINE_FEE_CATEGORY;
+const FEE_ITEM = ONLINE_FEE_ITEM;
 
 const UNAVAILABLE = (): ApiError =>
   new ApiError(404, 'ONLINE_UNAVAILABLE', 'Online ordering is not available for this restaurant.');

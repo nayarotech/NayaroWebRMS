@@ -1,6 +1,12 @@
 import { readComboSnapshot } from '../menu/combos';
 import type { KitchenTicket } from '@nayaro/shared';
-import type { KitchenTicketRow } from './kitchen.types';
+import { ONLINE_FEE_CATEGORY } from '../online/online.constants';
+import type { KitchenTicketItemRow, KitchenTicketRow } from './kitchen.types';
+
+function isOnlineFeeLine(item: KitchenTicketItemRow): boolean {
+  const category = item.orderItem.menuItem.category;
+  return !category.isActive && category.name === ONLINE_FEE_CATEGORY;
+}
 
 /**
  * The columns a kitchen ticket needs. Shared between the board query and the
@@ -29,7 +35,13 @@ export const KITCHEN_TICKET_SELECT = {
       quantity: true,
       noteSnapshot: true,
       orderItem: {
-        select: { nameSnapshot: true, nameNpSnapshot: true, createdAt: true, comboSnapshot: true },
+        select: {
+          nameSnapshot: true,
+          nameNpSnapshot: true,
+          createdAt: true,
+          comboSnapshot: true,
+          menuItem: { select: { category: { select: { name: true, isActive: true } } } },
+        },
       },
     },
   },
@@ -64,7 +76,10 @@ export function toKitchenTicket(row: KitchenTicketRow, now: Date = new Date()): 
     readyAt: row.readyAt?.toISOString() ?? null,
     servedAt: row.servedAt?.toISOString() ?? null,
     elapsedSeconds: Math.max(0, Math.floor((now.getTime() - row.createdAt.getTime()) / 1000)),
-    items: [...row.items]
+    items: row.items
+      // The online delivery fee rides on the order as a line so it is billed,
+      // but there is nothing to cook: the kitchen never sees it.
+      .filter((item) => !isOnlineFeeLine(item))
       // Ticket order follows the order the cashier built, so a cook comparing
       // the ticket with the POS screen reads the same sequence.
       .sort(
