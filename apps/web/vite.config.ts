@@ -24,7 +24,7 @@ function contentSecurityPolicy(apiUrl: string): Plugin {
     "font-src 'self' data:",
     `connect-src 'self' https://photon.komoot.io https://nominatim.openstreetmap.org${api ? ` ${api.origin} ${socket}` : ''}`,
     "object-src 'none'",
-    "frame-src 'none'",
+    'frame-src https://www.youtube-nocookie.com',
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "form-action 'self'",

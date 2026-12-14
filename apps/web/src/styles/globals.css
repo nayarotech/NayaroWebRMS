@@ -484,8 +484,8 @@
  * one element is: whatever React has portalled into #print-root. On screen it
  * is hidden; on paper it is the only thing there.
  *
- * This avoids the usual hidden-iframe trick, which the Content-Security-Policy
- * (`frame-src 'none'`) forbids.
+ * This avoids the usual hidden-iframe trick: the Content-Security-Policy
+ * permits the YouTube demo player, but no same-origin print frames.
  */
 #print-root {
   display: none;

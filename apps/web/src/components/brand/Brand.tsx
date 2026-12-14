@@ -56,8 +56,8 @@ export function RmsWordmark({
           tone === 'ink' ? 'text-text' : 'text-white',
         )}
       >
-        Nayaro
-        <span className={cn('ml-[0.3em] font-medium', tone === 'ink' ? 'text-muted' : 'text-white/70')}>RMS</span>
+        Nayaro{' '}
+        <span className={cn('font-medium', tone === 'ink' ? 'text-muted' : 'text-white/70')}>RMS</span>
       </span>
     </span>
   );

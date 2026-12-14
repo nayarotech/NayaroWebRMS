@@ -1,6 +1,6 @@
 import { useEffect, useState, type JSX, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Menu, X } from 'lucide-react';
+import { Menu, Play, X } from 'lucide-react';
 import { NAYARO_BRAND, nayaroCopyright } from '@nayaro/shared';
 import { RmsWordmark } from '@/components/brand/Brand';
 import { cn } from '@/lib/utils';
@@ -12,6 +12,7 @@ const NAV = [
   ['Product', '/#product'],
   ['How it works', '/#how'],
   ['Pricing', '/pricing'],
+  ['Watch demo', '/demo'],
   ['Questions', '/#faq'],
 ] as const;
 
@@ -35,6 +36,21 @@ export function TrialButton({
       )}
     >
       {children}
+    </Link>
+  );
+}
+
+export function WatchDemoButton({ size = 'md' }: { readonly size?: 'md' | 'lg' }): JSX.Element {
+  return (
+    <Link
+      to="/demo"
+      className={cn(
+        'border-border-4 text-text hover:bg-neutral-tint focus-visible:ring-accent/40 inline-flex items-center justify-center gap-2 rounded-control border font-semibold outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        size === 'lg' ? 'h-12 px-5 text-[16px]' : 'h-10 px-4 text-[15px]',
+      )}
+    >
+      <Play size={17} aria-hidden />
+      Watch demo
     </Link>
   );
 }
@@ -144,6 +160,11 @@ export function SiteFooter({ note }: { readonly note?: ReactNode } = {}): JSX.El
               <li>
                 <Link to="/pricing" className="hover:text-text">
                   Pricing
+                </Link>
+              </li>
+              <li>
+                <Link to="/demo" className="hover:text-text">
+                  Watch demo
                 </Link>
               </li>
               <li>

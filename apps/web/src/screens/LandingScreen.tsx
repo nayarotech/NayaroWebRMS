@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { ArrowRight, Check } from 'lucide-react';
 import { formatPlanPrice, type BillingInterval, type EnquiryKind } from '@nayaro/shared';
 import { EnquiryDialog } from '@/features/enquiries/EnquiryDialog';
-import { SiteFooter, SiteHeader, TrialButton, siteContainer } from '@/components/marketing/SiteChrome';
+import { SiteFooter, SiteHeader, TrialButton, WatchDemoButton, siteContainer } from '@/components/marketing/SiteChrome';
 import { usePublicPlans } from '@/features/subscription/hooks/useSubscription';
 import { IntervalToggle, priceFor, yearlySaving } from '@/features/subscription/components/PlanTable';
 import { cn } from '@/lib/utils';
@@ -148,18 +148,22 @@ function Hero({ onEnquire }: { readonly onEnquire: (kind: EnquiryKind) => void }
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <TrialButton size="lg" />
+            <WatchDemoButton size="lg" />
+          </div>
+          <p className="text-muted mt-5 text-[14.5px]">
+            Try everything. Free for 14 days. No payment card required. No upfront commitment.
+          </p>
+          <p className="text-muted mt-3 text-[14.5px]">
+            Prefer a guided walkthrough?{' '}
             <button
               type="button"
               onClick={() => {
                 onEnquire('demo');
               }}
-              className="border-border-4 text-text hover:bg-neutral-tint inline-flex h-12 items-center gap-2 rounded-control border px-5 text-[16px] font-semibold"
+              className="text-accent-text hover:text-text focus-visible:ring-accent/40 inline-flex min-h-11 items-center rounded-control font-semibold underline decoration-current/40 underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             >
               Book a demo
             </button>
-          </div>
-          <p className="text-muted mt-5 text-[14.5px]">
-            Try everything. Free for 14 days. No payment card required. No upfront commitment.
           </p>
         </div>
         <HeroProduct />

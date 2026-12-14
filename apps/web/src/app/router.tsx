@@ -109,6 +109,9 @@ const SubscriptionScreen = lazy(() =>
 const PricingScreen = lazy(() =>
   import('@/screens/PricingScreen').then((module) => ({ default: module.PricingScreen })),
 );
+const DemoScreen = lazy(() =>
+  import('@/screens/DemoScreen').then((module) => ({ default: module.DemoScreen })),
+);
 
 const OnlineScreen = lazy(() =>
   import('@/screens/OnlineScreen').then((module) => ({ default: module.OnlineScreen })),
@@ -147,6 +150,14 @@ function guard(
  */
 export const router = createBrowserRouter([
   { path: '/m/:workspace', element: <GuestMenuScreen /> },
+  {
+    path: '/demo',
+    element: (
+      <Suspense fallback={null}>
+        <DemoScreen />
+      </Suspense>
+    ),
+  },
   // Pricing is public whether or not someone is signed in.
   {
     path: '/pricing',
