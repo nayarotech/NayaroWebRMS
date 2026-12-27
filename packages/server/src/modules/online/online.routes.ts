@@ -2,7 +2,7 @@ import { Router, type Request } from 'express';
 import type { NayaroPrismaClient } from '@nayaro/database';
 import { requireAuthContext, requireRole } from '../../middleware/authentication';
 import { createRateLimit } from '../../middleware/rateLimit';
-import type { RealtimeEmitter } from '../../socket/realtimeEmitter';
+import { kotCreatedPayload, type RealtimeEmitter } from '../../socket/realtimeEmitter';
 import type { Logger } from '../../utils/logger';
 import { ApiError } from '../../utils/apiError';
 import * as ordersService from '../orders/orders.service';
@@ -43,7 +43,12 @@ export function createOnlineRouter(deps: OnlineRouterDeps): Router {
     async (req, res) => {
       noStore(res);
       const placed = await online.placeOnlineOrder(deps.prisma, req.body);
-      deps.realtime.onlineOrder({ restaurantId: placed.restaurantId, onlineOrderId: placed.onlineOrderId, kind: 'placed' });
+      deps.realtime.onlineOrder({
+        restaurantId: placed.restaurantId,
+        onlineOrderId: placed.onlineOrderId,
+        kind: 'placed',
+        summary: placed.summary,
+      });
       deps.logger.info('online order placed');
       res.status(201).json(placed.response);
     },
@@ -91,13 +96,7 @@ export function createOnlineRouter(deps: OnlineRouterDeps): Router {
     let sentToKitchen = false;
     try {
       const sent = await ordersService.sendToKitchen(deps.prisma, staff.restaurantId, staff.id, result.orderId, { expectedVersion: 1 });
-      deps.realtime.kotCreated({
-        restaurantId: staff.restaurantId,
-        kotId: sent.kot.id,
-        kotNumber: sent.kot.kotNumber,
-        orderId: result.orderId,
-        tableId: null,
-      });
+      deps.realtime.kotCreated(kotCreatedPayload(staff.restaurantId, sent.kot, null, 'ONLINE', staff));
       deps.realtime.orderUpdated({ restaurantId: staff.restaurantId, orderId: result.orderId, tableId: null, deleted: false });
       sentToKitchen = true;
     } catch (error: unknown) {

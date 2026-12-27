@@ -8,6 +8,7 @@ import {
   type PaymentRecordedPayload,
   type KotUpdatedPayload,
   type OrderUpdatedPayload,
+  type KitchenTicket,
   ONLINE_ORDER_EVENT,
   type OnlineOrderEventPayload,
 } from '@nayaro/shared';
@@ -114,3 +115,26 @@ export const noopRealtimeEmitter: RealtimeEmitter = {
     /* intentionally empty */
   },
 };
+
+/** The KOT event for a ticket just cut, worded for the notification it drives. */
+export function kotCreatedPayload(
+  restaurantId: string,
+  ticket: KitchenTicket,
+  tableId: string | null,
+  source: KotCreatedPayload['source'],
+  actor: { id: string; name: string } | null,
+): KotCreatedPayload {
+  return {
+    restaurantId,
+    kotId: ticket.id,
+    kotNumber: ticket.kotNumber,
+    orderId: ticket.orderId,
+    tableId,
+    orderNumber: ticket.orderNumber,
+    orderType: ticket.orderType,
+    tableName: ticket.tableName,
+    itemCount: ticket.items.reduce((sum, item) => sum + item.quantity, 0),
+    source,
+    actor: actor === null ? null : { staffId: actor.id, name: actor.name },
+  };
+}

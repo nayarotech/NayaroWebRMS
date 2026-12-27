@@ -8,7 +8,7 @@ import {
   requireRole,
   requireServicePermission,
 } from '../../middleware/authentication';
-import type { RealtimeEmitter } from '../../socket/realtimeEmitter';
+import { kotCreatedPayload, type RealtimeEmitter } from '../../socket/realtimeEmitter';
 import type { Logger } from '../../utils/logger';
 import * as billingService from '../billing/billing.service';
 import * as invoiceHistory from '../billing/invoiceHistory.service';
@@ -202,13 +202,9 @@ export function createOrdersRouter(deps: OrdersRouterDeps): Router {
       // listens for the new ticket, while the POS and the floor need to know the
       // order changed - it is now OPEN, and its table has turned PREPARING.
       if (!attempt.replayed) {
-        deps.realtime.kotCreated({
-          restaurantId: staff.restaurantId,
-          kotId: result.kot.id,
-          kotNumber: result.kot.kotNumber,
-          orderId,
-          tableId: result.order.table?.id ?? null,
-        });
+        deps.realtime.kotCreated(
+          kotCreatedPayload(staff.restaurantId, result.kot, result.order.table?.id ?? null, 'STAFF', staff),
+        );
         announce(deps, staff.restaurantId, result, 'sent to kitchen');
         deps.realtime.menuUpdated({ restaurantId: staff.restaurantId });
       }
@@ -282,6 +278,11 @@ export function createOrdersRouter(deps: OrdersRouterDeps): Router {
         orderId: ticket.orderId,
         tableId: null,
         status: ticket.status,
+        kotNumber: ticket.kotNumber,
+        orderNumber: ticket.orderNumber,
+        orderType: ticket.orderType,
+        tableName: ticket.tableName,
+        actor: { staffId: staff.id, name: staff.name },
       });
       deps.logger.debug(`kot:updated (${ticket.status})`);
       res.json({ ticket });
@@ -316,6 +317,11 @@ export function createOrdersRouter(deps: OrdersRouterDeps): Router {
       orderId: voided.orderId,
       tableId: result.order.table?.id ?? null,
       status: 'VOID',
+      kotNumber: result.order.tickets.find((ticket) => ticket.id === voided.kotId)?.kotNumber ?? 0,
+      orderNumber: result.order.orderNumber,
+      orderType: result.order.type,
+      tableName: result.order.table?.name ?? null,
+      actor: { staffId: staff.id, name: staff.name },
     });
     announce(deps, staff.restaurantId, result, 'ticket voided');
     res.json(result);

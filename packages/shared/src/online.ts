@@ -182,4 +182,14 @@ export interface OnlineOrderEventPayload {
   readonly restaurantId: string;
   readonly onlineOrderId: string;
   readonly kind: 'placed' | 'decided';
+  /**
+   * Set when kind is 'placed', to word the staff notification. The guest's
+   * first name and the total only - no phone number or address on the wire.
+   */
+  readonly summary?: {
+    readonly number: number;
+    readonly fulfilment: OnlineFulfilment;
+    readonly customerName: string;
+    readonly totalPaisa: number;
+  };
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState, type JSX } from 'react';
+import { useState, type JSX } from 'react';
 import { Link } from 'react-router';
 import { Bike, Clock, ExternalLink, Inbox, MapPin, Phone, ShoppingBag, StickyNote } from 'lucide-react';
 import type { OnlineOrderDto } from '@nayaro/shared';
@@ -12,7 +12,6 @@ import { Textarea } from '@/components/ui/Field';
 import { EmptyState, ErrorState, InlineAlert, LoadingState } from '@/components/ui/States';
 import { Segmented } from '@/components/ui/Tabs';
 import { ApiRequestError } from '@/services/apiClient';
-import { playNewTicketAlert } from '@/lib/alertSound';
 import { formatRelative, formatTime } from '@/lib/dates';
 import { formatPaisa } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -39,7 +38,8 @@ export function OnlineScreen(): JSX.Element {
   const recent = useOnlineOrders('recent', tab === 'orders');
   const settings = useOnlineSettings();
   const decide = useDecideOnlineOrder();
-  useOnlineRealtime(useCallback(() => playNewTicketAlert(3), []));
+  // The chime and pop-up come from the app-wide notifications, on every screen.
+  useOnlineRealtime();
 
   const accept = (order: OnlineOrderDto): void => {
     setNotice(null);

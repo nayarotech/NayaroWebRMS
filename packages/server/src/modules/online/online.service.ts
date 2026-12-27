@@ -13,6 +13,7 @@ import type {
   OnlineSettingsDto,
   OnlineSettingsResponse,
   PlaceOnlineOrderResponse,
+  OnlineOrderEventPayload,
   PublicOnlineOrderStatus,
   PublicOnlineResponse,
 } from '@nayaro/shared';
@@ -349,7 +350,12 @@ export async function getPublicOnline(prisma: NayaroPrismaClient, workspace: str
 export async function placeOnlineOrder(
   prisma: NayaroPrismaClient,
   rawInput: unknown,
-): Promise<{ response: PlaceOnlineOrderResponse; restaurantId: string; onlineOrderId: string }> {
+): Promise<{
+  response: PlaceOnlineOrderResponse;
+  restaurantId: string;
+  onlineOrderId: string;
+  summary: NonNullable<OnlineOrderEventPayload['summary']>;
+}> {
   const input = placeOnlineOrderSchema.parse(rawInput);
   return prisma.$transaction(async (tx) => {
     const { restaurant, settings, deliveryReady, closedReason } = await loadPublicRestaurant(tx, input.workspace);
@@ -426,6 +432,13 @@ export async function placeOnlineOrder(
       response: { trackingToken, order: toPublicStatus(created, restaurant) },
       restaurantId: restaurant.id,
       onlineOrderId: created.id,
+      summary: {
+        number: created.number,
+        fulfilment: input.fulfilment,
+        // First name only: the event reaches every signed-in terminal, kitchen included.
+        customerName: input.customerName.trim().split(/\s+/)[0] ?? '',
+        totalPaisa: created.totalPaisa,
+      },
     };
   });
 }

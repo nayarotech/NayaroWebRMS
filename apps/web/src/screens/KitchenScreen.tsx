@@ -6,7 +6,8 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Button } from '@/components/ui/Button';
 import { ServedRow, TicketCard } from '@/features/kitchen/components/TicketCard';
 import { readStorage, writeStorage } from '@/lib/storage';
-import { useReadyAlert } from '@/features/kitchen/hooks/useReadyAlert';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { setSoundOn, useNotifications } from '@/features/notifications/notificationStore';
 import {
   useKitchenRealtime,
   useKitchenTickets,
@@ -75,12 +76,11 @@ export function KitchenScreen(): JSX.Element {
   }, [immersive, toggleImmersive]);
 
   /*
-   * The counter's alarm. Anyone who is NOT the kitchen wants to hear that food
-   * is plated and waiting; the kitchen already knows, because they plated it.
-   * Hooks cannot be conditional, so this sits above the early returns and
-   * keeps listening while the board is loading.
+   * Alarms come from the app-wide notifications (the kitchen hears new
+   * tickets; the floor hears food ready). The board only offers the sound
+   * switch prominently, because a silent kitchen tablet is the costly case.
    */
-  const readyAlert = useReadyAlert(tickets.data?.tickets ?? [], true);
+  const { soundOn, soundReady } = useNotifications();
 
   if (tickets.isPending) {
     return (
@@ -167,11 +167,19 @@ export function KitchenScreen(): JSX.Element {
             </span>
           )}
           {/* Browsers refuse to play sound until the page has been interacted with. */}
-          {!readyAlert.soundReady && (
-            <Button variant="secondary" icon={Bell} onClick={readyAlert.enableSound}>
-              Turn on the “food ready” sound
+          {(!soundOn || !soundReady) && (
+            <Button
+              variant="secondary"
+              icon={Bell}
+              onClick={() => {
+                setSoundOn(true);
+              }}
+            >
+              {soundOn ? 'Tap to allow sound' : 'Turn on sound'}
             </Button>
           )}
+          {/* Full screen covers the app header, so the bell comes along. */}
+          {immersive && <NotificationBell />}
           <Button
             variant="ghost"
             iconOnly

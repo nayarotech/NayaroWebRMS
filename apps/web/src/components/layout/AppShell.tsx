@@ -10,6 +10,8 @@ import { SupportViewBanner } from './SupportViewBanner';
 import { Header } from './Header';
 import { SubscriptionBanner } from '@/features/subscription/components/SubscriptionStatus';
 import { useSubscriptionSync } from '@/features/subscription/hooks/useSubscription';
+import { useNotificationCenter } from '@/features/notifications/useNotificationCenter';
+import { NotificationToasts } from '@/features/notifications/NotificationBell';
 
 const COLLAPSED_KEY = 'nayaro.sidebar.collapsed';
 
@@ -31,6 +33,7 @@ export function AppShell(): JSX.Element {
   const operational = /^\/(orders\/|billing\/|kitchen)/.test(pathname);
   useRealtimeRecovery();
   useSubscriptionSync();
+  useNotificationCenter();
 
   const toggleSidebar = useCallback(() => {
     if (compactByForce) {
@@ -46,6 +49,7 @@ export function AppShell(): JSX.Element {
 
   return (
     <div className="flex h-dvh overflow-hidden">
+      <NotificationToasts />
       <Sidebar
         collapsed={collapsed || compactByForce || operational}
         onToggle={toggleSidebar}

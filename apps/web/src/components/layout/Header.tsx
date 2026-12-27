@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LowStockAlert } from '@/features/operations/LowStockAlert';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { SubscriptionIndicator } from '@/features/subscription/components/SubscriptionStatus';
 import { currentSection } from '@/app/navigation';
 
@@ -59,6 +60,7 @@ export function Header({
         <SubscriptionIndicator />
         <LowStockAlert />
         <ConnectionBadge />
+        <NotificationBell />
         <Button
           variant="ghost"
           iconOnly

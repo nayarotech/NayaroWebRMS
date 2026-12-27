@@ -1019,12 +1019,34 @@ export interface FloorUpdatedPayload {
   readonly restaurantId: string;
 }
 
+/**
+ * Who did something, so a terminal can stay quiet about its own actions. Null
+ * when no staff member did it (a guest, the system).
+ */
+export interface RealtimeActor {
+  readonly staffId: string;
+  readonly name: string;
+}
+
 export interface KotCreatedPayload {
   readonly restaurantId: string;
   readonly kotId: string;
   readonly kotNumber: number;
   readonly orderId: string;
   readonly tableId: string | null;
+  /*
+   * Enough to word a notification ("KOT #12 · Table 5 · 3 items from Sita")
+   * without a refetch. Labels only - never prices or guest details.
+   */
+  readonly orderNumber: number;
+  readonly orderType: OrderType;
+  /** Null for takeaway. */
+  readonly tableName: string | null;
+  /** Units on this ticket. */
+  readonly itemCount: number;
+  /** STAFF when a waiter or the till sent it, ONLINE when an accepted online order did. */
+  readonly source: 'STAFF' | 'ONLINE';
+  readonly actor: RealtimeActor | null;
 }
 
 export interface KotUpdatedPayload {
@@ -1034,6 +1056,12 @@ export interface KotUpdatedPayload {
   /** Null for takeaway. */
   readonly tableId: string | null;
   readonly status: KotStatus;
+  readonly kotNumber: number;
+  readonly orderNumber: number;
+  readonly orderType: OrderType;
+  /** Null for takeaway. */
+  readonly tableName: string | null;
+  readonly actor: RealtimeActor | null;
 }
 
 export interface InvoiceIssuedPayload {

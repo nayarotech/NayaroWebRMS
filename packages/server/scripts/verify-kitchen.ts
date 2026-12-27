@@ -14,6 +14,7 @@ import type {
   KitchenTicket,
   KitchenTicketsResponse,
   KotCreatedPayload,
+  KotUpdatedPayload,
   OrderDto,
 } from '@nayaro/shared';
 import { REALTIME_EVENTS } from '@nayaro/shared';
@@ -291,6 +292,10 @@ async function main(): Promise<void> {
     check('the other client received kot:created', kotEvents.length === 1, kotEvents.length);
     check('event names the ticket', kotEvents[0]?.kotNumber === 1);
     check('event names the table', kotEvents[0]?.tableId === table4.id);
+    check('event carries the table name for the bell', kotEvents[0]?.tableName === 'Table 4');
+    check('event counts the units (momo x2 + coke x1)', kotEvents[0]?.itemCount === 3, kotEvents[0]?.itemCount);
+    check('event is from staff', kotEvents[0]?.source === 'STAFF');
+    check('event names who sent it', typeof kotEvents[0]?.actor?.name === 'string' && kotEvents[0].actor.name.length > 0);
 
     r = await call('GET', '/floor', { token: cashier });
     check(
@@ -901,8 +906,8 @@ async function main(): Promise<void> {
     );
 
     console.log('\n[workflow] realtime');
-    const updates: { kotId: string; status: string }[] = [];
-    socket.on(REALTIME_EVENTS.kotUpdated, (payload: { kotId: string; status: string }) => {
+    const updates: KotUpdatedPayload[] = [];
+    socket.on(REALTIME_EVENTS.kotUpdated, (payload: KotUpdatedPayload) => {
       updates.push(payload);
     });
     const rtKot = await freshKot('Realtime B');
@@ -911,6 +916,8 @@ async function main(): Promise<void> {
     check('the other client received kot:updated', updates.length === 1, updates.length);
     check('with the new status', updates[0]?.status === 'PREPARING', updates[0]?.status);
     check('and the ticket id', updates[0]?.kotId === rtKot.id);
+    check('and the ticket number for the bell', updates[0]?.kotNumber === rtKot.kotNumber);
+    check('and who moved it', typeof updates[0]?.actor?.staffId === 'string');
 
     console.log('\n[authorization] who may move a ticket');
     const roleKot = await freshKot('Role B');
