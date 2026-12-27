@@ -14,9 +14,13 @@ ADD COLUMN     "source" TEXT NOT NULL DEFAULT 'STAFF';
 -- AlterTable
 ALTER TABLE "Order" ADD COLUMN     "guestCustomerId" TEXT;
 
--- AlterTable: every existing table gets its own random QR token.
+-- AlterTable: every existing table gets its own random QR token, UUID-shaped like the
+-- ones the API mints. md5(...)::uuid instead of gen_random_uuid(), which needs
+-- PostgreSQL 13+ or pgcrypto and is missing on some shared hosts.
 ALTER TABLE "RestaurantTable" ADD COLUMN     "qrToken" TEXT;
-UPDATE "RestaurantTable" SET "qrToken" = gen_random_uuid()::text WHERE "qrToken" IS NULL;
+UPDATE "RestaurantTable"
+  SET "qrToken" = md5(random()::text || clock_timestamp()::text || "id")::uuid::text
+  WHERE "qrToken" IS NULL;
 ALTER TABLE "RestaurantTable" ALTER COLUMN "qrToken" SET NOT NULL;
 
 -- CreateTable
