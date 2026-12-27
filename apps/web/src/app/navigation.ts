@@ -19,6 +19,7 @@ import {
   ListChecks,
   Globe,
   BadgeCheck,
+  HeartHandshake,
 } from 'lucide-react';
 import {
   hasServicePermission,
@@ -143,6 +144,14 @@ export const NAVIGATION: readonly NavGroup[] = [
         description: 'Credit accounts, statements and loyalty',
         isAllowed: BILLING,
         feature: 'customers.crm',
+      },
+      {
+        label: 'Guests',
+        to: '/guests',
+        icon: HeartHandshake,
+        description: 'Guest list, visits, birthdays and WhatsApp messages',
+        isAllowed: MANAGEMENT,
+        feature: 'guests.marketing',
       },
       {
         label: 'End of day',

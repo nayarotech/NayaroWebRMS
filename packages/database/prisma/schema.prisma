@@ -123,58 +123,58 @@ enum TenantStatus {
 /// the server derives that id from the authenticated session - never from a
 /// value the client sends.
 model Restaurant {
-  id        String   @id @default(cuid())
+  id                 String       @id @default(cuid())
   /// Workspace code typed at sign-in and used in public links. Lower-case,
   /// unique across the platform.
-  slug      String   @unique @default(cuid())
-  name      String
-  address   String
-  phone     String
-  panNumber String
-  logoPath  String?
-  contactEmail String?
-  isActive  Boolean  @default(true)
-  status    TenantStatus @default(TRIAL)
-  plan      String   @default("STARTER")
+  slug               String       @unique @default(cuid())
+  name               String
+  address            String
+  phone              String
+  panNumber          String
+  logoPath           String?
+  contactEmail       String?
+  isActive           Boolean      @default(true)
+  status             TenantStatus @default(TRIAL)
+  plan               String       @default("STARTER")
   /// Null means no expiry (an active paid or internally managed tenant).
   subscriptionEndsAt DateTime?
-  statusReason String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  statusReason       String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
 
   auditLogs AuditLog[]
 
-  settings      RestaurantSettings?
-  counters      RestaurantCounter[]
-  staff         Staff[]
-  areas         RestaurantArea[]
-  tables        RestaurantTable[]
-  categories    MenuCategory[]
-  menuItems     MenuItem[]
-  orders        Order[]
-  kots          Kot[]
-  invoices      Invoice[]
-  payments      Payment[]
-  sessions      Session[]
-  shifts        Shift[]
-  cashMovements CashMovement[]
-  tableTransfers OrderTableTransfer[]
-  customers Customer[]
-  creditRepayments CreditRepayment[]
-  refunds PaymentRefund[]
-  expenses Expense[]
-  ingredients Ingredient[]
-  stockMovements StockMovement[]
+  settings            RestaurantSettings?
+  counters            RestaurantCounter[]
+  staff               Staff[]
+  areas               RestaurantArea[]
+  tables              RestaurantTable[]
+  categories          MenuCategory[]
+  menuItems           MenuItem[]
+  orders              Order[]
+  kots                Kot[]
+  invoices            Invoice[]
+  payments            Payment[]
+  sessions            Session[]
+  shifts              Shift[]
+  cashMovements       CashMovement[]
+  tableTransfers      OrderTableTransfer[]
+  customers           Customer[]
+  creditRepayments    CreditRepayment[]
+  refunds             PaymentRefund[]
+  expenses            Expense[]
+  ingredients         Ingredient[]
+  stockMovements      StockMovement[]
   availabilityChanges MenuAvailabilityChange[]
-  recipeChanges RecipeChange[]
-  offers Offer[]
-  payrollProfiles PayrollProfile[]
-  payrollRecords PayrollRecord[]
-  payrollPayments PayrollPayment[]
-  payrollAudits PayrollAudit[]
-  loyaltyEntries LoyaltyEntry[]
-  onlineSettings OnlineSettings?
-  onlineOrders   OnlineOrder[]
+  recipeChanges       RecipeChange[]
+  offers              Offer[]
+  payrollProfiles     PayrollProfile[]
+  payrollRecords      PayrollRecord[]
+  payrollPayments     PayrollPayment[]
+  payrollAudits       PayrollAudit[]
+  loyaltyEntries      LoyaltyEntry[]
+  onlineSettings      OnlineSettings?
+  onlineOrders        OnlineOrder[]
 
   subscription          Subscription?
   subscriptionEvents    SubscriptionEvent[]
@@ -183,6 +183,12 @@ model Restaurant {
   featureUsage          FeatureUsage[]
   trialNotices          TrialNotice[]
   complianceActivations ComplianceActivation[]
+  guestSettings         GuestSettings?
+  guestDevices          GuestDevice[]
+  guestCheckIns         GuestCheckIn[]
+  guestMessages         GuestMessage[]
+  guestOfferRedemptions GuestOfferRedemption[]
+  guestCampaigns        GuestCampaign[]
 }
 
 model RestaurantSettings {
@@ -195,8 +201,14 @@ model RestaurantSettings {
   /// it: enabling VAT makes the software print "VAT 13%" on a tax invoice,
   /// which asserts this restaurant is VAT-registered. Only the owner can make
   /// that claim, so it is switched on deliberately in Settings.
-  vatEnabled Boolean @default(false)
-  vatRateBp  Int     @default(1300)
+  vatEnabled       Boolean @default(false)
+  vatRateBp        Int     @default(1300)
+  /// Menu prices already contain VAT: the customer pays the menu price and
+  /// the VAT is worked out from inside it. Nepal requires this of
+  /// VAT-registered restaurants, so new restaurants start with it on;
+  /// restaurants that existed before it keep adding VAT until the owner
+  /// switches, because switching changes every bill total.
+  pricesIncludeVat Boolean @default(true)
 
   /// OFF by default for the same reason: this is real money added to a real
   /// customer's bill.
@@ -224,11 +236,11 @@ model RestaurantSettings {
   kitchenNewTicketAlertMinutes Int @default(5)
 
   /// Customer-facing read-only menu. Disabled until enabled in Settings.
-  customerMenuEnabled Boolean @default(false)
-  loyaltyEnabled Boolean @default(false)
-  loyaltyEarnEveryPaisa Int @default(10000)
-  loyaltyPointValuePaisa Int @default(100)
-  loyaltyVersion Int @default(0)
+  customerMenuEnabled    Boolean @default(false)
+  loyaltyEnabled         Boolean @default(false)
+  loyaltyEarnEveryPaisa  Int     @default(10000)
+  loyaltyPointValuePaisa Int     @default(100)
+  loyaltyVersion         Int     @default(0)
 
   printPanOnBill   Boolean @default(true)
   showBsDateOnBill Boolean @default(true)
@@ -273,63 +285,66 @@ model Staff {
   restaurantId String
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
 
-  name         String
-  username     String
+  name             String
+  username         String
   /// scrypt from node:crypto - deliberately not bcrypt/argon2, which are native
   /// addons and would reintroduce the Electron ABI problem solved in Phase 2.
-  passwordHash String
-  role         StaffRole
+  passwordHash     String
+  role             StaffRole
   /// Extra service duties in addition to the role preset.
-  canTakeOrders    Boolean @default(false)
-  canManageKitchen Boolean @default(false)
-  isActive     Boolean   @default(true)
-  lastLoginAt  DateTime?
+  canTakeOrders    Boolean   @default(false)
+  canManageKitchen Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  lastLoginAt      DateTime?
   /// Lower-cased. Unique across the whole platform, because an email signs in
   /// without a workspace code. Only ever set once it has been verified.
-  email           String?   @unique
-  emailVerifiedAt DateTime?
+  email            String?   @unique
+  emailVerifiedAt  DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   // Audit back-relations. Staff are never deleted, so every reference resolves.
-  ordersOpened      Order[]                 @relation("OrderOpenedBy")
-  ordersVoided      Order[]                 @relation("OrderVoidedBy")
-  discountsApproved Order[]                 @relation("OrderDiscountApprovedBy")
-  itemCancellations OrderItemCancellation[] @relation("CancellationBy")
-  kotsCreated       Kot[]                   @relation("KotCreatedBy")
-  kotsVoided        Kot[]                   @relation("KotVoidedBy")
-  invoicesIssued    Invoice[]               @relation("InvoiceIssuedBy")
-  invoicesVoided    Invoice[]               @relation("InvoiceVoidedBy")
-  invoicePrints     InvoicePrint[]          @relation("InvoicePrintedBy")
-  paymentsReceived  Payment[]               @relation("PaymentReceivedBy")
-  paymentsVoided    Payment[]               @relation("PaymentVoidedBy")
-  sessions          Session[]
-  settingsUpdated   RestaurantSettings[]    @relation("SettingsUpdatedBy")
-  shiftsOpened      Shift[]                 @relation("ShiftOpenedBy")
-  shiftsClosed      Shift[]                 @relation("ShiftClosedBy")
-  cashMovements     CashMovement[]          @relation("CashMovementBy")
-  tableTransfers OrderTableTransfer[]
-  creditAssigned Payment[] @relation("CreditAssignedBy")
-  creditRepayments CreditRepayment[] @relation("CreditReceivedBy")
-  creditReversals CreditRepayment[] @relation("CreditReversedBy")
-  refunds PaymentRefund[]
-  expenses Expense[]
-  stockMovements StockMovement[]
-  availabilityChanges MenuAvailabilityChange[]
-  recipeChanges RecipeChange[]
-  offersCreated Offer[] @relation("OfferCreatedBy")
-  offersUpdated Offer[] @relation("OfferUpdatedBy")
-  loyaltyEntries LoyaltyEntry[]
-  payrollProfile PayrollProfile? @relation("PayrollEmployeeProfile")
-  payrollProfilesUpdated PayrollProfile[] @relation("PayrollProfileUpdatedBy")
-  payrollRecords PayrollRecord[] @relation("PayrollEmployee")
-  payrollRecordsCreated PayrollRecord[] @relation("PayrollCreatedBy")
-  payrollRecordsUpdated PayrollRecord[] @relation("PayrollUpdatedBy")
-  payrollRecordsApproved PayrollRecord[] @relation("PayrollApprovedBy")
-  payrollPayments PayrollPayment[] @relation("PayrollPaidBy")
-  payrollAudits PayrollAudit[]
-  auditLogs AuditLog[]
+  ordersOpened           Order[]                  @relation("OrderOpenedBy")
+  ordersVoided           Order[]                  @relation("OrderVoidedBy")
+  discountsApproved      Order[]                  @relation("OrderDiscountApprovedBy")
+  itemCancellations      OrderItemCancellation[]  @relation("CancellationBy")
+  kotsCreated            Kot[]                    @relation("KotCreatedBy")
+  kotsVoided             Kot[]                    @relation("KotVoidedBy")
+  invoicesIssued         Invoice[]                @relation("InvoiceIssuedBy")
+  invoicesVoided         Invoice[]                @relation("InvoiceVoidedBy")
+  invoicePrints          InvoicePrint[]           @relation("InvoicePrintedBy")
+  paymentsReceived       Payment[]                @relation("PaymentReceivedBy")
+  paymentsVoided         Payment[]                @relation("PaymentVoidedBy")
+  sessions               Session[]
+  settingsUpdated        RestaurantSettings[]     @relation("SettingsUpdatedBy")
+  shiftsOpened           Shift[]                  @relation("ShiftOpenedBy")
+  shiftsClosed           Shift[]                  @relation("ShiftClosedBy")
+  cashMovements          CashMovement[]           @relation("CashMovementBy")
+  tableTransfers         OrderTableTransfer[]
+  creditAssigned         Payment[]                @relation("CreditAssignedBy")
+  creditRepayments       CreditRepayment[]        @relation("CreditReceivedBy")
+  creditReversals        CreditRepayment[]        @relation("CreditReversedBy")
+  refunds                PaymentRefund[]
+  expenses               Expense[]
+  stockMovements         StockMovement[]
+  availabilityChanges    MenuAvailabilityChange[]
+  recipeChanges          RecipeChange[]
+  offersCreated          Offer[]                  @relation("OfferCreatedBy")
+  guestMessages          GuestMessage[]
+  guestOfferRedemptions  GuestOfferRedemption[]
+  guestCampaigns         GuestCampaign[]
+  offersUpdated          Offer[]                  @relation("OfferUpdatedBy")
+  loyaltyEntries         LoyaltyEntry[]
+  payrollProfile         PayrollProfile?          @relation("PayrollEmployeeProfile")
+  payrollProfilesUpdated PayrollProfile[]         @relation("PayrollProfileUpdatedBy")
+  payrollRecords         PayrollRecord[]          @relation("PayrollEmployee")
+  payrollRecordsCreated  PayrollRecord[]          @relation("PayrollCreatedBy")
+  payrollRecordsUpdated  PayrollRecord[]          @relation("PayrollUpdatedBy")
+  payrollRecordsApproved PayrollRecord[]          @relation("PayrollApprovedBy")
+  payrollPayments        PayrollPayment[]         @relation("PayrollPaidBy")
+  payrollAudits          PayrollAudit[]
+  auditLogs              AuditLog[]
 
   @@unique([restaurantId, username])
   @@index([restaurantId, isActive])
@@ -414,13 +429,18 @@ model RestaurantTable {
   capacity  Int     @default(4)
   sortOrder Int     @default(0)
   isActive  Boolean @default(true)
+  /// Random token printed in the table's guest QR code (/m/<workspace>?t=...).
+  /// Unguessable, so a guest cannot check in at a table they are not at;
+  /// reissued when a printed code leaks.
+  qrToken   String  @unique @default(uuid())
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  orders Order[]
+  orders        Order[]
+  guestCheckIns GuestCheckIn[]
   transfersFrom OrderTableTransfer[] @relation("TransferFrom")
-  transfersTo OrderTableTransfer[] @relation("TransferTo")
+  transfersTo   OrderTableTransfer[] @relation("TransferTo")
 
   @@unique([restaurantId, name])
   @@index([restaurantId, areaId, sortOrder])
@@ -457,30 +477,30 @@ model MenuItem {
   categoryId String
   category   MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  name       String
-  nameNp     String?
-  pricePaisa Int
+  name            String
+  nameNp          String?
+  pricePaisa      Int
   /// Validated fixed bundle definition; empty for ordinary dishes.
-  comboComponents String @default("[]")
+  comboComponents String  @default("[]")
 
   /// Sold out today. Toggled constantly; the item stays on the menu.
-  isAvailable Boolean @default(true)
+  isAvailable   Boolean @default(true)
   /// Catalogue membership. Retired items keep isActive=false so historical
   /// OrderItems still resolve. V1 has no variants: half/full plate are
   /// separate MenuItems.
-  isActive    Boolean @default(true)
-  sortOrder   Int     @default(0)
+  isActive      Boolean @default(true)
+  sortOrder     Int     @default(0)
   /// Offered on the online ordering page. New dishes are offered by default.
   onlineEnabled Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  orderItems OrderItem[]
-  recipeVersion Int @default(0)
-  recipe RecipeIngredient[]
+  orderItems          OrderItem[]
+  recipeVersion       Int                      @default(0)
+  recipe              RecipeIngredient[]
   availabilityChanges MenuAvailabilityChange[]
-  recipeChanges RecipeChange[]
+  recipeChanges       RecipeChange[]
 
   @@index([restaurantId, categoryId, sortOrder])
   @@index([restaurantId, isActive])
@@ -499,14 +519,19 @@ model Order {
   type        OrderType
   status      OrderStatus @default(DRAFT)
 
-  tableId       String?
-  table         RestaurantTable? @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  tableId                String?
+  table                  RestaurantTable?      @relation(fields: [tableId], references: [id], onDelete: Restrict)
   /// Takeaway pickup name/phone.
-  customerLabel String?
-  loyaltyCustomerId String?
-  loyaltyCustomer Customer? @relation(fields: [loyaltyCustomerId], references: [id], onDelete: Restrict)
-  loyaltyPointsToRedeem Int @default(0)
-  loyaltyPointValuePaisa Int @default(0)
+  customerLabel          String?
+  loyaltyCustomerId      String?
+  loyaltyCustomer        Customer?             @relation(fields: [loyaltyCustomerId], references: [id], onDelete: Restrict)
+  loyaltyPointsToRedeem  Int                   @default(0)
+  loyaltyPointValuePaisa Int                   @default(0)
+  /// The guest this order is for (Guest CRM). Counts as a visit once the order
+  /// is paid. Independent of loyalty, which may not be switched on.
+  guestCustomerId        String?
+  guestCustomer          Customer?             @relation("OrderGuest", fields: [guestCustomerId], references: [id], onDelete: Restrict)
+  guestOffer             GuestOfferRedemption?
 
   openedByStaffId String
   openedByStaff   Staff  @relation("OrderOpenedBy", fields: [openedByStaffId], references: [id], onDelete: Restrict)
@@ -539,10 +564,10 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items    OrderItem[]
-  kots     Kot[]
-  invoices Invoice[]
-  payments Payment[]
+  items          OrderItem[]
+  kots           Kot[]
+  invoices       Invoice[]
+  payments       Payment[]
   tableTransfers OrderTableTransfer[]
 
   @@unique([restaurantId, orderNumber])
@@ -553,6 +578,7 @@ model Order {
   @@unique([restaurantId, tableId], where: { closedAt: null, tableId: { not: null } }, map: "uq_order_active_per_table")
   @@index([restaurantId, status])
   @@index([restaurantId, businessDate])
+  @@index([restaurantId, guestCustomerId])
 }
 
 model OrderItem {
@@ -566,11 +592,11 @@ model OrderItem {
   menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
 
   // Immutable snapshots. A later rename or price change must never rewrite history.
-  nameSnapshot   String
-  nameNpSnapshot String?
-  unitPricePaisa Int
+  nameSnapshot      String
+  nameNpSnapshot    String?
+  unitPricePaisa    Int
   /// Frozen component IDs, names and quantities per bundle.
-  comboSnapshot String @default("[]")
+  comboSnapshot     String  @default("[]")
   promotionSnapshot String?
 
   /// Total ordered. May never be reduced below the dispatched quantity;
@@ -644,7 +670,7 @@ model Kot {
   voidedByStaffId String?
   voidedByStaff   Staff?    @relation("KotVoidedBy", fields: [voidedByStaffId], references: [id], onDelete: Restrict)
 
-  items KotItem[]
+  items          KotItem[]
   stockMovements StockMovement[]
 
   @@unique([restaurantId, kotNumber])
@@ -684,10 +710,10 @@ model KotItem {
 model Invoice {
   /// Frozen customer, earning rate and redemption details; no live settings lookup on reprint.
   loyaltySnapshot String?
-  loyaltyEntries LoyaltyEntry[]
-  id           String     @id @default(cuid())
-  restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  loyaltyEntries  LoyaltyEntry[]
+  id              String         @id @default(cuid())
+  restaurantId    String
+  restaurant      Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
 
   orderId String
   order   Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
@@ -729,6 +755,9 @@ model Invoice {
   serviceChargePaisa      Int          @default(0)
   vatRateBp               Int          @default(0)
   vatPaisa                Int          @default(0)
+  /// The part of vatPaisa that was inside the menu prices (VAT-inclusive
+  /// menus). 0 when VAT was added on top.
+  vatIncludedPaisa        Int          @default(0)
   roundingAdjustmentPaisa Int          @default(0)
   grandTotalPaisa         Int
 
@@ -772,12 +801,12 @@ model InvoiceLine {
   orderItemId String?
   orderItem   OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
 
-  description    String
-  descriptionNp  String?
+  description       String
+  descriptionNp     String?
   promotionSnapshot String?
-  quantity       Int
-  unitPricePaisa Int
-  lineTotalPaisa Int
+  quantity          Int
+  unitPricePaisa    Int
+  lineTotalPaisa    Int
 
   paymentAllocations PaymentItemAllocation[]
 
@@ -834,15 +863,15 @@ model Payment {
   tenderedPaisa Int?
 
   /// QR / card transaction identifier.
-  reference         String?
+  reference               String?
   /// Frozen display name at sale. Older payments may have no customer link;
   /// those are assigned explicitly without changing this historical snapshot.
-  creditAccountName String?
-  customerId String?
-  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  creditAssignedAt DateTime?
+  creditAccountName       String?
+  customerId              String?
+  customer                Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  creditAssignedAt        DateTime?
   creditAssignedByStaffId String?
-  creditAssignedByStaff Staff? @relation("CreditAssignedBy", fields: [creditAssignedByStaffId], references: [id], onDelete: Restrict)
+  creditAssignedByStaff   Staff?    @relation("CreditAssignedBy", fields: [creditAssignedByStaffId], references: [id], onDelete: Restrict)
 
   receivedByStaffId String
   receivedByStaff   Staff  @relation("PaymentReceivedBy", fields: [receivedByStaffId], references: [id], onDelete: Restrict)
@@ -855,7 +884,7 @@ model Payment {
   voidedByStaff   Staff?    @relation("PaymentVoidedBy", fields: [voidedByStaffId], references: [id], onDelete: Restrict)
 
   itemAllocations PaymentItemAllocation[]
-  refunds PaymentRefund[]
+  refunds         PaymentRefund[]
 
   @@index([orderId])
   @@index([invoiceId])
@@ -865,12 +894,12 @@ model Payment {
 
 /// Item shares of a payment; reversing the parent releases these quantities.
 model PaymentItemAllocation {
-  paymentId String
-  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  paymentId     String
+  payment       Payment     @relation(fields: [paymentId], references: [id], onDelete: Restrict)
   invoiceLineId String
-  invoiceLine InvoiceLine @relation(fields: [invoiceLineId], references: [id], onDelete: Restrict)
-  quantity Int
-  amountPaisa Int
+  invoiceLine   InvoiceLine @relation(fields: [invoiceLineId], references: [id], onDelete: Restrict)
+  quantity      Int
+  amountPaisa   Int
 
   @@id([paymentId, invoiceLineId])
   @@index([invoiceLineId])
@@ -878,22 +907,22 @@ model PaymentItemAllocation {
 
 /// Permanent return of a settled payment; the sale and table remain closed.
 model PaymentRefund {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  paymentId String
-  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
-  customerId String?
-  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  amountPaisa Int
-  method PaymentMethod
-  reason String
-  businessDate String
-  staffId String
-  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  cashMovementId String? @unique
-  cashMovement CashMovement? @relation(fields: [cashMovementId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
+  id             String        @id @default(cuid())
+  restaurantId   String
+  restaurant     Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  paymentId      String
+  payment        Payment       @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  customerId     String?
+  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  amountPaisa    Int
+  method         PaymentMethod
+  reason         String
+  businessDate   String
+  staffId        String
+  staff          Staff         @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  cashMovementId String?       @unique
+  cashMovement   CashMovement? @relation(fields: [cashMovementId], references: [id], onDelete: Restrict)
+  createdAt      DateTime      @default(now())
 
   @@index([paymentId])
   @@index([restaurantId, businessDate])
@@ -964,9 +993,9 @@ model CashMovement {
   staffId String
   staff   Staff  @relation("CashMovementBy", fields: [staffId], references: [id], onDelete: Restrict)
 
-  createdAt DateTime @default(now())
-  refund PaymentRefund?
-  expense Expense?
+  createdAt DateTime       @default(now())
+  refund    PaymentRefund?
+  expense   Expense?
 
   @@index([shiftId])
   @@index([restaurantId, createdAt])
@@ -976,157 +1005,184 @@ model CashMovement {
 /// Scoped to the authenticated restaurant and staff, never supplied in the body.
 model RequestReceipt {
   restaurantId String
-  staffId String
-  key String
-  requestHash String
+  staffId      String
+  key          String
+  requestHash  String
   responseJson String?
-  createdAt DateTime @default(now())
+  createdAt    DateTime @default(now())
 
   @@id([restaurantId, staffId, key])
 }
 
 model Expense {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  staffId String
-  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  amountPaisa Int
-  method PaymentMethod
-  category String
-  supplier String?
-  note String
-  businessDate String
-  receiptName String?
-  receiptMime String?
-  receiptBase64 String?
-  cashMovementId String? @unique
-  cashMovement CashMovement? @relation(fields: [cashMovementId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
-  stockMovement StockMovement?
+  id             String          @id @default(cuid())
+  restaurantId   String
+  restaurant     Restaurant      @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  staffId        String
+  staff          Staff           @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  amountPaisa    Int
+  method         PaymentMethod
+  category       String
+  supplier       String?
+  note           String
+  businessDate   String
+  receiptName    String?
+  receiptMime    String?
+  receiptBase64  String?
+  cashMovementId String?         @unique
+  cashMovement   CashMovement?   @relation(fields: [cashMovementId], references: [id], onDelete: Restrict)
+  createdAt      DateTime        @default(now())
+  stockMovement  StockMovement?
   payrollPayment PayrollPayment?
 
   @@index([restaurantId, businessDate])
 }
 
 model Ingredient {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  name String
-  unit String
-  onHandMilli Int @default(0)
-  lowStockMilli Int @default(0)
-  version Int @default(0)
-  isActive Boolean @default(true)
-  recipe RecipeIngredient[]
-  movements StockMovement[]
+  id            String             @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  name          String
+  unit          String
+  onHandMilli   Int                @default(0)
+  lowStockMilli Int                @default(0)
+  version       Int                @default(0)
+  isActive      Boolean            @default(true)
+  recipe        RecipeIngredient[]
+  movements     StockMovement[]
+
   @@unique([restaurantId, name])
 }
 
 model RecipeIngredient {
-  menuItemId String
-  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
-  ingredientId String
-  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  menuItemId    String
+  menuItem      MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  ingredientId  String
+  ingredient    Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
   quantityMilli Int
+
   @@id([menuItemId, ingredientId])
 }
 
 model StockMovement {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  ingredientId String
-  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
-  staffId String
-  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  kind String
-  deltaMilli Int
+  id                String     @id @default(cuid())
+  restaurantId      String
+  restaurant        Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  ingredientId      String
+  ingredient        Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  staffId           String
+  staff             Staff      @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  kind              String
+  deltaMilli        Int
   balanceAfterMilli Int
-  reason String
-  supplier String?
-  costPaisa Int?
-  businessDate String
-  expenseId String? @unique
-  expense Expense? @relation(fields: [expenseId], references: [id], onDelete: Restrict)
-  kotId String?
-  kot Kot? @relation(fields: [kotId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
+  reason            String
+  supplier          String?
+  costPaisa         Int?
+  businessDate      String
+  expenseId         String?    @unique
+  expense           Expense?   @relation(fields: [expenseId], references: [id], onDelete: Restrict)
+  kotId             String?
+  kot               Kot?       @relation(fields: [kotId], references: [id], onDelete: Restrict)
+  createdAt         DateTime   @default(now())
+
   @@unique([kotId, ingredientId])
   @@index([restaurantId, ingredientId, createdAt])
 }
 
 model MenuAvailabilityChange {
-  id String @id @default(cuid())
+  id           String     @id @default(cuid())
   restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  menuItemId String
-  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
-  staffId String
-  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  isAvailable Boolean
-  reason String
-  createdAt DateTime @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  menuItemId   String
+  menuItem     MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  staffId      String
+  staff        Staff      @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  isAvailable  Boolean
+  reason       String
+  createdAt    DateTime   @default(now())
+
   @@index([restaurantId, createdAt])
 }
 
 model RecipeChange {
-  id String @id @default(cuid())
+  id           String     @id @default(cuid())
   restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  menuItemId String
-  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
-  staffId String
-  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  reason String
-  beforeJson String
-  afterJson String
-  createdAt DateTime @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  menuItemId   String
+  menuItem     MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  staffId      String
+  staff        Staff      @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  reason       String
+  beforeJson   String
+  afterJson    String
+  createdAt    DateTime   @default(now())
+
   @@index([restaurantId, createdAt])
 }
 
 /// Balances are derived from credit payments less repayments, never stored.
 model Customer {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  name String
-  phone String?
-  address String?
-  isActive Boolean @default(true)
-  version Int @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  payments Payment[]
-  loyaltyOrders Order[]
-  loyaltyEntries LoyaltyEntry[]
-  repayments CreditRepayment[]
-  refunds PaymentRefund[]
+  id                    String                 @id @default(cuid())
+  restaurantId          String
+  restaurant            Restaurant             @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  name                  String
+  phone                 String?
+  address               String?
+  isActive              Boolean                @default(true)
+  version               Int                    @default(0)
+  /// Mobile number normalised to its 10 digits (98XXXXXXXX), the guest's
+  /// identity within one restaurant. Null when the phone is not a Nepali mobile
+  /// or another customer of this restaurant already has it.
+  phoneKey              String?
+  /// Gregorian "YYYY-MM-DD", whichever calendar the guest typed it in.
+  dateOfBirth           String?
+  /// "BS" or "AD": which calendar the guest celebrates the birthday by. A BS
+  /// birthday falls on a different Gregorian date every year.
+  birthdayCalendar      String?
+  /// FEMALE | MALE | OTHER | UNSAID
+  gender                String?
+  /// The guest agreed to receive offers. Nothing promotional goes to anyone else.
+  marketingOptIn        Boolean                @default(false)
+  marketingOptInAt      DateTime?
+  /// STAFF (credit/loyalty screens) or QR (guest sign-up).
+  source                String                 @default("STAFF")
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  payments              Payment[]
+  loyaltyOrders         Order[]
+  guestOrders           Order[]                @relation("OrderGuest")
+  loyaltyEntries        LoyaltyEntry[]
+  repayments            CreditRepayment[]
+  refunds               PaymentRefund[]
+  guestDevices          GuestDevice[]
+  guestCheckIns         GuestCheckIn[]
+  guestMessages         GuestMessage[]
+  guestOfferRedemptions GuestOfferRedemption[]
 
+  @@unique([restaurantId, phoneKey])
   @@index([restaurantId, name])
 }
 
 /// Collections of an existing receivable: never another sale or invoice payment.
 model CreditRepayment {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  customerId String
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  amountPaisa Int
-  method PaymentMethod
-  reference String?
-  note String?
-  businessDate String
-  receivedByStaffId String
-  receivedByStaff Staff @relation("CreditReceivedBy", fields: [receivedByStaffId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
-  reversedAt DateTime?
+  id                   String        @id @default(cuid())
+  restaurantId         String
+  restaurant           Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  customerId           String
+  customer             Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  amountPaisa          Int
+  method               PaymentMethod
+  reference            String?
+  note                 String?
+  businessDate         String
+  receivedByStaffId    String
+  receivedByStaff      Staff         @relation("CreditReceivedBy", fields: [receivedByStaffId], references: [id], onDelete: Restrict)
+  createdAt            DateTime      @default(now())
+  reversedAt           DateTime?
   reversalBusinessDate String?
-  reversalReason String?
-  reversedByStaffId String?
-  reversedByStaff Staff? @relation("CreditReversedBy", fields: [reversedByStaffId], references: [id], onDelete: Restrict)
+  reversalReason       String?
+  reversedByStaffId    String?
+  reversedByStaff      Staff?        @relation("CreditReversedBy", fields: [reversedByStaffId], references: [id], onDelete: Restrict)
 
   @@index([restaurantId, customerId])
   @@index([restaurantId, businessDate])
@@ -1136,21 +1192,21 @@ model CreditRepayment {
 /// Transfers are kept even if an empty, undispatched draft is later removed.
 /// Names and order number are snapshots so that history survives renaming.
 model OrderTableTransfer {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  orderId String?
-  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
-  orderNumber Int
-  fromTableId String
-  fromTable RestaurantTable @relation("TransferFrom", fields: [fromTableId], references: [id], onDelete: Restrict)
-  toTableId String
-  toTable RestaurantTable @relation("TransferTo", fields: [toTableId], references: [id], onDelete: Restrict)
+  id            String          @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant      @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  orderId       String?
+  order         Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  orderNumber   Int
+  fromTableId   String
+  fromTable     RestaurantTable @relation("TransferFrom", fields: [fromTableId], references: [id], onDelete: Restrict)
+  toTableId     String
+  toTable       RestaurantTable @relation("TransferTo", fields: [toTableId], references: [id], onDelete: Restrict)
   fromTableName String
-  toTableName String
-  staffId String
-  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
+  toTableName   String
+  staffId       String
+  staff         Staff           @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  createdAt     DateTime        @default(now())
 
   @@index([restaurantId, createdAt])
   @@index([orderId])
@@ -1158,127 +1214,127 @@ model OrderTableTransfer {
 
 /// Scheduled percentage reductions. Definitions never rewrite already ordered prices.
 model Offer {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  name String
-  rateBp Int
-  scope String
-  targetIdsJson String
-  startsAt DateTime
-  endsAt DateTime
-  isActive Boolean @default(true)
-  version Int @default(0)
+  id               String     @id @default(cuid())
+  restaurantId     String
+  restaurant       Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  name             String
+  rateBp           Int
+  scope            String
+  targetIdsJson    String
+  startsAt         DateTime
+  endsAt           DateTime
+  isActive         Boolean    @default(true)
+  version          Int        @default(0)
   createdByStaffId String
-  createdByStaff Staff @relation("OfferCreatedBy", fields: [createdByStaffId], references: [id], onDelete: Restrict)
+  createdByStaff   Staff      @relation("OfferCreatedBy", fields: [createdByStaffId], references: [id], onDelete: Restrict)
   updatedByStaffId String
-  updatedByStaff Staff @relation("OfferUpdatedBy", fields: [updatedByStaffId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedByStaff   Staff      @relation("OfferUpdatedBy", fields: [updatedByStaffId], references: [id], onDelete: Restrict)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   @@index([restaurantId, isActive, startsAt, endsAt])
 }
 
 /// Immutable point movements. Refunds can make a balance negative after points were spent.
 model LoyaltyEntry {
-  id String @id @default(cuid())
+  id           String     @id @default(cuid())
   restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  customerId String
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  invoiceId String
-  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
-  staffId String
-  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  key String @unique
-  kind String
-  reason String?
-  deltaPoints Int
-  createdAt DateTime @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  customerId   String
+  customer     Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  invoiceId    String
+  invoice      Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  staffId      String
+  staff        Staff      @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  key          String     @unique
+  kind         String
+  reason       String?
+  deltaPoints  Int
+  createdAt    DateTime   @default(now())
 
   @@index([restaurantId, customerId, createdAt])
   @@index([invoiceId])
 }
 
 model PayrollProfile {
-  staffId String @id
-  staff Staff @relation("PayrollEmployeeProfile", fields: [staffId], references: [id], onDelete: Restrict)
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  staffId            String     @id
+  staff              Staff      @relation("PayrollEmployeeProfile", fields: [staffId], references: [id], onDelete: Restrict)
+  restaurantId       String
+  restaurant         Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
   monthlySalaryPaisa Int
-  version Int @default(0)
-  updatedByStaffId String
-  updatedByStaff Staff @relation("PayrollProfileUpdatedBy", fields: [updatedByStaffId], references: [id], onDelete: Restrict)
-  updatedAt DateTime @updatedAt
+  version            Int        @default(0)
+  updatedByStaffId   String
+  updatedByStaff     Staff      @relation("PayrollProfileUpdatedBy", fields: [updatedByStaffId], references: [id], onDelete: Restrict)
+  updatedAt          DateTime   @updatedAt
 
   @@index([restaurantId])
 }
 
 /// One monthly statement per staff member. Payment rows are never edited or deleted.
 model PayrollRecord {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  staffId String
-  staff Staff @relation("PayrollEmployee", fields: [staffId], references: [id], onDelete: Restrict)
+  id                String           @id @default(cuid())
+  restaurantId      String
+  restaurant        Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  staffId           String
+  staff             Staff            @relation("PayrollEmployee", fields: [staffId], references: [id], onDelete: Restrict)
   staffNameSnapshot String
-  month String
-  baseSalaryPaisa Int
-  allowancesPaisa Int @default(0)
-  deductionsPaisa Int @default(0)
-  note String @default("")
-  status String @default("DRAFT")
-  version Int @default(0)
-  createdByStaffId String
-  createdByStaff Staff @relation("PayrollCreatedBy", fields: [createdByStaffId], references: [id], onDelete: Restrict)
-  updatedByStaffId String
-  updatedByStaff Staff @relation("PayrollUpdatedBy", fields: [updatedByStaffId], references: [id], onDelete: Restrict)
+  month             String
+  baseSalaryPaisa   Int
+  allowancesPaisa   Int              @default(0)
+  deductionsPaisa   Int              @default(0)
+  note              String           @default("")
+  status            String           @default("DRAFT")
+  version           Int              @default(0)
+  createdByStaffId  String
+  createdByStaff    Staff            @relation("PayrollCreatedBy", fields: [createdByStaffId], references: [id], onDelete: Restrict)
+  updatedByStaffId  String
+  updatedByStaff    Staff            @relation("PayrollUpdatedBy", fields: [updatedByStaffId], references: [id], onDelete: Restrict)
   approvedByStaffId String?
-  approvedByStaff Staff? @relation("PayrollApprovedBy", fields: [approvedByStaffId], references: [id], onDelete: Restrict)
-  approvedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  payments PayrollPayment[]
-  audits PayrollAudit[]
+  approvedByStaff   Staff?           @relation("PayrollApprovedBy", fields: [approvedByStaffId], references: [id], onDelete: Restrict)
+  approvedAt        DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  payments          PayrollPayment[]
+  audits            PayrollAudit[]
 
   @@unique([restaurantId, staffId, month])
   @@index([restaurantId, month])
 }
 
 model PayrollPayment {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  id              String        @id @default(cuid())
+  restaurantId    String
+  restaurant      Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
   payrollRecordId String
-  payrollRecord PayrollRecord @relation(fields: [payrollRecordId], references: [id], onDelete: Restrict)
-  paidByStaffId String
-  paidByStaff Staff @relation("PayrollPaidBy", fields: [paidByStaffId], references: [id], onDelete: Restrict)
-  kind String
-  amountPaisa Int
-  method String
-  reference String?
-  note String
-  businessDate String
-  expenseId String @unique
-  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
+  payrollRecord   PayrollRecord @relation(fields: [payrollRecordId], references: [id], onDelete: Restrict)
+  paidByStaffId   String
+  paidByStaff     Staff         @relation("PayrollPaidBy", fields: [paidByStaffId], references: [id], onDelete: Restrict)
+  kind            String
+  amountPaisa     Int
+  method          String
+  reference       String?
+  note            String
+  businessDate    String
+  expenseId       String        @unique
+  expense         Expense       @relation(fields: [expenseId], references: [id], onDelete: Restrict)
+  createdAt       DateTime      @default(now())
 
   @@index([payrollRecordId, createdAt])
 }
 
 model PayrollAudit {
-  id String @id @default(cuid())
-  restaurantId String
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  id              String        @id @default(cuid())
+  restaurantId    String
+  restaurant      Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
   payrollRecordId String
-  payrollRecord PayrollRecord @relation(fields: [payrollRecordId], references: [id], onDelete: Restrict)
-  staffId String
-  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  kind String
-  beforeJson String?
-  afterJson String
-  note String
-  createdAt DateTime @default(now())
+  payrollRecord   PayrollRecord @relation(fields: [payrollRecordId], references: [id], onDelete: Restrict)
+  staffId         String
+  staff           Staff         @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  kind            String
+  beforeJson      String?
+  afterJson       String
+  note            String
+  createdAt       DateTime      @default(now())
 
   @@index([payrollRecordId, createdAt])
 }
@@ -1412,13 +1468,13 @@ model OnlineSettings {
   deliveryPrepMinutes Int     @default(40)
   minOrderPaisa       Int     @default(0)
 
-  storeLat     Float?
-  storeLng     Float?
-  storeAddress String?
+  storeLat      Float?
+  storeLng      Float?
+  storeAddress  String?
   /// JSON [{ upToKm, feePaisa, minOrderPaisa }], ascending by upToKm.
-  deliveryTiers String @default("[]")
+  deliveryTiers String  @default("[]")
   /// JSON [{ day: 0-6 (0 = Sunday), open: "HH:MM", close: "HH:MM" }] in the restaurant's timezone.
-  hours         String @default("[]")
+  hours         String  @default("[]")
   checkoutNote  String?
 
   updatedAt DateTime @updatedAt
@@ -1431,25 +1487,25 @@ model OnlineOrder {
   restaurantId String
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
 
-  number Int
+  number        Int
   /// PICKUP | DELIVERY
-  fulfilment String
+  fulfilment    String
   /// PENDING | ACCEPTED | DECLINED
-  status     String @default("PENDING")
+  status        String @default("PENDING")
   /// Random token the guest uses to follow the order. Never an id.
   trackingToken String @unique
 
-  customerName    String
-  customerPhone   String
-  deliveryAddress String?
-  deliveryLat     Float?
-  deliveryLng     Float?
-  distanceMeters  Int?
-  note            String?
+  customerName     String
+  customerPhone    String
+  deliveryAddress  String?
+  deliveryLat      Float?
+  deliveryLng      Float?
+  distanceMeters   Int?
+  note             String?
   /// JSON [{ menuItemId, name, quantity, unitPricePaisa }] as quoted to the guest.
   lines            String
   subtotalPaisa    Int
-  deliveryFeePaisa Int @default(0)
+  deliveryFeePaisa Int     @default(0)
   totalPaisa       Int
 
   orderId       String?
@@ -1535,19 +1591,19 @@ model PlanLimit {
 /// Price history. The price that applies on a date is the row whose window
 /// contains it; nothing is overwritten, so past quotes stay explainable.
 model PlanPrice {
-  id            String          @id @default(cuid())
-  planCode      String
-  plan          SubscriptionPlan @relation(fields: [planCode], references: [code], onDelete: Restrict)
-  interval      BillingInterval
-  amountPaisa   Int
-  currencyCode  String          @default("NPR")
-  effectiveFrom DateTime
-  effectiveTo   DateTime?
+  id               String           @id @default(cuid())
+  planCode         String
+  plan             SubscriptionPlan @relation(fields: [planCode], references: [code], onDelete: Restrict)
+  interval         BillingInterval
+  amountPaisa      Int
+  currencyCode     String           @default("NPR")
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
   /// A promotional price is shown with its label and end date.
-  isPromotional Boolean         @default(false)
-  label         String?
+  isPromotional    Boolean          @default(false)
+  label            String?
   createdByAdminId String?
-  createdAt     DateTime        @default(now())
+  createdAt        DateTime         @default(now())
 
   @@index([planCode, interval, effectiveFrom])
 }
@@ -1571,25 +1627,25 @@ model Subscription {
   graceEndsAt        DateTime?
 
   /// Plan chosen during a trial or a downgrade waiting for its date.
-  scheduledPlanCode     String?
-  scheduledInterval     BillingInterval?
-  scheduledChangeAt     DateTime?
-  cancelAtPeriodEnd     Boolean @default(false)
+  scheduledPlanCode String?
+  scheduledInterval BillingInterval?
+  scheduledChangeAt DateTime?
+  cancelAtPeriodEnd Boolean          @default(false)
 
   /// A price promised to this restaurant (paisa per interval) that later
   /// catalogue changes do not touch.
-  lockedPricePaisa Int?
+  lockedPricePaisa  Int?
   /// Restaurant was on the platform before plans existed; keeps full access.
-  grandfathered    Boolean @default(false)
+  grandfathered     Boolean @default(false)
   /// Trial was refused because the same PAN or phone already had one.
   trialDeniedReason String?
 
   /// Status before a suspension, restored on reactivation.
   suspendedFromStatus SubscriptionStatus?
   /// Optimistic concurrency: every write checks and bumps it.
-  version  Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  version             Int                 @default(0)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
 
   @@index([status])
   @@index([trialEndsAt])
@@ -1598,9 +1654,9 @@ model Subscription {
 
 /// Append-only history of every subscription change.
 model SubscriptionEvent {
-  id             String   @id @default(cuid())
+  id             String              @id @default(cuid())
   restaurantId   String
-  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  restaurant     Restaurant          @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
   type           String
   fromStatus     SubscriptionStatus?
   toStatus       SubscriptionStatus?
@@ -1615,8 +1671,8 @@ model SubscriptionEvent {
   /// JSON, never secrets.
   metadata       String?
   /// Makes a retried change a no-op instead of a second change.
-  idempotencyKey String?  @unique
-  createdAt      DateTime @default(now())
+  idempotencyKey String?             @unique
+  createdAt      DateTime            @default(now())
 
   @@index([restaurantId, createdAt])
   @@index([type, createdAt])
@@ -1625,30 +1681,30 @@ model SubscriptionEvent {
 /// Money Nayaro receives for a subscription. Never mixed with a restaurant's
 /// own customer Payment rows.
 model SubscriptionPayment {
-  id             String   @id @default(cuid())
-  restaurantId   String
-  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  planCode       String
-  interval       BillingInterval
-  amountPaisa    Int
+  id                 String          @id @default(cuid())
+  restaurantId       String
+  restaurant         Restaurant      @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  planCode           String
+  interval           BillingInterval
+  amountPaisa        Int
   /// BANK_TRANSFER, CASH, CHEQUE, WALLET_MANUAL, or a gateway provider id.
-  method         String
-  provider       String   @default("MANUAL")
-  reference      String?
+  method             String
+  provider           String          @default("MANUAL")
+  reference          String?
   /// PENDING (owner reported it, or awaiting gateway), VERIFIED, REJECTED.
-  status         String   @default("PENDING")
-  periodStart    DateTime?
-  periodEnd      DateTime?
-  note           String?
+  status             String          @default("PENDING")
+  periodStart        DateTime?
+  periodEnd          DateTime?
+  note               String?
   submittedByStaffId String?
   recordedByAdminId  String?
   verifiedByAdminId  String?
-  verifiedAt     DateTime?
-  rejectedReason String?
-  idempotencyKey String   @unique
+  verifiedAt         DateTime?
+  rejectedReason     String?
+  idempotencyKey     String          @unique
   /// Gateway transaction id, unique so a webhook delivered twice is one payment.
-  providerTxnId  String?  @unique
-  createdAt      DateTime @default(now())
+  providerTxnId      String?         @unique
+  createdAt          DateTime        @default(now())
 
   @@index([restaurantId, createdAt])
   @@index([status, createdAt])
@@ -1657,23 +1713,23 @@ model SubscriptionPayment {
 /// Tenant-specific grant (or removal) of a feature, or a changed limit,
 /// optionally for a window: temporary access, promotions, migration rights.
 model EntitlementOverride {
-  id           String    @id @default(cuid())
-  restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  id               String     @id @default(cuid())
+  restaurantId     String
+  restaurant       Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
   /// Exactly one of featureKey / limitKey is set.
-  featureKey   String?
+  featureKey       String?
   /// true grants, false removes.
-  granted      Boolean   @default(true)
-  limitKey     String?
+  granted          Boolean    @default(true)
+  limitKey         String?
   /// Null with limitKey = unlimited.
-  limitValue   Int?
-  startsAt     DateTime  @default(now())
-  endsAt       DateTime?
-  reason       String
+  limitValue       Int?
+  startsAt         DateTime   @default(now())
+  endsAt           DateTime?
+  reason           String
   createdByAdminId String?
-  revokedAt    DateTime?
+  revokedAt        DateTime?
   revokedByAdminId String?
-  createdAt    DateTime  @default(now())
+  createdAt        DateTime   @default(now())
 
   @@index([restaurantId])
 }
@@ -1685,7 +1741,7 @@ model FeatureUsage {
   featureKey   String
   /// YYYY-MM-DD in the restaurant's time zone.
   day          String
-  count        Int      @default(1)
+  count        Int        @default(1)
 
   @@id([restaurantId, featureKey, day])
 }
@@ -1698,7 +1754,7 @@ model TrialNotice {
   dayMark      Int
   /// IN_APP, or EMAIL when a configured mailer actually sent it.
   channel      String
-  createdAt    DateTime @default(now())
+  createdAt    DateTime   @default(now())
   readAt       DateTime?
 
   @@id([restaurantId, dayMark, channel])
@@ -1715,27 +1771,155 @@ model TrialClaim {
 /// Platform-wide settings an operator can change: trial length, grace days,
 /// notice days, regulatory approval status.
 model PlatformSetting {
-  key       String   @id
+  key              String   @id
   /// JSON value.
-  value     String
+  value            String
   updatedByAdminId String?
-  updatedAt DateTime @updatedAt
+  updatedAt        DateTime @updatedAt
 }
 
 /// A restaurant's activation of regulated functions (IRD e-invoicing, CBMS).
 /// A plan never activates these; only this record, after checks, can.
 model ComplianceActivation {
-  id           String   @id @default(cuid())
-  restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  id               String     @id @default(cuid())
+  restaurantId     String
+  restaurant       Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
   /// IRD_EINVOICE or CBMS.
-  kind         String
+  kind             String
   /// NOT_REQUESTED, REQUESTED, UNDER_REVIEW, ACTIVE, REJECTED.
-  status       String   @default("REQUESTED")
-  note         String?
+  status           String     @default("REQUESTED")
+  note             String?
   updatedByAdminId String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   @@unique([restaurantId, kind])
+}
+
+// ---------------------------------------------------------------------------
+// Guest CRM (Pro): QR sign-up, check-ins, visits and WhatsApp messages
+// ---------------------------------------------------------------------------
+
+/// One row per restaurant, created the first time the owner saves guest settings.
+model GuestSettings {
+  restaurantId      String     @id
+  restaurant        Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  /// The sign-up form on the guest menu. Off until the owner turns it on.
+  signupEnabled     Boolean    @default(false)
+  /// Highlight above the form, e.g. "10% off your next visit".
+  bannerTitle       String     @default("Join our guest list")
+  bannerBody        String     @default("Get birthday treats and offers on WhatsApp.")
+  /// JSON { [kind]: text } - owner's edits to the built-in message templates.
+  templates         String     @default("{}")
+  /// Guest offers given at billing, as a percentage in basis points; 0 = off.
+  /// WELCOME: once, on a visit after joining by QR (the banner's promise).
+  welcomeOfferBp    Int        @default(0)
+  /// BIRTHDAY: once a year, within a week either side of the birthday.
+  birthdayOfferBp   Int        @default(0)
+  /// REGULAR: on every bill while the guest is a regular.
+  regularOfferBp    Int        @default(0)
+  /// A regular has this many visits within this many days.
+  regularVisits     Int        @default(3)
+  regularWindowDays Int        @default(30)
+  version           Int        @default(0)
+  updatedAt         DateTime   @updatedAt
+}
+
+/// A guest offer applied to an order. periodKey makes "once" enforceable:
+/// WELCOME, BIRTHDAY:<year of the birthday>, REGULAR:<orderId>.
+model GuestOfferRedemption {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  customerId   String
+  customer     Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  orderId      String     @unique
+  order        Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  /// WELCOME | BIRTHDAY | REGULAR
+  kind         String
+  periodKey    String
+  discountBp   Int
+  staffId      String
+  staff        Staff      @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  createdAt    DateTime   @default(now())
+
+  @@unique([customerId, periodKey])
+  @@index([restaurantId, createdAt])
+}
+
+/// One message sent to many guests (Dashain, Tihar, new year...). WhatsApp
+/// click-to-chat opens one chat at a time, so staff work through the list and
+/// each opened chat is recorded as a GuestMessage with this campaign.
+model GuestCampaign {
+  id           String         @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  kind         String
+  /// The message with {name} and {restaurant} still in it.
+  template     String
+  staffId      String
+  staff        Staff          @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  createdAt    DateTime       @default(now())
+  messages     GuestMessage[]
+
+  @@index([restaurantId, createdAt])
+}
+
+/// A browser that signed up, so the next scan says "welcome back" instead of
+/// asking again. Only a hash of the device token is stored.
+model GuestDevice {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  customerId   String
+  customer     Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  tokenHash    String     @unique
+  /// The name typed on this device. "Welcome back" greets with this, never
+  /// with the stored customer's name: whoever holds a phone number must not
+  /// learn the name of the person it belongs to.
+  displayName  String
+  createdAt    DateTime   @default(now())
+  lastSeenAt   DateTime   @default(now())
+
+  @@index([restaurantId, customerId])
+}
+
+/// "I'm at this table." Shown to the cashier as a suggestion; never attached
+/// to an order automatically, because people share tables.
+model GuestCheckIn {
+  id           String          @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant      @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  customerId   String
+  customer     Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  tableId      String
+  table        RestaurantTable @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  createdAt    DateTime        @default(now())
+
+  @@index([restaurantId, tableId, createdAt])
+  @@index([restaurantId, customerId])
+}
+
+/// A message staff sent a guest. Today every message goes out through a
+/// WhatsApp click-to-chat link (staff press send); the channel column is
+/// where automatic WhatsApp Business sending will slot in.
+model GuestMessage {
+  id           String         @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  customerId   String
+  customer     Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  /// THANKS | MISS_YOU | BIRTHDAY | NEW_YEAR | DASHAIN | TIHAR | CUSTOM
+  kind         String
+  channel      String         @default("WHATSAPP_LINK")
+  body         String
+  campaignId   String?
+  campaign     GuestCampaign? @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  staffId      String
+  staff        Staff          @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  createdAt    DateTime       @default(now())
+
+  @@index([restaurantId, customerId, createdAt])
+  @@index([restaurantId, kind, createdAt])
+  @@index([campaignId, customerId])
 }

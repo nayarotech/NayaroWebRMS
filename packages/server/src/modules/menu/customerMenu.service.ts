@@ -21,6 +21,7 @@ export async function getCustomerMenu(
           select: {
             vatEnabled: true,
             vatRateBp: true,
+            pricesIncludeVat: true,
             serviceChargeEnabled: true,
             serviceChargeRateBp: true,
           },
@@ -61,6 +62,7 @@ export async function getCustomerMenu(
       restaurant: { name: restaurant.name, address: restaurant.address, phone: restaurant.phone },
       charges: {
         vatRateBp: restaurant.settings.vatEnabled ? restaurant.settings.vatRateBp : 0,
+        pricesIncludeVat: restaurant.settings.vatEnabled && restaurant.settings.pricesIncludeVat,
         serviceChargeRateBp: restaurant.settings.serviceChargeEnabled
           ? restaurant.settings.serviceChargeRateBp
           : 0,

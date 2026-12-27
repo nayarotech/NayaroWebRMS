@@ -6,7 +6,7 @@
 // and this module is compiled from three different tsconfig projects (server,
 // desktop main, verification scripts); a triple-slash reference makes the
 // declaration available in all of them without each one knowing it exists.
-import { toBik, toGreg } from 'bikram-sambat';
+import { daysInMonth, toBik, toGreg } from 'bikram-sambat';
 
 /**
  * The ONLY place Nayaro RMS talks to a Bikram Sambat library.
@@ -138,3 +138,39 @@ export function fiscalYearStartDate(fiscalYearStartBsYear: number): string {
   const g = toGreg(fiscalYearStartBsYear, FISCAL_YEAR_START_MONTH, 1);
   return `${String(g.year)}-${String(g.month).padStart(2, '0')}-${String(g.day).padStart(2, '0')}`;
 }
+
+/** Days in a B.S. month (from the library's published table). */
+export function bikramSambatDaysInMonth(year: number, month: number): number {
+  if (!Number.isInteger(year) || year < MIN_SUPPORTED_BS_YEAR || year > MAX_SUPPORTED_BS_YEAR) {
+    throw new NepaliCalendarError(`Bikram Sambat year ${String(year)} is outside the supported range.`);
+  }
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    throw new NepaliCalendarError(`Bikram Sambat month ${String(month)} does not exist.`);
+  }
+  return daysInMonth(year, month);
+}
+
+/** B.S. date -> Gregorian "YYYY-MM-DD". Refuses a day the month does not have. */
+export function fromBikramSambat(year: number, month: number, day: number): string {
+  const length = bikramSambatDaysInMonth(year, month);
+  if (!Number.isInteger(day) || day < 1 || day > length) {
+    throw new NepaliCalendarError(`That B.S. month has ${String(length)} days.`);
+  }
+  const g = toGreg(year, month, day);
+  return `${String(g.year)}-${String(g.month).padStart(2, '0')}-${String(g.day).padStart(2, '0')}`;
+}
+
+export const BIKRAM_SAMBAT_MONTHS: readonly string[] = [
+  'Baishakh',
+  'Jestha',
+  'Ashadh',
+  'Shrawan',
+  'Bhadra',
+  'Ashwin',
+  'Kartik',
+  'Mangsir',
+  'Poush',
+  'Magh',
+  'Falgun',
+  'Chaitra',
+];

@@ -12,6 +12,7 @@ import { ApiError } from '../../utils/apiError';
 import { resolveBusinessDate } from '../../utils/businessDate';
 import { correctionReason } from '../../utils/correction';
 import { formatNepaliFiscalYear } from '../../utils/nepaliCalendar';
+import { availablePhoneKey } from '../guests/guests.core';
 import {
   withRequestReceipt,
   type IdempotencyAttempt,
@@ -309,6 +310,8 @@ export async function createCustomer(
           restaurantId,
           name: input.name,
           phone: input.phone || null,
+          // Recognised by the Guest CRM when this number scans a table code.
+          phoneKey: await availablePhoneKey(tx, restaurantId, input.phone),
           address: input.address || null,
         },
       });
@@ -331,6 +334,7 @@ export async function editCustomer(
       data: {
         name: input.name,
         phone: input.phone || null,
+        phoneKey: await availablePhoneKey(tx, restaurantId, input.phone, customerId),
         address: input.address || null,
         isActive: input.isActive,
       },

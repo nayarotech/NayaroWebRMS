@@ -32,6 +32,7 @@ const r = (methods: readonly string[] | '*', path: string, feature: FeatureKey, 
 export const ROUTE_RULES: readonly RouteRule[] = [
   // Money that belongs to a feature of its own.
   r(ANY, `/orders/${id}/discount`, 'discounts.basic'),
+  r(ANY, `/orders/${id}/guest(/offer)?`, 'guests.marketing', true),
   r(ANY, `/orders/${id}/loyalty`, 'loyalty', true),
   r(ANY, `/invoices/${id}/loyalty-return`, 'loyalty'),
   r(ANY, `/customers/${id}/loyalty`, 'loyalty', true),
@@ -63,6 +64,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   r(ANY, `/payroll(/.*)?`, 'payroll', true),
   r(ANY, `/(customers|credit|credit-repayments)(/.*)?`, 'customers.crm', true),
   r(ANY, `/online(/.*)?`, 'online.ordering', true),
+  r(ANY, `/guests(/.*)?`, 'guests.marketing', true),
 ];
 
 export function ruleFor(method: string, path: string): RouteRule | null {

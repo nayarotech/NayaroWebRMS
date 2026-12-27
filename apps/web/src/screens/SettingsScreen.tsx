@@ -3,6 +3,7 @@ import { useState, type JSX, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { Building2, Gift, QrCode, Receipt, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import type { SettingsResponse } from '@nayaro/shared';
+import { addVat, splitVatInclusive } from '@nayaro/shared';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { ErrorState, InlineAlert, LoadingState } from '@/components/ui/States';
@@ -221,8 +222,8 @@ function FinancialPanel({
       )}
 
       <Toggle
-        label="Charge VAT"
-        hint={`Adds VAT to every bill at ${(f.vatRateBp / 100).toString()}%. Switch on only if the restaurant is VAT-registered.`}
+        label="VAT-registered (charge VAT)"
+        hint={`VAT at ${(f.vatRateBp / 100).toString()}% on every bill. Switch on only if the restaurant is VAT-registered.`}
         checked={f.vatEnabled}
         disabled={!canEdit || actions.isSaving}
         onChange={(vatEnabled) => {
@@ -239,10 +240,29 @@ function FinancialPanel({
           }}
         />
       )}
+      {f.vatEnabled && (
+        <Toggle
+          label="Menu prices include VAT"
+          hint={
+            f.pricesIncludeVat
+              ? `Guests pay the menu price. VAT is worked out from inside it: Rs 100 = ${formatPaisa(splitVatInclusive(10000, f.vatRateBp).basePaisa)} + VAT ${formatPaisa(splitVatInclusive(10000, f.vatRateBp).vatPaisa)}. Required in Nepal for VAT-registered restaurants.`
+              : `VAT is ADDED on top of menu prices at the till, so Rs 100 on the menu bills as ${formatPaisa(addVat(10000, f.vatRateBp))}. Nepal requires VAT-registered restaurants to show VAT-inclusive prices; switch this on to follow the rule.`
+          }
+          checked={f.pricesIncludeVat}
+          disabled={!canEdit || actions.isSaving}
+          onChange={(pricesIncludeVat) => {
+            save({ pricesIncludeVat });
+          }}
+        />
+      )}
 
       <Toggle
         label="Charge service charge"
-        hint={`Adds ${(f.serviceChargeRateBp / 100).toString()}% to dine-in bills.`}
+        hint={
+          f.pricesIncludeVat && f.vatEnabled
+            ? `Adds ${(f.serviceChargeRateBp / 100).toString()}% to dine-in bills, on top of the menu price. Consumer-protection directives in Nepal say charges should not be added on top of menu prices, so many restaurants leave this off.`
+            : `Adds ${(f.serviceChargeRateBp / 100).toString()}% to dine-in bills.`
+        }
         checked={f.serviceChargeEnabled}
         disabled={!canEdit || actions.isSaving}
         onChange={(serviceChargeEnabled) => {

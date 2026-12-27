@@ -37,6 +37,7 @@ export const FEATURE_KEYS = [
   'online.ordering',
   'customers.crm',
   'loyalty',
+  'guests.marketing',
   'support.priority',
   // Regulated: a plan can include them, only a compliance activation turns them on.
   'compliance.ird_einvoice',
@@ -105,6 +106,7 @@ export const FEATURES: readonly FeatureDefinition[] = [
   f('online.ordering', 'guests', 'Online ordering', 'Pickup and delivery orders from your own ordering page.'),
   f('customers.crm', 'guests', 'Customer accounts and credit', 'Customer records, house accounts, credit and repayments.'),
   f('loyalty', 'guests', 'Loyalty points', 'Earn and redeem points on settled bills.'),
+  f('guests.marketing', 'guests', 'Guest list and WhatsApp', 'Table QR sign-up, visit tracking, birthdays and WhatsApp messages to your guests.'),
   f('support.priority', 'people', 'Priority support', 'Faster answers from the Nayaro team.'),
   f(
     'compliance.ird_einvoice',

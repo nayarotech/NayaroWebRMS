@@ -111,6 +111,7 @@ try {
     data: {
       customerMenuEnabled: true,
       vatEnabled: true,
+      pricesIncludeVat: false,
       serviceChargeEnabled: true,
       serviceChargeAppliesToTakeaway: true,
       roundGrandTotalToRupee: false,

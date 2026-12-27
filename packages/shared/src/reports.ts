@@ -100,7 +100,10 @@ export interface DailySalesDto {
   readonly subtotalPaisa: number;
   readonly discountPaisa: number;
   readonly serviceChargePaisa: number;
+  /** All VAT collected, including VAT inside VAT-inclusive menu prices. */
   readonly vatPaisa: number;
+  /** The part of `vatPaisa` that was inside menu prices rather than added on top. */
+  readonly vatIncludedPaisa: number;
   readonly roundingPaisa: number;
   readonly grandTotalPaisa: number;
   readonly averageBillPaisa: number;

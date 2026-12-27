@@ -321,6 +321,7 @@ try {
     'Offer',
     'MenuAvailabilityChange',
     'RecipeChange',
+    'GuestSettings',
     // The commercial account is not service data: a data reset never
     // restarts a trial, forgets a payment or drops an operator's grant.
     'Subscription',

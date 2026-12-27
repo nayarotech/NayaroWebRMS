@@ -1,4 +1,5 @@
 import type { DiscountType, OrderType } from '@nayaro/database';
+import { splitVatInclusive } from '@nayaro/shared';
 import { applyRateBp, roundToRupee } from '../../utils/money';
 
 /**
@@ -30,8 +31,24 @@ import { applyRateBp, roundToRupee } from '../../utils/money';
  * Changing the order of operations here changes what customers are charged, so
  * it belongs in one reviewed place rather than scattered across callers.
  *
+ * VAT-INCLUSIVE PRICES (`pricesIncludeVat`, the Nepal rule for VAT-registered
+ * restaurants): menu prices already contain VAT, so the customer pays the menu
+ * price and the VAT is worked out from inside it:
+ *
+ *   base            = subtotal - discount            (VAT included)
+ *   taxable         = base x 10000 / (10000 + vatRate), half up
+ *   includedVat     = base - taxable                 (exact: no paisa lost)
+ *   serviceCharge   = roundHalfUp(taxable x serviceChargeRateBp / 10000)
+ *   vat             = includedVat + roundHalfUp(serviceCharge x vatRateBp / 10000)
+ *   preRounded      = base + serviceCharge + (vat - includedVat)
+ *
+ * With no service charge the customer pays exactly the menu prices less any
+ * discount. The VAT already inside the subtotal is recorded as
+ * `vatIncludedPaisa` so the document can say "VAT included" and still add up.
+ *
  * The identity the database enforces holds by construction:
- *   subtotal - discount + serviceCharge + vat + adjustment = grandTotal
+ *   subtotal - discount + serviceCharge + vat - vatIncluded + adjustment = grandTotal
+ * (vatIncluded is 0 when prices exclude VAT, giving the original identity.)
  */
 
 export interface BillableLine {
@@ -51,6 +68,8 @@ export interface BillingConfig {
   readonly serviceChargeRateBp: number;
   readonly serviceChargeAppliesToTakeaway: boolean;
   readonly roundGrandTotalToRupee: boolean;
+  /** Menu prices already contain VAT (Nepal's rule for VAT-registered restaurants). */
+  readonly pricesIncludeVat: boolean;
 }
 
 export interface DiscountInput {
@@ -74,7 +93,12 @@ export interface CalculatedBill {
   readonly serviceChargeRateBp: number;
   readonly serviceChargePaisa: number;
   readonly vatRateBp: number;
+  /** All VAT on the bill, including any that was inside the menu prices. */
   readonly vatPaisa: number;
+  /** The part of `vatPaisa` that was already inside the subtotal. 0 when prices exclude VAT. */
+  readonly vatIncludedPaisa: number;
+  /** The amount VAT is charged on: discounted food without VAT, plus service charge. */
+  readonly taxablePaisa: number;
   readonly roundingAdjustmentPaisa: number;
   readonly grandTotalPaisa: number;
 }
@@ -107,7 +131,16 @@ export function calculateBill(input: {
   const discountPaisa = Math.min(subtotalPaisa, resolveDiscount(input.discount, subtotalPaisa));
   const basePaisa = subtotalPaisa - discountPaisa;
 
-  // 3. Service charge. Takeaway is a separate decision from the master switch:
+  // 3. VAT already inside the prices, when the menu is VAT-inclusive. The
+  //    taxable food amount is what service charge is worked out on either way,
+  //    so a 10% charge is 10% of the food, never 10% of the food's VAT too.
+  const vatRateBp = input.config.vatEnabled ? input.config.vatRateBp : 0;
+  const inclusive = input.config.pricesIncludeVat && vatRateBp > 0;
+  const split = inclusive ? splitVatInclusive(basePaisa, vatRateBp) : { basePaisa, vatPaisa: 0 };
+  const vatIncludedPaisa = split.vatPaisa;
+  const taxableFoodPaisa = split.basePaisa;
+
+  // 4. Service charge. Takeaway is a separate decision from the master switch:
   //    a restaurant that adds 10% for table service usually does not add it to
   //    a bag someone carries out.
   const serviceChargeApplies =
@@ -117,15 +150,19 @@ export function calculateBill(input: {
   // says "service charge 0%" and "amount 0" is self-explanatory years later,
   // whereas "10%" next to "0.00" reads like a bug.
   const serviceChargeRateBp = serviceChargeApplies ? input.config.serviceChargeRateBp : 0;
-  const serviceChargePaisa = applyRateBp(basePaisa, serviceChargeRateBp);
+  const serviceChargePaisa = applyRateBp(taxableFoodPaisa, serviceChargeRateBp);
 
-  // 4. VAT, on the discounted base PLUS the service charge.
-  const vatRateBp = input.config.vatEnabled ? input.config.vatRateBp : 0;
-  const vatPaisa = applyRateBp(basePaisa + serviceChargePaisa, vatRateBp);
+  // 5. VAT on the taxable food plus the service charge. When prices include
+  //    VAT, the food's share is already in the subtotal and only the service
+  //    charge's VAT is added on top.
+  const taxablePaisa = taxableFoodPaisa + serviceChargePaisa;
+  const vatPaisa = inclusive
+    ? vatIncludedPaisa + applyRateBp(serviceChargePaisa, vatRateBp)
+    : applyRateBp(taxablePaisa, vatRateBp);
 
-  // 5. Whole-rupee rounding, if the restaurant wants it. Paisa coins are not
+  // 6. Whole-rupee rounding, if the restaurant wants it. Paisa coins are not
   //    in circulation, so most do.
-  const preRoundedPaisa = basePaisa + serviceChargePaisa + vatPaisa;
+  const preRoundedPaisa = basePaisa + serviceChargePaisa + vatPaisa - vatIncludedPaisa;
   const rounded = input.config.roundGrandTotalToRupee
     ? roundToRupee(preRoundedPaisa)
     : { totalPaisa: preRoundedPaisa, adjustmentPaisa: 0 };
@@ -140,6 +177,8 @@ export function calculateBill(input: {
     serviceChargePaisa,
     vatRateBp,
     vatPaisa,
+    vatIncludedPaisa,
+    taxablePaisa,
     roundingAdjustmentPaisa: rounded.adjustmentPaisa,
     grandTotalPaisa: rounded.totalPaisa,
   };

@@ -86,6 +86,7 @@ export const registerTenantSchema = z.object({
 
       vatEnabled: z.boolean().optional(),
       vatRateBp: z.int().min(0).max(10000).optional(),
+      pricesIncludeVat: z.boolean().optional(),
 
       serviceChargeEnabled: z.boolean().optional(),
       serviceChargeRateBp: z.int().min(0).max(10000).optional(),

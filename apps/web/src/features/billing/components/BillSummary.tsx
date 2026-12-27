@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from 'react';
-import type { PreBillCharge, PreBillDiscount } from '@nayaro/shared';
+import type { PreBillCharge, PreBillDiscount, PreBillVat } from '@nayaro/shared';
 import { cn } from '@/lib/utils';
 import { formatPaisa } from '@/lib/money';
 
@@ -8,7 +8,7 @@ export interface BillSummaryProps {
   readonly subtotalPaisa: number;
   readonly discount: PreBillDiscount;
   readonly serviceCharge: PreBillCharge;
-  readonly vat: PreBillCharge;
+  readonly vat: PreBillVat;
   readonly roundingAdjustmentPaisa: number;
   readonly grandTotalPaisa: number;
 }
@@ -57,10 +57,11 @@ export function BillSummary({
         />
       )}
 
-      {vat.enabled && (
+      {/* VAT added on top: only what is not already inside the prices. */}
+      {vat.enabled && vat.amountPaisa - vat.includedPaisa > 0 && (
         <Row
-          label={`VAT (${formatBasisPoints(vat.rateBp)})`}
-          value={formatPaisa(vat.amountPaisa)}
+          label={vat.includedPaisa > 0 ? `VAT on service charge (${formatBasisPoints(vat.rateBp)})` : `VAT (${formatBasisPoints(vat.rateBp)})`}
+          value={formatPaisa(vat.amountPaisa - vat.includedPaisa)}
         />
       )}
 
@@ -78,6 +79,13 @@ export function BillSummary({
           {formatPaisa(grandTotalPaisa)}
         </dd>
       </div>
+
+      {vat.enabled && vat.includedPaisa > 0 && (
+        <>
+          <Row label="Taxable amount" value={formatPaisa(vat.taxablePaisa)} tone="muted" />
+          <Row label={`VAT ${formatBasisPoints(vat.rateBp)} (included)`} value={formatPaisa(vat.amountPaisa)} tone="muted" />
+        </>
+      )}
     </dl>
   );
 }

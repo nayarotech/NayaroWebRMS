@@ -18,6 +18,8 @@ export const NEW_TENANT_SETTINGS = {
 
   vatEnabled: false,
   vatRateBp: 1300,
+  // Nepal: a VAT-registered restaurant's menu price includes VAT.
+  pricesIncludeVat: true,
 
   serviceChargeEnabled: false,
   serviceChargeRateBp: 1000,
@@ -161,6 +163,7 @@ export async function createTenant(
         roundGrandTotalToRupee: settings.roundGrandTotalToRupee,
         vatEnabled: settings.vatEnabled,
         vatRateBp: settings.vatRateBp,
+        pricesIncludeVat: settings.pricesIncludeVat,
         serviceChargeEnabled: settings.serviceChargeEnabled,
         serviceChargeRateBp: settings.serviceChargeRateBp,
         serviceChargeAppliesToTakeaway: settings.serviceChargeAppliesToTakeaway,

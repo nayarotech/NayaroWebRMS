@@ -14,3 +14,5 @@ export * from './payroll';
 export * from './platform';
 export * from './online';
 export * from './subscriptions';
+export * from './guests';
+export * from './vat';

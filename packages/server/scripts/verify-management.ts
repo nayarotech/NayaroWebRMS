@@ -448,7 +448,7 @@ async function main(): Promise<void> {
     check('a MANAGER cannot change tax settings -> 403', r.status === 403, r.status);
     r = await call('PATCH', '/management/settings/financial', {
       token: owner,
-      body: { vatEnabled: true, serviceChargeEnabled: true, roundGrandTotalToRupee: true },
+      body: { vatEnabled: true, pricesIncludeVat: false, serviceChargeEnabled: true, roundGrandTotalToRupee: true },
     });
     check('the OWNER can -> 200', r.status === 200, r.status);
     settings = r.body as SettingsResponse;

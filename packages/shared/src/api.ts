@@ -546,6 +546,17 @@ export interface PreBillCharge {
 }
 
 /**
+ * VAT on a bill. With VAT-inclusive menu prices most of it is already inside
+ * the subtotal (`includedPaisa`) and is shown as "VAT included", not added.
+ */
+export interface PreBillVat extends PreBillCharge {
+  /** The part of `amountPaisa` already inside the item prices. 0 when VAT is added on top. */
+  readonly includedPaisa: number;
+  /** The amount VAT is charged on: food after discount without VAT, plus service charge. */
+  readonly taxablePaisa: number;
+}
+
+/**
  * A live calculation over the order's CURRENT state.
  *
  * NOT a tax invoice: it has no number, nothing is persisted by reading it, and
@@ -564,7 +575,7 @@ export interface PreBillDto {
   readonly subtotalPaisa: number;
   readonly discount: PreBillDiscount;
   readonly serviceCharge: PreBillCharge;
-  readonly vat: PreBillCharge;
+  readonly vat: PreBillVat;
   readonly roundingAdjustmentPaisa: number;
   readonly grandTotalPaisa: number;
 
@@ -637,7 +648,7 @@ export interface InvoiceDto {
   readonly subtotalPaisa: number;
   readonly discount: PreBillDiscount;
   readonly serviceCharge: PreBillCharge;
-  readonly vat: PreBillCharge;
+  readonly vat: PreBillVat;
   readonly roundingAdjustmentPaisa: number;
   readonly grandTotalPaisa: number;
 

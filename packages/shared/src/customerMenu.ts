@@ -19,6 +19,8 @@ export interface CustomerMenuResponse {
   readonly charges: {
     readonly vatRateBp: number;
     readonly serviceChargeRateBp: number;
+    /** Menu prices already include the VAT above. */
+    readonly pricesIncludeVat: boolean;
   };
   readonly categories: readonly {
     readonly id: string;

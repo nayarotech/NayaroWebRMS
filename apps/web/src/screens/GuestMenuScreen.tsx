@@ -1,5 +1,5 @@
 import { useMemo, useState, type JSX } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { CustomerMenuResponse } from '@nayaro/shared';
 import { apiClient, ApiRequestError } from '@/services/apiClient';
@@ -7,11 +7,15 @@ import { formatPaisa } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { Search } from 'lucide-react';
 import { RmsMark } from '@/components/brand/Brand';
+import { GuestJoinCard } from '@/features/guests/GuestJoinCard';
 
 /** Guest menu at /m/:workspace. Sends no staff credentials and opens no live connection. */
 export function GuestMenuScreen(): JSX.Element {
   const workspace = (useParams()['workspace'] ?? '').toLowerCase();
   const validLink = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(workspace);
+  // A table's QR code adds ?t=<token> so a guest who joins is checked in at that table.
+  const [searchParams] = useSearchParams();
+  const tableToken = searchParams.get('t');
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const menu = useQuery({
@@ -54,7 +58,9 @@ export function GuestMenuScreen(): JSX.Element {
     menu.data === undefined
       ? []
       : [
-          menu.data.charges.vatRateBp > 0 ? `${menu.data.charges.vatRateBp / 100}% VAT` : null,
+          menu.data.charges.vatRateBp > 0 && !menu.data.charges.pricesIncludeVat
+            ? `${menu.data.charges.vatRateBp / 100}% VAT`
+            : null,
           menu.data.charges.serviceChargeRateBp > 0
             ? `${menu.data.charges.serviceChargeRateBp / 100}% service charge`
             : null,
@@ -110,11 +116,17 @@ export function GuestMenuScreen(): JSX.Element {
               <p className="border-border mt-5 border-t pt-4 text-[15px] font-medium">
                 Found something you like? Ask our team to place your order.
               </p>
+              {menu.data.charges.pricesIncludeVat && (
+                <p className="text-muted mt-1 text-[13px]">
+                  Prices include {menu.data.charges.vatRateBp / 100}% VAT.
+                </p>
+              )}
               {charges.length > 0 && (
                 <p className="text-muted mt-1 text-[13px]">
                   Prices exclude {charges.join(' and ')}, where applicable.
                 </p>
               )}
+              <GuestJoinCard workspace={workspace} table={tableToken} />
             </div>
           </header>
 

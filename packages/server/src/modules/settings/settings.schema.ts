@@ -37,6 +37,7 @@ export const updateFinancialSettingsSchema = z
   .object({
     vatEnabled: z.boolean().optional(),
     vatRateBp: rateBp.optional(),
+    pricesIncludeVat: z.boolean().optional(),
     serviceChargeEnabled: z.boolean().optional(),
     serviceChargeRateBp: rateBp.optional(),
     serviceChargeAppliesToTakeaway: z.boolean().optional(),

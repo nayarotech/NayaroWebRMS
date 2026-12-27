@@ -33,6 +33,7 @@ import { createReportsRouter } from './modules/reports/reports.routes';
 import { createRefundsRouter } from './modules/refunds/refunds.routes';
 import { createExpensesRouter } from './modules/expenses/expenses.routes';
 import { createInventoryRouter } from './modules/inventory/inventory.routes';
+import { createGuestsRouter } from './modules/guests/guests.routes';
 import { noopRealtimeEmitter, type RealtimeEmitter } from './socket/realtimeEmitter';
 import type { Logger } from './utils/logger';
 
@@ -137,6 +138,13 @@ export function createNayaroApp(deps: CreateNayaroAppDeps): Express {
     }),
   );
   app.use(createCustomerMenuRouter(deps.prisma));
+  app.use(
+    createGuestsRouter({
+      prisma: deps.prisma,
+      logger: deps.logger.child('guests'),
+      realtime: deps.realtime ?? noopRealtimeEmitter,
+    }),
+  );
   app.use(
     createOnlineRouter({
       prisma: deps.prisma,

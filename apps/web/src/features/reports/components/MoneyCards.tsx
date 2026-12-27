@@ -36,7 +36,11 @@ export function SalesCard({ report }: { readonly report: DailyReportResponse }):
             value={sales.serviceChargePaisa}
             muted={sales.serviceChargePaisa === 0}
           />
-          <MoneyRow label="VAT" value={sales.vatPaisa} muted={sales.vatPaisa === 0} />
+          <MoneyRow
+            label={sales.vatIncludedPaisa > 0 ? 'VAT added on top' : 'VAT'}
+            value={sales.vatPaisa - sales.vatIncludedPaisa}
+            muted={sales.vatPaisa - sales.vatIncludedPaisa === 0}
+          />
           <MoneyRow
             label="Rounding"
             value={sales.roundingPaisa}
@@ -44,6 +48,17 @@ export function SalesCard({ report }: { readonly report: DailyReportResponse }):
           />
           <MoneyRow label="Net sales" value={sales.grandTotalPaisa} strong />
         </div>
+
+        {sales.vatPaisa > 0 && (
+          <div>
+            <SubHeading>VAT</SubHeading>
+            <MoneyRow label="VAT collected (to pay to IRD)" value={sales.vatPaisa} strong={false} />
+            {sales.vatIncludedPaisa > 0 && (
+              <MoneyRow label="of which inside menu prices" value={sales.vatIncludedPaisa} muted />
+            )}
+            <MoneyRow label="Sales without VAT" value={sales.grandTotalPaisa - sales.vatPaisa} />
+          </div>
+        )}
 
         <div>
           <SubHeading>By order type</SubHeading>

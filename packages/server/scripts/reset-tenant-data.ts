@@ -40,6 +40,7 @@ export async function resetTenantData(
       await tx.orderItemCancellation.deleteMany({ where: { orderItem: { order: where } } });
       await tx.orderItem.deleteMany({ where: { order: where } });
       await tx.orderTableTransfer.deleteMany({ where });
+      await tx.guestOfferRedemption.deleteMany({ where });
       await tx.order.deleteMany({ where });
       await tx.payrollAudit.deleteMany({ where });
       await tx.payrollPayment.deleteMany({ where });
@@ -47,6 +48,11 @@ export async function resetTenantData(
       await tx.expense.deleteMany({ where });
       await tx.cashMovement.deleteMany({ where });
       await tx.shift.deleteMany({ where });
+      // Guest CRM records hang off customers.
+      await tx.guestMessage.deleteMany({ where });
+      await tx.guestCampaign.deleteMany({ where });
+      await tx.guestCheckIn.deleteMany({ where });
+      await tx.guestDevice.deleteMany({ where });
       await tx.customer.deleteMany({ where });
       await tx.requestReceipt.deleteMany({ where });
       await tx.restaurantCounter.deleteMany({ where });

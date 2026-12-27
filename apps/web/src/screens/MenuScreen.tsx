@@ -15,6 +15,7 @@ import {
 import { Page, PageHeader } from '@/components/layout/Page';
 import { LoadingState } from '@/components/ui/States';
 import { useHasFeature } from '@/features/subscription/hooks/useSubscription';
+import { useMenuVat, vatNote, VatPriceField } from '@/features/menu/VatPriceField';
 
 /**
  * Menu management.
@@ -405,6 +406,7 @@ function ItemTable({
   onToggleAvailable: (item: ManagedMenuItem) => void;
   onToggleActive: (item: ManagedMenuItem) => void;
 }): JSX.Element {
+  const vat = useMenuVat();
   return (
     <section aria-label="Items" className="min-w-0">
       <h2 className="text-muted mb-2.5 text-caption font-semibold">
@@ -473,6 +475,11 @@ function ItemTable({
                       </td>
                       <td className="px-2 py-2.5 text-right font-mono text-[13.5px] font-semibold">
                         {formatPaisa(item.pricePaisa)}
+                        {vatNote(item.pricePaisa, vat) !== null && (
+                          <span className="text-muted-2 block font-sans text-[11px] font-normal">
+                            {vatNote(item.pricePaisa, vat)}
+                          </span>
+                        )}
                       </td>
                       <td className="px-2 py-2.5 text-center">
                         {/*
@@ -553,6 +560,7 @@ function EditRow({
   const [name, setName] = useState(item.name);
   const [nameNp, setNameNp] = useState(item.nameNp ?? '');
   const [price, setPrice] = useState((item.pricePaisa / 100).toFixed(2));
+  const vat = useMenuVat();
 
   return (
     <td colSpan={4} className="px-4 py-3">
@@ -593,17 +601,7 @@ function EditRow({
             className="bg-field border-border-3 focus:border-accent-hover w-40 rounded-lg border px-2 py-1.5 text-[13px] outline-none"
           />
         </Labelled>
-        <Labelled label="Price (Rs)">
-          <input
-            aria-label="Item price"
-            inputMode="decimal"
-            value={price}
-            onChange={(event) => {
-              setPrice(event.target.value);
-            }}
-            className="bg-field border-border-3 focus:border-accent-hover w-28 rounded-lg border px-2 py-1.5 text-right font-mono text-[13px] outline-none"
-          />
-        </Labelled>
+        <VatPriceField value={price} onChange={setPrice} vat={vat} />
         {bundlesAllowed && <BundleFields
           items={allItems.filter((dish) => dish.id !== item.id)}
           value={components}
@@ -636,6 +634,7 @@ function AddDialog({
   onSubmit: (values: Record<string, string>) => void;
 }): JSX.Element {
   const [values, setValues] = useState<Record<string, string>>({});
+  const vat = useMenuVat();
 
   return (
     <div className="border-accent/40 bg-accent/5 mt-5 rounded-card border p-4">
@@ -647,7 +646,18 @@ function AddDialog({
           onSubmit(values);
         }}
       >
-        {fields.map((field, index) => (
+        {fields.map((field, index) =>
+          field.key === 'price' ? (
+            <VatPriceField
+              key={field.key}
+              label={field.label}
+              vat={vat}
+              value={values[field.key] ?? ''}
+              onChange={(next) => {
+                setValues((current) => ({ ...current, [field.key]: next }));
+              }}
+            />
+          ) : (
           <Labelled key={field.key} label={field.label}>
             <input
               autoFocus={index === 0}
@@ -661,7 +671,8 @@ function AddDialog({
               className="bg-field border-border-3 focus:border-accent-hover w-44 rounded-lg border px-2.5 py-1.5 text-[13px] outline-none"
             />
           </Labelled>
-        ))}
+          ),
+        )}
         {extra}
         <Button
           type="submit"

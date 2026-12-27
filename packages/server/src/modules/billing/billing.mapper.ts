@@ -36,6 +36,7 @@ export const INVOICE_SELECT = {
   serviceChargePaisa: true,
   vatRateBp: true,
   vatPaisa: true,
+  vatIncludedPaisa: true,
   roundingAdjustmentPaisa: true,
   grandTotalPaisa: true,
   voidedAt: true,
@@ -203,6 +204,12 @@ export function toInvoiceDto(row: InvoiceRow): InvoiceDto {
       enabled: row.vatRateBp > 0,
       rateBp: row.vatRateBp,
       amountPaisa: row.vatPaisa,
+      includedPaisa: row.vatIncludedPaisa,
+      // Frozen figures only: discounted food without VAT, plus service charge.
+      taxablePaisa:
+        row.vatIncludedPaisa > 0
+          ? row.subtotalPaisa - row.discountPaisa - row.vatIncludedPaisa + row.serviceChargePaisa
+          : row.subtotalPaisa - row.discountPaisa + row.serviceChargePaisa,
     },
     roundingAdjustmentPaisa: row.roundingAdjustmentPaisa,
     grandTotalPaisa: row.grandTotalPaisa,
@@ -283,6 +290,8 @@ export function toPreBillDto(order: OrderForBillingRow, bill: CalculatedBill): P
       enabled: bill.vatRateBp > 0,
       rateBp: bill.vatRateBp,
       amountPaisa: bill.vatPaisa,
+      includedPaisa: bill.vatIncludedPaisa,
+      taxablePaisa: bill.taxablePaisa,
     },
     roundingAdjustmentPaisa: bill.roundingAdjustmentPaisa,
     grandTotalPaisa: bill.grandTotalPaisa,

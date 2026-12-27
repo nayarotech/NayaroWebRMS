@@ -145,7 +145,7 @@ try {
   assert.deepEqual(Object.keys(opened.data).sort(), ['categories', 'charges', 'restaurant']);
   assert.deepEqual(Object.keys(opened.data.restaurant).sort(), ['address', 'name', 'phone']);
   assert.equal(opened.data.restaurant.name, 'Guest restaurant');
-  assert.deepEqual(opened.data.charges, { vatRateBp: 0, serviceChargeRateBp: 0 });
+  assert.deepEqual(opened.data.charges, { vatRateBp: 0, serviceChargeRateBp: 0, pricesIncludeVat: false });
   assert.equal(opened.data.categories.length, 1);
   const items = opened.data.categories[0]!.items;
   assert.deepEqual(items.map((row) => row.name).sort(), [
@@ -192,12 +192,12 @@ try {
   await prisma.menuItem.update({ where: { id: main.id }, data: { pricePaisa: 27000 } });
   await prisma.restaurantSettings.update({
     where: { restaurantId },
-    data: { vatEnabled: true, serviceChargeEnabled: true },
+    data: { vatEnabled: true, pricesIncludeVat: false, serviceChargeEnabled: true },
   });
   const fresh = (await call<CustomerMenuResponse>('GET', path, 200)).data;
   assert(fresh.categories[0]!.items.find((row) => row.id === bundle.id)!.isAvailable);
   assert.equal(fresh.categories[0]!.items.find((row) => row.id === main.id)!.pricePaisa, 27000);
-  assert.deepEqual(fresh.charges, { vatRateBp: 1300, serviceChargeRateBp: 1000 });
+  assert.deepEqual(fresh.charges, { vatRateBp: 1300, serviceChargeRateBp: 1000, pricesIncludeVat: false });
 
   for (const endpoint of [
     '/menu',

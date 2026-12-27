@@ -167,10 +167,10 @@ export function ReceiptDocument({
           mono
         />
       )}
-      {invoice.vat.enabled && (
+      {invoice.vat.enabled && invoice.vat.amountPaisa - invoice.vat.includedPaisa > 0 && (
         <Row
-          label={`VAT ${String(invoice.vat.rateBp / 100)}%`}
-          value={money(invoice.vat.amountPaisa)}
+          label={invoice.vat.includedPaisa > 0 ? `VAT ${String(invoice.vat.rateBp / 100)}% on service` : `VAT ${String(invoice.vat.rateBp / 100)}%`}
+          value={money(invoice.vat.amountPaisa - invoice.vat.includedPaisa)}
           mono
         />
       )}
@@ -192,6 +192,12 @@ export function ReceiptDocument({
         <span>TOTAL</span>
         <span>{formatPaisa(invoice.grandTotalPaisa)}</span>
       </div>
+      {invoice.vat.enabled && invoice.vat.includedPaisa > 0 && (
+        <>
+          <Row label="Taxable amount" value={money(invoice.vat.taxablePaisa)} />
+          <Row label={`VAT ${String(invoice.vat.rateBp / 100)}% (included)`} value={money(invoice.vat.amountPaisa)} />
+        </>
+      )}
 
       <Rule />
 

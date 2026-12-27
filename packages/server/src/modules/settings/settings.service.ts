@@ -45,6 +45,7 @@ export async function getSettings(
         select: {
           vatEnabled: true,
           vatRateBp: true,
+          pricesIncludeVat: true,
           serviceChargeEnabled: true,
           serviceChargeRateBp: true,
           serviceChargeAppliesToTakeaway: true,
@@ -79,6 +80,7 @@ export async function getSettings(
     financial: {
       vatEnabled: s.vatEnabled,
       vatRateBp: s.vatRateBp,
+      pricesIncludeVat: s.pricesIncludeVat,
       serviceChargeEnabled: s.serviceChargeEnabled,
       serviceChargeRateBp: s.serviceChargeRateBp,
       serviceChargeAppliesToTakeaway: s.serviceChargeAppliesToTakeaway,

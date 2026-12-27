@@ -44,6 +44,9 @@ declare global {
  *   GET  /public/online      - the online ordering page, only when enabled.
  *   POST /public/online/orders - a guest places a pickup/delivery order. Rate limited.
  *   GET  /public/online/order  - a guest follows their order by its random token.
+ *   GET  /public/guest(/me)    - the guest sign-up form on a table QR code, when enabled.
+ *   POST /public/guest/signup  - a guest joins the restaurant's guest list. Rate limited.
+ *   POST /public/guest/checkin - a known guest says which table they are at. Rate limited.
  *
  * Everything else requires a valid staff session.
  */
@@ -59,6 +62,10 @@ export const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   'GET /public/plans',
   'GET /public/online',
   'POST /public/online/orders',
+  'GET /public/guest',
+  'POST /public/guest/signup',
+  'GET /public/guest/me',
+  'POST /public/guest/checkin',
   'GET /public/online/order',
   'POST /analytics/hit',
   'POST /analytics/ping',

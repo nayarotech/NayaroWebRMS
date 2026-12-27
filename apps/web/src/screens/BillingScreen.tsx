@@ -1,4 +1,5 @@
 import { LoyaltyBillPanel } from '@/features/loyalty/LoyaltyBillPanel';
+import { GuestBillPanel } from '@/features/guests/GuestBillPanel';
 import { useState, type JSX } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import type {
@@ -62,6 +63,7 @@ export function BillingScreen(): JSX.Element {
   const canDiscount = staff?.role === 'OWNER' || staff?.role === 'MANAGER';
   const discountAllowed = useHasFeature('discounts.basic');
   const loyaltyAllowed = useHasFeature('loyalty');
+  const guestsAllowed = useHasFeature('guests.marketing');
   const corrections = useCorrections();
   const mayCorrect = useMayCorrect();
   const [voidingBill, setVoidingBill] = useState(false);
@@ -169,7 +171,7 @@ export function BillingScreen(): JSX.Element {
             discountLabel={heading?.loyalty?.pointsRedeemed ? 'Loyalty reward' : undefined}
             discount={heading?.discount ?? { type: 'NONE', value: 0, amountPaisa: 0 }}
             serviceCharge={heading?.serviceCharge ?? { enabled: false, rateBp: 0, amountPaisa: 0 }}
-            vat={heading?.vat ?? { enabled: false, rateBp: 0, amountPaisa: 0 }}
+            vat={heading?.vat ?? { enabled: false, rateBp: 0, amountPaisa: 0, includedPaisa: 0, taxablePaisa: 0 }}
             roundingAdjustmentPaisa={heading?.roundingAdjustmentPaisa ?? 0}
             grandTotalPaisa={heading?.grandTotalPaisa ?? 0}
           />
@@ -178,6 +180,8 @@ export function BillingScreen(): JSX.Element {
         {preBill !== null && !preBill.loyalty?.pointsRedeemed && discountAllowed && (
           <div className="mt-4">
             <DiscountControl
+              // Remount when the discount changes elsewhere (a guest offer, another till).
+              key={`${preBill.discount.type}:${String(preBill.discount.value)}`}
               discount={preBill.discount}
               subtotalPaisa={preBill.subtotalPaisa}
               canEdit={canDiscount}
@@ -198,6 +202,8 @@ export function BillingScreen(): JSX.Element {
             </div>
           </details>
         )}
+
+        {guestsAllowed && <GuestBillPanel orderId={orderId} billed={invoice !== null} />}
 
         {invoice !== null && mayCorrect && invoice.settlement.totalPaidPaisa === 0 && invoice.settlement.status !== 'PAID' && (
           <Button

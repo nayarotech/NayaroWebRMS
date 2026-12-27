@@ -144,6 +144,7 @@ async function loadBillingInputs(
     select: {
       vatEnabled: true,
       vatRateBp: true,
+      pricesIncludeVat: true,
       serviceChargeEnabled: true,
       serviceChargeRateBp: true,
       serviceChargeAppliesToTakeaway: true,
@@ -254,6 +255,8 @@ export async function setDiscount(
         discountApprovedByStaffId: isNone ? null : staffId,
       },
     });
+    // A manager's discount replaces any guest offer: the offer is unused again.
+    await tx.guestOfferRedemption.deleteMany({ where: { orderId } });
   });
 
   return buildPreBill(prisma, restaurantId, orderId);
@@ -384,6 +387,7 @@ export async function issueInvoice(
         serviceChargePaisa: bill.serviceChargePaisa,
         vatRateBp: bill.vatRateBp,
         vatPaisa: bill.vatPaisa,
+        vatIncludedPaisa: bill.vatIncludedPaisa,
         roundingAdjustmentPaisa: bill.roundingAdjustmentPaisa,
         grandTotalPaisa: bill.grandTotalPaisa,
         lines: {

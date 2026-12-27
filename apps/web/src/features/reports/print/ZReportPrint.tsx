@@ -100,9 +100,14 @@ export function ZReportPrint({
         {sales.serviceChargePaisa > 0 && (
           <Row label="Service charge" value={sales.serviceChargePaisa} />
         )}
-        {sales.vatPaisa > 0 && <Row label="VAT" value={sales.vatPaisa} />}
+        {sales.vatPaisa - sales.vatIncludedPaisa > 0 && (
+          <Row label={sales.vatIncludedPaisa > 0 ? 'VAT added' : 'VAT'} value={sales.vatPaisa - sales.vatIncludedPaisa} />
+        )}
         {sales.roundingPaisa !== 0 && <Row label="Rounding" value={sales.roundingPaisa} />}
         <Row label="TOTAL" value={sales.grandTotalPaisa} bold />
+        {sales.vatPaisa > 0 && <Row label="VAT collected" value={sales.vatPaisa} />}
+        {sales.vatIncludedPaisa > 0 && <Row label="  in menu prices" value={sales.vatIncludedPaisa} />}
+        {sales.vatPaisa > 0 && <Row label="Sales without VAT" value={sales.grandTotalPaisa - sales.vatPaisa} />}
         <Row label="Expenses" value={-report.expenses.totalPaisa} />
         <Row
           label="Less refunds & expenses"

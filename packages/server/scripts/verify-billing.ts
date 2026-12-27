@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { request as httpRequest } from 'node:http';
 import type { BillingResponse, InvoiceDto, OrderDto, PreBillDto } from '@nayaro/shared';
+import { addVat, splitVatInclusive } from '@nayaro/shared';
 
 import { createLogger } from '../src/utils/logger';
 import { startNayaroServer, stopNayaroServer, type NayaroServerHandle } from '../src/server';
@@ -91,6 +92,7 @@ const OFF: BillingConfig = {
   serviceChargeRateBp: 1000,
   serviceChargeAppliesToTakeaway: false,
   roundGrandTotalToRupee: false,
+  pricesIncludeVat: false,
 };
 const line = (qty: number, price: number, cancelled = 0) => ({
   orderItemId: `i${String(qty)}-${String(price)}`,
@@ -177,6 +179,7 @@ async function main(): Promise<void> {
       serviceChargeRateBp: 1000,
       serviceChargeAppliesToTakeaway: false,
       roundGrandTotalToRupee: true,
+      pricesIncludeVat: false,
     },
   });
   check('subtotal 68000', phase3.subtotalPaisa === 68000, phase3.subtotalPaisa);
@@ -319,6 +322,45 @@ async function main(): Promise<void> {
     }).serviceChargePaisa === 1000,
   );
 
+  console.log('\n[calc] VAT-inclusive menu prices (Nepal)');
+  {
+    const identity = (bill: ReturnType<typeof calculateBill>): boolean =>
+      bill.subtotalPaisa - bill.discountPaisa + bill.serviceChargePaisa + bill.vatPaisa - bill.vatIncludedPaisa +
+        bill.roundingAdjustmentPaisa ===
+      bill.grandTotalPaisa;
+    const INCL: BillingConfig = { ...OFF, vatEnabled: true, pricesIncludeVat: true };
+    check('split Rs 100: base 88.50 + VAT 11.50', JSON.stringify(splitVatInclusive(10000, 1300)) === '{"basePaisa":8850,"vatPaisa":1150}', JSON.stringify(splitVatInclusive(10000, 1300)));
+    check('split always adds back to the gross', [1, 7, 113, 9999, 12345, 68000, 1_000_000].every((g) => { const s = splitVatInclusive(g, 1300); return s.basePaisa + s.vatPaisa === g; }));
+    check('split at rate 0 is all base', splitVatInclusive(5000, 0).vatPaisa === 0);
+    check('addVat(8850) = 10001 (rounding), addVat(10000) = 11300', addVat(8850, 1300) === 10001 && addVat(10000, 1300) === 11300);
+
+    const menu100 = calculateBill({ lines: [line(1, 10000)], orderType: 'DINE_IN', discount: { type: 'NONE', value: 0 }, config: INCL });
+    check('Rs 100 on the menu: customer pays Rs 100', menu100.grandTotalPaisa === 10000, menu100.grandTotalPaisa);
+    check('and Rs 11.50 of it is VAT, all included', menu100.vatPaisa === 1150 && menu100.vatIncludedPaisa === 1150, JSON.stringify(menu100));
+    check('taxable amount Rs 88.50', menu100.taxablePaisa === 8850, menu100.taxablePaisa);
+    check('inclusive identity holds', identity(menu100));
+
+    const discounted = calculateBill({ lines: [line(2, 22000)], orderType: 'DINE_IN', discount: { type: 'PERCENT', value: 1000 }, config: INCL });
+    check('discount comes off the menu price (44000 - 10% = 39600)', discounted.grandTotalPaisa === 39600, discounted.grandTotalPaisa);
+    check('VAT inside the discounted amount: 39600 x 13/113 = 4555.75 -> 4556', discounted.vatIncludedPaisa === 4556, discounted.vatIncludedPaisa);
+    check('discounted identity holds', identity(discounted));
+
+    const withService = calculateBill({ lines: [line(1, 11300)], orderType: 'DINE_IN', discount: { type: 'NONE', value: 0 }, config: { ...INCL, serviceChargeEnabled: true } });
+    check('service charge is 10% of the food WITHOUT VAT (10000 -> 1000)', withService.serviceChargePaisa === 1000, withService.serviceChargePaisa);
+    check('VAT = 1300 inside + 130 on the service charge', withService.vatPaisa === 1430 && withService.vatIncludedPaisa === 1300, JSON.stringify(withService));
+    check('total = menu 11300 + service 1000 + its VAT 130', withService.grandTotalPaisa === 12430, withService.grandTotalPaisa);
+    check('with-service identity holds', identity(withService));
+
+    const vatOff = calculateBill({ lines: [line(1, 10000)], orderType: 'DINE_IN', discount: { type: 'NONE', value: 0 }, config: { ...OFF, pricesIncludeVat: true } });
+    check('not VAT-registered: the switch alone changes nothing', vatOff.grandTotalPaisa === 10000 && vatOff.vatPaisa === 0 && vatOff.vatIncludedPaisa === 0);
+
+    const rounded = calculateBill({ lines: [line(1, 9999)], orderType: 'DINE_IN', discount: { type: 'NONE', value: 0 }, config: { ...INCL, roundGrandTotalToRupee: true } });
+    check('rounding still applies to the total', rounded.grandTotalPaisa === 10000 && identity(rounded), JSON.stringify(rounded));
+
+    const onTop = calculateBill({ lines: [line(1, 10000)], orderType: 'DINE_IN', discount: { type: 'NONE', value: 0 }, config: { ...OFF, vatEnabled: true } });
+    check('prices EXCLUDING VAT still add 13% on top', onTop.grandTotalPaisa === 11300 && onTop.vatIncludedPaisa === 0, onTop.grandTotalPaisa);
+  }
+
   console.log('\n[calc] billable quantity');
   const cancelled = calculateBill({
     lines: [line(3, 10000, 1)],
@@ -441,7 +483,7 @@ async function main(): Promise<void> {
     // Charges ON for this restaurant, so the pipeline is exercised end to end.
     await prisma.restaurantSettings.update({
       where: { restaurantId: restaurant.id },
-      data: { vatEnabled: true, serviceChargeEnabled: true, roundGrandTotalToRupee: true },
+      data: { vatEnabled: true, pricesIncludeVat: false, serviceChargeEnabled: true, roundGrandTotalToRupee: true },
     });
 
     const area = await prisma.restaurantArea.create({
@@ -1207,6 +1249,30 @@ async function main(): Promise<void> {
     r = await call('POST', `/invoices/${withdrawnBill.id}/prints`, { token: cashier });
     check('a voided bill cannot be printed -> 409', r.status === 409, r.status);
     check('with a code that says why', errorCode(r.body) === 'INVOICE_VOID', errorCode(r.body));
+
+    console.log('\n[http] a VAT-inclusive invoice is issued, stored and adds up');
+    await prisma.restaurantSettings.update({
+      where: { restaurantId: restaurant.id },
+      data: { pricesIncludeVat: true, serviceChargeEnabled: false, roundGrandTotalToRupee: false },
+    });
+    const inclDraft = orderOf(
+      (await call('POST', '/orders/items', { token: cashier, body: { target: { kind: 'TAKEAWAY' }, menuItemId: momo.id, quantity: 2 } })).body,
+    );
+    const inclOrder = orderOf(
+      (await call('POST', `/orders/${inclDraft.id}/send-kot`, { token: cashier, body: { expectedVersion: inclDraft.version } })).body,
+    );
+    const inclPre = preBillOf((await call('GET', `/orders/${inclOrder.id}/billing`, { token: cashier })).body);
+    check('the pre-bill total is the menu price', inclPre.grandTotalPaisa === inclPre.subtotalPaisa, `${String(inclPre.grandTotalPaisa)} vs ${String(inclPre.subtotalPaisa)}`);
+    check('and says the VAT is included', inclPre.vat.includedPaisa > 0 && inclPre.vat.includedPaisa === inclPre.vat.amountPaisa, JSON.stringify(inclPre.vat));
+    const inclIssued = await call('POST', `/orders/${inclOrder.id}/invoice`, { token: cashier, body: { expectedVersion: inclOrder.version } });
+    check('the database accepts the inclusive invoice -> 201', inclIssued.status === 201, JSON.stringify(inclIssued.body).slice(0, 200));
+    const inclBill = invoiceOf(inclIssued.body);
+    check('the invoice keeps the included VAT', inclBill.vat.includedPaisa === inclPre.vat.includedPaisa && inclBill.grandTotalPaisa === inclPre.grandTotalPaisa);
+    check(
+      'taxable + VAT = what the customer pays',
+      inclBill.vat.taxablePaisa + inclBill.vat.amountPaisa === inclBill.grandTotalPaisa,
+      JSON.stringify(inclBill.vat),
+    );
   } finally {
     await stopNayaroServer(handle).catch(() => undefined);
   }

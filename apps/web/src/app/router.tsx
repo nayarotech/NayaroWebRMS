@@ -43,6 +43,9 @@ const CustomersScreen = lazy(() =>
 const StaffScreen = lazy(() =>
   import('@/screens/StaffScreen').then((module) => ({ default: module.StaffScreen })),
 );
+const GuestsScreen = lazy(() =>
+  import('@/screens/GuestsScreen').then((module) => ({ default: module.GuestsScreen })),
+);
 const SettingsScreen = lazy(() =>
   import('@/screens/SettingsScreen').then((module) => ({ default: module.SettingsScreen })),
 );
@@ -213,6 +216,7 @@ export const router = createBrowserRouter([
           { path: '/billing/:orderId', element: guard(BILLING, <BillingScreen />) },
           { path: '/customers', element: guard(BILLING, <CustomersScreen />, 'customers.crm') },
           { path: '/customers/:customerId', element: guard(BILLING, <CustomersScreen />, 'customers.crm') },
+          { path: '/guests', element: guard(MANAGEMENT, <GuestsScreen />, 'guests.marketing') },
           { path: '/bills', element: guard(BILLING, <BillsScreen />, 'billing.invoices') },
           { path: '/drawer', element: guard(BILLING, <DrawerScreen />, 'cash.drawer') },
           { path: '/reports', element: guard(MANAGEMENT, <ReportsScreen />, 'reports.daily') },

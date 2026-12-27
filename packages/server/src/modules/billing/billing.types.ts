@@ -41,6 +41,7 @@ export interface InvoiceRow {
   readonly serviceChargePaisa: number;
   readonly vatRateBp: number;
   readonly vatPaisa: number;
+  readonly vatIncludedPaisa: number;
   readonly roundingAdjustmentPaisa: number;
   readonly grandTotalPaisa: number;
   readonly voidedAt: Date | null;

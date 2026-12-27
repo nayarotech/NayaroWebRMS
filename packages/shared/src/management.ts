@@ -130,6 +130,8 @@ export interface RestaurantDetails {
 export interface FinancialSettings {
   readonly vatEnabled: boolean;
   readonly vatRateBp: number;
+  /** Menu prices already contain VAT; VAT is worked out from inside them. */
+  readonly pricesIncludeVat: boolean;
   readonly serviceChargeEnabled: boolean;
   readonly serviceChargeRateBp: number;
   readonly serviceChargeAppliesToTakeaway: boolean;
