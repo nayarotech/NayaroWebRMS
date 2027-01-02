@@ -3,6 +3,7 @@ import type { Request } from 'express';
 import { z } from 'zod';
 import type { Logger } from '../../utils/logger';
 import { clientAddress } from '../../utils/clientAddress';
+import { buildXlsx } from '../../utils/xlsx';
 
 export type AuditAction =
   | 'AUTH_LOGIN'
@@ -21,7 +22,11 @@ export type AuditAction =
   | 'INVOICE_VOIDED'
   | 'ORDER_VOIDED'
   | 'PAYMENT_REFUNDED'
-  | 'DATA_EXPORTED';
+  | 'DATA_EXPORTED'
+  | 'CREDIT_NOTE_ISSUED'
+  | 'INVOICE_PRINTED'
+  | 'CBMS_SETTINGS_UPDATED'
+  | 'BACKUP_DOWNLOADED';
 
 export interface AuditEntry {
   readonly restaurantId: string;
@@ -121,4 +126,62 @@ export async function listAuditLog(
     createdAt: row.createdAt.toISOString(),
   }));
   return { entries, hasMore };
+}
+
+const exportQuerySchema = z.object({
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+/**
+ * The audit trail for a date range (Nepal time) as an Excel workbook, for
+ * IRD's "audit trail report". Every row, oldest first; nothing is filtered.
+ */
+export async function auditLogXlsx(
+  prisma: NayaroPrismaClient,
+  restaurantId: string,
+  rawQuery: unknown,
+): Promise<{ filename: string; body: Buffer }> {
+  const { from, to } = exportQuerySchema.parse(rawQuery);
+  // Nepal is UTC+05:45 all year.
+  const start = new Date(`${from}T00:00:00+05:45`);
+  const end = new Date(`${to}T23:59:59.999+05:45`);
+  const rows = await prisma.auditLog.findMany({
+    where: { restaurantId, createdAt: { gte: start, lte: end } },
+    orderBy: { createdAt: 'asc' },
+    take: 50_000,
+    select: {
+      createdAt: true,
+      action: true,
+      summary: true,
+      entityType: true,
+      entityId: true,
+      metadata: true,
+      ipAddress: true,
+      staff: { select: { name: true, username: true, role: true } },
+    },
+  });
+  const when = (d: Date): string => d.toLocaleString('en-GB', { timeZone: 'Asia/Kathmandu', hour12: false });
+  return {
+    filename: `audit-trail_${from}_${to}.xlsx`,
+    body: buildXlsx([
+      {
+        name: 'Audit Trail',
+        header: ['Date & time (NPT)', 'User', 'Username', 'Role', 'Action', 'Summary', 'Record type', 'Record id', 'Details', 'IP address'],
+        widths: [20, 18, 14, 10, 24, 48, 14, 28, 40, 16],
+        rows: rows.map((r) => [
+          when(r.createdAt),
+          r.staff?.name ?? '',
+          r.staff?.username ?? '',
+          r.staff?.role ?? '',
+          r.action,
+          r.summary,
+          r.entityType ?? '',
+          r.entityId ?? '',
+          r.metadata ?? '',
+          r.ipAddress ?? '',
+        ]),
+      },
+    ]),
+  };
 }

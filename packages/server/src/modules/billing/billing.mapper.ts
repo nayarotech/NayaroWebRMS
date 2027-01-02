@@ -1,9 +1,10 @@
 import { loyaltySummary } from '../loyalty/loyalty.service';
 import { promotionSummary } from '../offers/offers.service';
 import type { InvoiceDto, PreBillDto } from '@nayaro/shared';
-import { formatNepaliFiscalYear } from '../../utils/nepaliCalendar';
+import { bsDateOfInstant, formatNepaliFiscalYear } from '../../utils/nepaliCalendar';
 import type { CalculatedBill } from './billing.calc';
 import type { InvoiceRow, OrderForBillingRow } from './billing.types';
+import { creditNoteDocumentNumber, invoiceDocumentNumber } from '../compliance/documents';
 
 /**
  * Every column needed to render an issued invoice.
@@ -105,6 +106,9 @@ export const INVOICE_SELECT = {
    * reads growing on a document that never changes.
    */
   _count: { select: { prints: true } },
+  cbmsSyncedAt: true,
+  cbmsLastError: true,
+  creditNote: { select: { id: true, creditNoteNumber: true, issuedAt: true, reason: true } },
 } as const;
 
 export function toInvoiceDto(row: InvoiceRow): InvoiceDto {
@@ -152,12 +156,14 @@ export function toInvoiceDto(row: InvoiceRow): InvoiceDto {
     loyalty: loyaltySummary(row.loyaltySnapshot, row.loyaltyEntries),
     invoiceType: row.invoiceType,
     invoiceNumber: row.invoiceNumber,
+    documentNumber: invoiceDocumentNumber(row.invoiceType, row.invoiceNumber),
     fiscalYearStartBsYear: row.fiscalYearStartBsYear,
     // Display form only, computed here. One fiscal year has exactly one stored
     // representation - the integer - and "2082/83" never goes into a column.
     fiscalYearLabel: formatNepaliFiscalYear(row.fiscalYearStartBsYear),
     status: row.status,
     issuedAt: row.issuedAt.toISOString(),
+    issuedDateBs: bsDateOfInstant(row.issuedAt),
     businessDate: row.businessDate,
     orderId: row.order.id,
     orderNumber: row.order.orderNumber,
@@ -214,6 +220,16 @@ export function toInvoiceDto(row: InvoiceRow): InvoiceDto {
     roundingAdjustmentPaisa: row.roundingAdjustmentPaisa,
     grandTotalPaisa: row.grandTotalPaisa,
     printCount: row._count.prints,
+    cbms: { syncedAt: row.cbmsSyncedAt?.toISOString() ?? null, lastError: row.cbmsLastError },
+    creditNote:
+      row.creditNote === null
+        ? null
+        : {
+            id: row.creditNote.id,
+            documentNumber: creditNoteDocumentNumber(row.creditNote.creditNoteNumber),
+            issuedAt: row.creditNote.issuedAt.toISOString(),
+            reason: row.creditNote.reason,
+          },
     settlement: {
       payments,
       totalPaidPaisa,

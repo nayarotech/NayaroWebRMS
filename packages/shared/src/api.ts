@@ -619,11 +619,15 @@ export interface InvoiceDto {
   readonly id: string;
   readonly invoiceType: InvoiceType;
   readonly invoiceNumber: number;
+  /** As printed and sent to IRD: "12", or "AB-12" for an abbreviated invoice. */
+  readonly documentNumber: string;
   readonly fiscalYearStartBsYear: number;
   /** "2082/83". Display form, computed at read time, never persisted. */
   readonly fiscalYearLabel: string;
   readonly status: InvoiceStatus;
   readonly issuedAt: string;
+  /** Nepal calendar date of issue, "2083.09.18". Null outside the supported range. */
+  readonly issuedDateBs: string | null;
   readonly businessDate: string;
 
   readonly orderId: string;
@@ -666,6 +670,16 @@ export interface InvoiceDto {
    * cannot end up holding two things that both look like the original.
    */
   readonly printCount: number;
+
+  /** IRD CBMS sync state. Both null while CBMS is not connected. */
+  readonly cbms: { readonly syncedAt: string | null; readonly lastError: string | null };
+  /** The sales return issued against this invoice, if any. */
+  readonly creditNote: {
+    readonly id: string;
+    readonly documentNumber: string;
+    readonly issuedAt: string;
+    readonly reason: string;
+  } | null;
 
   /**
    * Set only when `status` is VOID. The number stays consumed forever and the

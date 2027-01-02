@@ -331,6 +331,7 @@ try {
     'FeatureUsage',
     'TrialNotice',
     'ComplianceActivation',
+    'CbmsSettings',
   ]);
   for (const [name, rows] of Object.entries(after)) {
     if (kept.has(name)) {

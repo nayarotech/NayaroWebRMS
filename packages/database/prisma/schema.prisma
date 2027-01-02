@@ -189,6 +189,8 @@ model Restaurant {
   guestMessages         GuestMessage[]
   guestOfferRedemptions GuestOfferRedemption[]
   guestCampaigns        GuestCampaign[]
+  creditNotes           CreditNote[]
+  cbmsSettings          CbmsSettings?
 }
 
 model RestaurantSettings {
@@ -314,6 +316,7 @@ model Staff {
   invoicesIssued         Invoice[]                @relation("InvoiceIssuedBy")
   invoicesVoided         Invoice[]                @relation("InvoiceVoidedBy")
   invoicePrints          InvoicePrint[]           @relation("InvoicePrintedBy")
+  creditNotesIssued      CreditNote[]             @relation("CreditNoteIssuedBy")
   paymentsReceived       Payment[]                @relation("PaymentReceivedBy")
   paymentsVoided         Payment[]                @relation("PaymentVoidedBy")
   sessions               Session[]
@@ -766,11 +769,19 @@ model Invoice {
   voidedByStaffId String?
   voidedByStaff   Staff?    @relation("InvoiceVoidedBy", fields: [voidedByStaffId], references: [id], onDelete: Restrict)
 
-  // CBMS integration metadata. Present so the field shape is settled; no sync
-  // is implemented in V1.
-  cbmsSyncedAt    DateTime?
-  cbmsReference   String?
-  cbmsPayloadHash String?
+  // CBMS (IRD Central Billing Monitoring System) sync state. Written only by
+  // the CBMS sync service; the document itself never changes.
+  cbmsSyncedAt      DateTime?
+  cbmsReference     String?
+  cbmsPayloadHash   String?
+  cbmsAttempts      Int       @default(0)
+  cbmsLastAttemptAt DateTime?
+  cbmsLastError     String?
+  /// True when the bill reached CBMS as it was issued; false when it went
+  /// later from the retry queue. IRD's sales register reports this.
+  cbmsRealtime      Boolean?
+
+  creditNote CreditNote?
 
   lines    InvoiceLine[]
   prints   InvoicePrint[]
@@ -812,6 +823,68 @@ model InvoiceLine {
 
   @@unique([invoiceId, lineNumber])
   @@index([invoiceId])
+}
+
+/// A credit note (sales return): the only way to reverse an issued tax invoice
+/// once it is settled. It returns the WHOLE invoice - amounts are copied from
+/// it, never recomputed - and carries its own number series per fiscal year
+/// (counter CREDIT_NOTE:<fiscalYearStartBsYear>). Immutable, like the invoice.
+/// Money going back to the customer is a separate refund; this is the tax
+/// document that says the sale no longer counts.
+model CreditNote {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+
+  invoiceId String  @unique
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  creditNoteNumber      Int
+  fiscalYearStartBsYear Int
+  issuedAt              DateTime @default(now())
+  businessDate          String
+  issuedByStaffId       String
+  issuedByStaff         Staff    @relation("CreditNoteIssuedBy", fields: [issuedByStaffId], references: [id], onDelete: Restrict)
+  reason                String
+
+  // Frozen from the invoice.
+  taxablePaisa    Int
+  vatPaisa        Int
+  /// Sales that carried no VAT (VAT off, or rate 0).
+  exemptPaisa     Int
+  grandTotalPaisa Int
+
+  cbmsSyncedAt      DateTime?
+  cbmsAttempts      Int       @default(0)
+  cbmsLastAttemptAt DateTime?
+  cbmsLastError     String?
+  cbmsRealtime      Boolean?
+
+  @@unique([restaurantId, fiscalYearStartBsYear, creditNoteNumber])
+  @@index([restaurantId, businessDate])
+}
+
+/// One restaurant's connection to IRD CBMS. TEST uses IRD's published test
+/// account and needs nothing else; LIVE uses the taxpayer's own portal login
+/// and is refused unless the platform has activated CBMS for the restaurant
+/// (ComplianceActivation kind CBMS). The password is stored AES-256-GCM
+/// encrypted with the server's CBMS_SECRET_KEY and is never sent to a client.
+model CbmsSettings {
+  restaurantId     String     @id
+  restaurant       Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  enabled          Boolean    @default(false)
+  /// TEST or LIVE.
+  environment      String     @default("TEST")
+  username         String
+  passwordCipher   String
+  sellerPan        String
+  /// Bills issued from this moment are sent. Reset whenever CBMS is switched
+  /// on or moved between TEST and LIVE, so switching never back-fills a
+  /// ledger with bills issued before it was connected.
+  enabledAt        DateTime?
+  updatedByStaffId String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 }
 
 /// A print record produced by Nayaro RMS.

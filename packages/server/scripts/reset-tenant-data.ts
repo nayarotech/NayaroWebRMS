@@ -31,6 +31,7 @@ export async function resetTenantData(
       await tx.loyaltyEntry.deleteMany({ where });
       await tx.creditRepayment.deleteMany({ where });
       await tx.payment.deleteMany({ where });
+      await tx.creditNote.deleteMany({ where });
       await tx.invoicePrint.deleteMany({ where: { invoice: where } });
       await tx.invoiceLine.deleteMany({ where: { invoice: where } });
       await tx.invoice.deleteMany({ where });

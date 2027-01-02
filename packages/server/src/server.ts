@@ -9,6 +9,7 @@ import {
   type NayaroPrismaClient,
 } from '@nayaro/database';
 import { createNayaroApp } from './app';
+import { createCbmsRuntime, sweepCbms } from './modules/compliance/cbms.service';
 import { createLogMailer, type Mailer } from './modules/email/mailer';
 import type { EnquiryHubConfig } from './modules/enquiries/enquiries.routes';
 import {
@@ -116,6 +117,11 @@ export async function createNayaroServer(
     logger.info('Database ready');
 
     const isAllowedOrigin = createOriginPolicy(config.webOrigins);
+    const cbms = createCbmsRuntime({
+      secretKey: config.cbmsSecretKey,
+      baseUrl: config.cbmsBaseUrl,
+      logger: logger.child('cbms'),
+    });
     let io: SocketIOServer | null = null;
     const startedAt = Date.now();
     const app = createNayaroApp({
@@ -130,6 +136,7 @@ export async function createNayaroServer(
       mailer: options.mailer ?? createLogMailer(logger.child('email')),
       allowDirectRegistration: config.allowDirectRegistration,
       enquiryHub: options.enquiryHub ?? null,
+      cbms,
       realtimeReady: () => io !== null,
       realtime: createRealtimeEmitter(() => io),
     });
@@ -182,6 +189,24 @@ export async function createNayaroServer(
     sweepTimer.unref();
     setTimeout(sweep, 5_000).unref();
 
+    // IRD CBMS: retry bills and credit notes that did not reach IRD when
+    // issued (network down, IRD server busy). Each document backs off on its own.
+    let cbmsRunning = false;
+    const cbmsSweep = (): void => {
+      if (cbmsRunning) return;
+      cbmsRunning = true;
+      void sweepCbms(prisma, cbms)
+        .then(({ synced, failed }) => {
+          if (synced + failed > 0) logger.info(`CBMS sweep: ${String(synced)} synced, ${String(failed)} still failing`);
+        })
+        .catch((error: unknown) => logger.warn('CBMS sweep failed', error))
+        .finally(() => {
+          cbmsRunning = false;
+        });
+    };
+    const cbmsTimer = setInterval(cbmsSweep, 2 * 60 * 1000);
+    cbmsTimer.unref();
+
     return {
       config,
       baseUrl: config.baseUrl,
@@ -192,6 +217,7 @@ export async function createNayaroServer(
       stopHousekeeping: () => {
         clearInterval(pruneTimer);
         clearInterval(sweepTimer);
+        clearInterval(cbmsTimer);
       },
       stopped: false,
     };

@@ -20,6 +20,7 @@ import {
   Globe,
   BadgeCheck,
   HeartHandshake,
+  Landmark,
 } from 'lucide-react';
 import {
   hasServicePermission,
@@ -160,6 +161,14 @@ export const NAVIGATION: readonly NavGroup[] = [
         description: 'Daily sales, payments and Z report',
         isAllowed: MANAGEMENT,
         feature: 'reports.daily',
+      },
+      {
+        label: 'IRD compliance',
+        to: '/compliance',
+        icon: Landmark,
+        description: 'Sales register, IRD (CBMS) sync, audit trail and backups',
+        isAllowed: MANAGEMENT,
+        feature: 'billing.invoices',
       },
     ],
   },

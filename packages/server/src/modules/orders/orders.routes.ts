@@ -18,11 +18,13 @@ import * as menuService from '../menu/menu.service';
 import * as paymentsService from '../payments/payments.service';
 import * as ordersService from './orders.service';
 import { auditFromRequest } from '../audit/audit.service';
+import { syncCreditNoteSoon, syncInvoiceSoon, type CbmsRuntime } from '../compliance/cbms.service';
 
 export interface OrdersRouterDeps {
   readonly prisma: NayaroPrismaClient;
   readonly logger: Logger;
   readonly realtime: RealtimeEmitter;
+  readonly cbms?: CbmsRuntime;
 }
 
 /**
@@ -425,6 +427,7 @@ export function createOrdersRouter(deps: OrdersRouterDeps): Router {
       deleted: false,
     });
     deps.logger.debug(`invoice:issued (#${String(invoice.invoiceNumber)})`);
+    if (deps.cbms) syncInvoiceSoon(deps.prisma, deps.cbms, invoice.id);
     res.status(201).json({ invoice });
   });
 
@@ -531,6 +534,9 @@ export function createOrdersRouter(deps: OrdersRouterDeps): Router {
       deleted: false,
     });
     deps.logger.debug(`invoice:voided (#${String(invoice.invoiceNumber)})`);
+    // A CBMS-connected void issued a credit note; post it (and the bill, if
+    // IRD does not have that yet).
+    if (deps.cbms && invoice.creditNote) syncCreditNoteSoon(deps.prisma, deps.cbms, invoice.creditNote.id);
     await auditFromRequest(
       deps.prisma,
       req,

@@ -8,6 +8,7 @@ import { formatNepaliFiscalYear, resolveNepaliFiscalYear } from '../../utils/nep
 import { calculateBill, type BillableLine, type BillingConfig } from './billing.calc';
 import { INVOICE_SELECT, toInvoiceDto, toPreBillDto } from './billing.mapper';
 import { issueInvoiceSchema, setDiscountSchema } from './billing.schema';
+import { issueCreditNoteInTx } from '../compliance/creditNotes.service';
 import type { OrderForBillingRow } from './billing.types';
 
 /**
@@ -638,6 +639,23 @@ export async function voidInvoice(
       );
     }
     await reverseRedemption(tx, restaurantId, staffId, invoiceId);
+
+    /*
+     * CBMS. A connected restaurant's bill is already in IRD's ledger the
+     * moment it is issued, and CBMS has no "void" - only a sales return. So
+     * withdrawing the bill also issues a credit note for it, which the sync
+     * then posts. Restaurants not connected keep the plain void.
+     */
+    const cbms = await tx.cbmsSettings.findUnique({
+      where: { restaurantId },
+      select: { enabled: true, enabledAt: true },
+    });
+    if (cbms?.enabled && cbms.enabledAt) {
+      const issued = await tx.invoice.findUniqueOrThrow({ where: { id: invoiceId }, select: { issuedAt: true } });
+      if (issued.issuedAt >= cbms.enabledAt) {
+        await issueCreditNoteInTx(tx, restaurantId, staffId, invoiceId, `Bill cancelled: ${input.reason}`);
+      }
+    }
   });
 
   const row = await prisma.invoice.findFirstOrThrow({

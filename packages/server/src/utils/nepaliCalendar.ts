@@ -174,3 +174,38 @@ export const BIKRAM_SAMBAT_MONTHS: readonly string[] = [
   'Falgun',
   'Chaitra',
 ];
+
+/** "2083.09.18": the form IRD uses for B.S. dates (CBMS, receipts, registers). */
+export function formatBsDate(bs: BikramSambatDate): string {
+  return `${String(bs.year)}.${String(bs.month).padStart(2, '0')}.${String(bs.day).padStart(2, '0')}`;
+}
+
+const NEPAL_TIME_ZONE = 'Asia/Kathmandu';
+const nepalDayFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: NEPAL_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/**
+ * The B.S. calendar date of an instant, in Nepal time, as "2083.09.18".
+ *
+ * Calendar date, not business date: a bill printed at 01:30 carries the date
+ * it was printed on, which is what IRD compares with CBMS. Null when the date
+ * falls outside the supported range, rather than a guess.
+ */
+export function bsDateOfInstant(instant: Date): string | null {
+  const iso = nepalDayFormatter.format(instant);
+  try {
+    return formatBsDate(toBikramSambat(iso));
+  } catch {
+    return null;
+  }
+}
+
+/** CBMS fiscal year form: 2083 -> "2083.084". */
+export function formatCbmsFiscalYear(fiscalYearStartBsYear: number): string {
+  const end = String((fiscalYearStartBsYear + 1) % 1000).padStart(3, '0');
+  return `${String(fiscalYearStartBsYear)}.${end}`;
+}

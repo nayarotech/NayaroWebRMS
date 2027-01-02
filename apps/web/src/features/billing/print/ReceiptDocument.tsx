@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import type { BillPaperSpec, InvoiceDto } from '@nayaro/shared';
 import { NAYARO_BRAND } from '@nayaro/shared';
 import { formatPaisa } from '@/lib/money';
+import { amountInWords } from '@/lib/amountInWords';
 
 /**
  * The bill, as it goes on paper.
@@ -41,6 +42,8 @@ export interface ReceiptDocumentProps {
   /** Shown as a watermark line when the bill has not been settled yet. */
   readonly unpaid: boolean;
   readonly footerText: string | null;
+  /** Print the Nepali (B.S.) date of issue. IRD expects it; on by default. */
+  readonly showBsDate?: boolean;
 }
 
 export function ReceiptDocument({
@@ -49,6 +52,7 @@ export function ReceiptDocument({
   copySequence,
   unpaid,
   footerText,
+  showBsDate = true,
 }: ReceiptDocumentProps): JSX.Element {
   const narrow = paper.id === 'THERMAL_58';
   // 58mm fits about 32 characters. Everything below scales off this.
@@ -93,9 +97,12 @@ export function ReceiptDocument({
         because the number only means anything within its year - #204 exists
         again next Baisakh.
       */}
-      <Row label="Invoice" value={`#${String(invoice.invoiceNumber)}`} />
+      <Row label="Invoice" value={`#${invoice.documentNumber}`} />
       <Row label="Fiscal yr" value={invoice.fiscalYearLabel} />
-      <Row label="Date" value={new Date(invoice.issuedAt).toLocaleString()} />
+      {showBsDate && invoice.issuedDateBs !== null && (
+        <Row label="Miti (BS)" value={invoice.issuedDateBs} />
+      )}
+      <Row label="Date (AD)" value={new Date(invoice.issuedAt).toLocaleString()} />
       <Row label="Business dt" value={invoice.businessDate} />
       <Row
         label={invoice.orderType === 'TAKEAWAY' ? 'Takeaway' : 'Table'}
@@ -191,6 +198,9 @@ export function ReceiptDocument({
       >
         <span>TOTAL</span>
         <span>{formatPaisa(invoice.grandTotalPaisa)}</span>
+      </div>
+      <div style={{ fontSize: `${String(base - 1)}px`, marginBottom: '2px' }}>
+        {amountInWords(invoice.grandTotalPaisa)}
       </div>
       {invoice.vat.enabled && invoice.vat.includedPaisa > 0 && (
         <>

@@ -106,5 +106,7 @@ export function serverOptionsFromEnvironment(): StartNayaroServerOptions {
     ...(process.env['REGISTRATIONS_PER_HOUR']
       ? { registrationsPerHour: Number(process.env['REGISTRATIONS_PER_HOUR']) }
       : {}),
+    ...(process.env['CBMS_SECRET_KEY'] ? { cbmsSecretKey: process.env['CBMS_SECRET_KEY'] } : {}),
+    ...(process.env['CBMS_BASE_URL'] ? { cbmsBaseUrl: process.env['CBMS_BASE_URL'] } : {}),
   };
 }

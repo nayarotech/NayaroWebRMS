@@ -95,6 +95,14 @@ export interface InvoiceRow {
     readonly lineTotalPaisa: number;
   }[];
   readonly _count: { readonly prints: number };
+  readonly cbmsSyncedAt: Date | null;
+  readonly cbmsLastError: string | null;
+  readonly creditNote: {
+    readonly id: string;
+    readonly creditNoteNumber: number;
+    readonly issuedAt: Date;
+    readonly reason: string;
+  } | null;
 }
 
 /** The order shape the billing calculation reads. */

@@ -46,7 +46,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 /**
  * Token access, registered once at start-up.
@@ -200,8 +200,45 @@ async function postWithReceipt<TResponse>(path: string, body: unknown): Promise<
   }
 }
 
+/**
+ * Downloads a file the API generates (Excel exports, backups) and hands it to
+ * the browser as a save. A plain link cannot carry the staff token, so the
+ * file is fetched with it and saved from memory.
+ */
+async function download(path: string, filename: string): Promise<void> {
+  const token = readAuthToken();
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: token === null ? {} : { Authorization: `Bearer ${token}` },
+    });
+  } catch (cause: unknown) {
+    throw new ApiRequestError('network', 'Could not reach Nayaro RMS. Check your internet connection and try again.', { cause });
+  }
+  if (!response.ok) {
+    let message = `The server returned ${String(response.status)}.`;
+    try {
+      const parsed: unknown = await response.json();
+      if (isApiErrorBody(parsed)) message = parsed.error.message;
+    } catch {
+      // not JSON; keep the status message
+    }
+    throw new ApiRequestError('http', message, { status: response.status });
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 export const apiClient = {
   postWithReceipt,
+  download,
   get: <TResponse>(path: string): Promise<TResponse> => request<TResponse>('GET', path),
   /** Public endpoints: never sends the staff token. */
   getPublic: <TResponse>(path: string): Promise<TResponse> =>
@@ -214,4 +251,6 @@ export const apiClient = {
   patch: <TResponse>(path: string, body?: unknown): Promise<TResponse> =>
     request<TResponse>('PATCH', path, body),
   delete: <TResponse>(path: string): Promise<TResponse> => request<TResponse>('DELETE', path),
+  put: <TResponse>(path: string, body?: unknown): Promise<TResponse> =>
+    request<TResponse>('PUT', path, body),
 };

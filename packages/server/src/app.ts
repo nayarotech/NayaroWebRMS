@@ -34,6 +34,8 @@ import { createRefundsRouter } from './modules/refunds/refunds.routes';
 import { createExpensesRouter } from './modules/expenses/expenses.routes';
 import { createInventoryRouter } from './modules/inventory/inventory.routes';
 import { createGuestsRouter } from './modules/guests/guests.routes';
+import { createComplianceRouter } from './modules/compliance/compliance.routes';
+import { createCbmsRuntime, type CbmsRuntime } from './modules/compliance/cbms.service';
 import { noopRealtimeEmitter, type RealtimeEmitter } from './socket/realtimeEmitter';
 import type { Logger } from './utils/logger';
 
@@ -72,10 +74,13 @@ export interface CreateNayaroAppDeps {
   readonly allowDirectRegistration?: boolean;
   /** Where quote and demo requests are forwarded (the central Nayaro inbox). */
   readonly enquiryHub?: EnquiryHubConfig | null;
+  /** IRD CBMS connection. Defaults to IRD's host with no secret key (TEST only). */
+  readonly cbms?: CbmsRuntime;
 }
 
 export function createNayaroApp(deps: CreateNayaroAppDeps): Express {
   const app = express();
+  const cbms = deps.cbms ?? createCbmsRuntime({ logger: deps.logger.child('cbms') });
 
   // Do not advertise the framework.
   app.disable('x-powered-by');
@@ -130,8 +135,10 @@ export function createNayaroApp(deps: CreateNayaroAppDeps): Express {
       realtime: deps.realtime ?? noopRealtimeEmitter,
     }),
   );
+  app.use(createComplianceRouter({ prisma: deps.prisma, logger: deps.logger.child('compliance'), cbms }));
   app.use(
     createOrdersRouter({
+      cbms,
       prisma: deps.prisma,
       logger: deps.logger.child('orders'),
       realtime: deps.realtime ?? noopRealtimeEmitter,

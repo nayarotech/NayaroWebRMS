@@ -29,6 +29,7 @@ import { useSettings } from '@/features/management/hooks/useManagement';
 import { CorrectionDialog } from '@/features/corrections/components/CorrectionDialog';
 import { useCorrections, useMayCorrect } from '@/features/corrections/hooks/useCorrections';
 import { Page, PageHeader } from '@/components/layout/Page';
+import { CreditNotePanel } from '@/features/compliance/CreditNotePanel';
 import { LoadingState } from '@/components/ui/States';
 
 /**
@@ -86,6 +87,7 @@ export function BillingScreen(): JSX.Element {
     enabled: staff?.role === 'OWNER' || staff?.role === 'MANAGER',
   });
   const billFooter = settings.data?.operational.billFooterText ?? null;
+  const showBsDate = settings.data?.operational.showBsDateOnBill ?? true;
 
   if (billing.isPending) {
     return (
@@ -205,6 +207,14 @@ export function BillingScreen(): JSX.Element {
 
         {guestsAllowed && <GuestBillPanel orderId={orderId} billed={invoice !== null} />}
 
+        {invoice !== null && (
+          <CreditNotePanel
+            invoice={invoice}
+            mayCorrect={mayCorrect}
+            onChanged={() => void billing.refetch()}
+          />
+        )}
+
         {invoice !== null && mayCorrect && invoice.settlement.totalPaidPaisa === 0 && invoice.settlement.status !== 'PAID' && (
           <Button
             variant="danger"
@@ -250,6 +260,7 @@ export function BillingScreen(): JSX.Element {
         <PrintBillDialog
           invoice={invoice}
           footerText={billFooter}
+          showBsDate={showBsDate}
           onClose={() => {
             setPrintingBill(false);
             // The print count changed on the server, so "copy #3" wording is now stale.
@@ -260,11 +271,11 @@ export function BillingScreen(): JSX.Element {
 
       <CorrectionDialog
         open={voidingBill}
-        title={invoice === null ? 'Void bill' : `Void invoice #${String(invoice.invoiceNumber)}?`}
+        title={invoice === null ? 'Void bill' : `Void invoice #${invoice.documentNumber}?`}
         consequence={
           invoice === null
             ? ''
-            : `Invoice #${String(invoice.invoiceNumber)} will be kept as a voided document and its number will never be reused. The order reopens so it can be corrected and billed again with a new number.`
+            : `Invoice #${invoice.documentNumber} will be kept as a voided document and its number will never be reused. The order reopens so it can be corrected and billed again with a new number.${invoice.cbms.syncedAt !== null ? ' This bill is already with IRD, so a credit note will be issued for it automatically.' : ''}`
         }
         confirmLabel="Void the bill"
         busy={corrections.isSaving}
@@ -300,9 +311,22 @@ function DocumentHeader({ invoice }: { invoice: InvoiceDto | null }): JSX.Elemen
         {invoice.invoiceType === 'ABBREVIATED' ? 'Abbreviated tax invoice' : 'Tax invoice'}
       </p>
       <p className="text-ok-fg font-serial text-[13px] font-semibold">
-        #{invoice.invoiceNumber} · FY {invoice.fiscalYearLabel}
+        #{invoice.documentNumber} · FY {invoice.fiscalYearLabel}
+        {invoice.issuedDateBs !== null && ` · ${invoice.issuedDateBs}`}
         {invoice.printCount > 0 && ` · printed ${String(invoice.printCount)}×`}
       </p>
+      {(invoice.cbms.syncedAt !== null || invoice.cbms.lastError !== null) && (
+        <p
+          className={cn(
+            'w-full text-[11.5px] font-semibold',
+            invoice.cbms.syncedAt !== null ? 'text-ok-fg' : 'text-warn-fg',
+          )}
+        >
+          {invoice.cbms.syncedAt !== null
+            ? 'Sent to IRD (CBMS)'
+            : `Not yet with IRD - will retry (${invoice.cbms.lastError ?? ''})`}
+        </p>
+      )}
     </div>
   );
 }

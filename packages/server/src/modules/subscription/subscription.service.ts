@@ -1312,12 +1312,15 @@ async function applyAdminActionTransaction(
     }
     case 'set_compliance': {
       const settings = await loadSettings(prisma, now);
-      if (input.status === 'ACTIVE' && (settings.irdSoftwareApproval !== 'APPROVED' || input.kind === 'CBMS')) {
+      // Live CBMS posts to IRD's real ledger with the taxpayer's own login,
+      // so it waits for IRD's approval of the software just as e-invoicing
+      // does. (The CBMS test server needs no activation.)
+      if (input.status === 'ACTIVE' && settings.irdSoftwareApproval !== 'APPROVED') {
         throw new ApiError(
           409,
           'REGULATORY_APPROVAL_MISSING',
           input.kind === 'CBMS'
-            ? 'CBMS integration is not built yet, so it cannot be activated.'
+            ? 'Nayaro RMS is not IRD-approved yet, so live CBMS cannot be activated. Restaurants can still use the CBMS test server.'
             : 'Nayaro RMS is not IRD-approved yet, so electronic invoicing cannot be activated for any restaurant.',
         );
       }

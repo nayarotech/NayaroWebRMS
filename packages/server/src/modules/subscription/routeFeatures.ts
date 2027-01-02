@@ -39,6 +39,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   r(ANY, '/loyalty/settings', 'loyalty', true),
   r(ANY, `/orders/${id}/(invoice|billing)`, 'billing.invoices', true),
   r(ANY, `/invoices(/.*)?`, 'billing.invoices', true),
+  r(ANY, `/credit-notes(/.*)?`, 'billing.invoices', true),
+  r(ANY, '/reports/sales-register(/export)?', 'billing.invoices', true),
   r(ANY, `/payments/${id}/(void|refunds)`, 'billing.invoices'),
 
   // Service.
@@ -134,7 +136,8 @@ export const READ_ONLY_WRITE_ALLOWLIST: readonly RegExp[] = [
   /^\/orders\/[^/]+\/items\/[^/]+\/cancellations\/?$/,
   /^\/orders\/[^/]+\/invoice\/?$/,
   /^\/kitchen\/tickets\/[^/]+\/(status|void)\/?$/,
-  /^\/invoices\/[^/]+\/(payments|settle|prints|void)\/?$/,
+  /^\/invoices\/[^/]+\/(payments|settle|prints|void|credit-notes)\/?$/,
+  /^\/compliance\/cbms(\/sync)?\/?$/,
   /^\/payments\/[^/]+\/(void|refunds)\/?$/,
   /^\/shifts\/[^/]+\/close\/?$/,
   /^\/customers\/[^/]+\/repayments\/?$/,

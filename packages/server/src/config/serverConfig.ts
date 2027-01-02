@@ -29,6 +29,10 @@ const serverConfigSchema = z.object({
   /** One-step sign-up without email verification. Tests and the demo seed only. */
   allowDirectRegistration: z.boolean().default(false),
   silent: z.boolean().default(false),
+  /** Encrypts restaurants' IRD CBMS passwords. Without it only the CBMS test server can be used. */
+  cbmsSecretKey: z.string().min(16).nullable().default(null),
+  /** IRD CBMS API host. Tests point this at a fake. */
+  cbmsBaseUrl: z.string().url().nullable().default(null),
 });
 
 export type ServerConfigInput = z.input<typeof serverConfigSchema>;

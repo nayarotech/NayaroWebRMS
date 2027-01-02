@@ -27,10 +27,12 @@ import type { RecordInvoicePrintResponse } from '@nayaro/shared';
 export function PrintBillDialog({
   invoice,
   footerText,
+  showBsDate = true,
   onClose,
 }: {
   invoice: InvoiceDto;
   footerText: string | null;
+  showBsDate?: boolean;
   onClose: () => void;
 }): JSX.Element {
   const [size, setSize] = useState<BillPaperSize>(readPaperPreference);
@@ -149,7 +151,7 @@ export function PrintBillDialog({
         >
           <div className="flex w-full shrink-0 flex-col md:w-[280px]">
             <p className="text-muted mt-0.5 mb-4 text-[12.5px] leading-relaxed">
-              Invoice #{invoice.invoiceNumber} · {invoice.fiscalYearLabel}
+              Invoice #{invoice.documentNumber} · {invoice.fiscalYearLabel}
             </p>
 
             <p className="text-muted mb-2 text-caption font-semibold">
@@ -221,6 +223,7 @@ export function PrintBillDialog({
                 copySequence={nextCopy}
                 unpaid={unpaid}
                 footerText={footerText}
+                showBsDate={showBsDate}
               />
             </div>
           </div>
@@ -241,6 +244,7 @@ export function PrintBillDialog({
             copySequence={printing.copySequence}
             unpaid={unpaid}
             footerText={footerText}
+            showBsDate={showBsDate}
           />,
           printTarget,
         )}
